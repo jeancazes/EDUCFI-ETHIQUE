@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur – Mêmes aléas, pas les mêmes vies</title>
+<style>
+:root{--ink:#212529;--grey:#868e96;--navy:#1F3A5F;--bg:#f8f9fa;--card:#fff;--line:#dee2e6}
+@media (prefers-color-scheme:dark){:root{--ink:#e9ecef;--grey:#adb5bd;--navy:#8fb3e3;--bg:#16181c;--card:#21252b;--line:#3a4048}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1{font-size:20px;margin:0}header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+header small{color:var(--grey)}main{display:grid;grid-template-columns:minmax(320px,640px) minmax(300px,1fr);gap:16px;padding:16px;max-width:1300px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+button{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:#1F3A5F;color:#fff;border-color:#1F3A5F}button:disabled{opacity:.45;cursor:default}
+.board{display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);aspect-ratio:1;gap:2px;background:var(--line);border:2px solid var(--line);border-radius:8px;position:relative}
+.sq{background:var(--card);font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;line-height:1.1;padding:1px}
+.sq i{font-style:normal;font-size:13px}.sq b{display:block;width:100%;color:#fff;font-size:7.5px;padding:1px 0;position:absolute;top:0}
+.sq span.n{margin-top:9px}.tokens{display:flex;gap:1px;flex-wrap:wrap;justify-content:center;position:absolute;bottom:1px}
+.tk{width:13px;height:13px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #0006;font-size:7px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.centre{grid-column:2/11;grid-row:2/11;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;text-align:center}
+.centre h2{margin:0;font-size:clamp(14px,2.6vw,22px);color:var(--navy)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.panel h3{margin:0 0 6px;font-size:14px}.row{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dotted var(--line)}
+.cubes{display:inline-flex;gap:2px;flex-wrap:wrap}.cube{width:11px;height:11px;border:1px solid #0008}
+.log{max-height:170px;overflow:auto;font-size:13px;color:var(--grey)}.log div{padding:1px 0}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:12px;z-index:5}
+.modal .box{background:var(--card);border-radius:12px;max-width:520px;width:100%;padding:16px;max-height:92vh;overflow:auto}
+.cardv{border:3px solid var(--c,#999);border-radius:12px;padding:10px;margin:8px 0}.cardv .h{font-size:11px;color:var(--c);font-weight:700;letter-spacing:.5px}
+.cardv .t{font-size:17px;font-weight:700}.cardv .big{font-size:26px;font-weight:800;color:var(--c)}.cardv .note{font-size:12px;color:var(--grey);font-style:italic}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.warn{color:#c92a2a}.ok{color:#2b8a3e}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}td:first-child,th:first-child{text-align:left}
+select,input{font:inherit;padding:5px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.setup .line{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.hint{color:var(--grey);font-size:13px}
+</style></head><body>
+<header><h1>Mêmes aléas, pas les mêmes vies</h1><small>Simulateur du jeu 1 · budget, dette, crédit · même moteur que le jeu de plateau</small></header>
+<main id="app"></main>
+<script>
+/*__SCRIPTS__*/
+</script></body></html>

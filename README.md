@@ -42,3 +42,8 @@ Données personnelles : [docs/RGPD.md](docs/RGPD.md).
 
 ## Licence
 CC BY-NC-SA 4.0 — voir [LICENSE.md](LICENSE.md).
+
+## Jeu 1 – Mêmes aléas, pas les mêmes vies (plateau en circuit)
+- Sources : `tools/jeu1/` (`data.js` = données uniques ; `engine.js`/`bots.js` = moteur ; `*.py` = PDF ; `build_sim.py` = simulateur web).
+- Régénérer : `python3 plateau.py|cartes.py|compte.py|billets.py|regles.py|fiche.py <sortie.pdf>`, `node sim_test.js 1000` (équilibrage), `python3 build_sim.py ../../public/jeux/plateau/index.html`.
+- Après modification de `data.js`, ré-exporter `data.json`.
