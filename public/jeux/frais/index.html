@@ -41,6 +41,13 @@
   .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--danger))}
   ul{padding-left:1.2em}
   a{color:#8ccaff}
+  .chatbtn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.9rem}
+  .chatbtn b{background:var(--danger);color:#fff;border-radius:999px;padding:0 7px;margin-left:4px;font-size:.8rem}
+  #chat{position:fixed;inset:0;background:rgba(5,10,20,.8);display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
+  #chat .box{background:#0a1220;border:2px solid #34507a;border-radius:18px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:14px}
+  .msg{background:#1f3556;border-radius:14px 14px 14px 4px;padding:8px 12px;margin:8px 0;font-size:.93rem}
+  .msg small{display:block;color:var(--accent);font-weight:700}
+  .recap li{margin:2px 0}
   footer{color:var(--muted);font-size:.78rem;padding:20px 0}
 </style>
 </head>
@@ -52,10 +59,12 @@
       <span class="pill">Solde : <b id="hudSolde">62 €</b></span>
       <span class="pill neg">Frais payés : <b id="hudFrais">0 €</b></span>
       <span class="pill">Stress : <b id="hudStress">○○○○○</b></span>
+      <button class="chatbtn" id="chatBtn" aria-label="Ouvrir le groupe de discussion">💬 Les copines <b id="chatN" hidden></b></button>
     </div>
   </header>
   <main id="app"></main>
-  <footer>Fiction interactive • personnages, banques et montants fictifs, sauf les plafonds légaux cités dans le jeu (vérifiés sur le site de la Banque de France). À jouer seul(e), 15 à 20 min.</footer>
+  <div id="chat" role="dialog" aria-modal="true"><div class="box"></div></div>
+  <footer>Fiction interactive • personnages, banques et montants fictifs, sauf les plafonds légaux cités dans le jeu (vérifiés sur le site de la Banque de France). À jouer seul(e), 20 min. Un groupe de discussion (💬) et une scène facultative apportent des infos que le quiz reprend.</footer>
 </div>
 
 <script src="../../assets/suivi.js"></script>
@@ -69,16 +78,36 @@ const S = {
   decouvert: 0,        // découvert autorisé
   asked: {},           // questions posées à la banque
   path: "",            // chemin du 5
-  rejets: 0, rejTotal: 0, bank: null, qcm: 0, log: []
+  rejets: 0, rejTotal: 0, bank: null, qcm: 0, log: [],
+  stage: 0, read: {}, seen: {}   // groupe de discussion, infos croisées
 };
 const SALAIRE = 780;
 const $ = (s) => document.querySelector(s);
 const app = $("#app");
+$("#chatBtn").addEventListener("click", () => openChat());
+$("#chat").addEventListener("click", e => { if (e.target.id === "chat") e.target.style.display = "none"; });
 
 function hud(){
+  hudChat();
   $("#hudSolde").textContent = S.solde + " €";
   $("#hudFrais").textContent = S.frais + " €";
   $("#hudStress").textContent = "●".repeat(Math.min(5,S.stress)) + "○".repeat(5-Math.min(5,S.stress));
+}
+const CHAT = [
+  {id:"m1", st:1, who:"Sofia", t:"Si tu vas voir ta banque : demande s'il existe une « offre clientèle fragile ». Ma tante l'a eue, les commissions passent de 8 € à 4 € par opération. Mais ils la proposent pas d'eux-mêmes…", seen:"fragile"},
+  {id:"m2", st:2, who:"Inès", t:"Moi j'ai pris Zéta, 100 % en ligne. Carte à autorisation systématique : s'il n'y a pas d'argent, le paiement est refusé, mais aucun frais. Par contre, zéro marge.", seen:"carte"},
+  {id:"m3", st:3, who:"Léa", t:"Camille, viens au café samedi ! Je te raconte mon histoire de compte refusé et comment j'ai changé de banque 😅", seen:null},
+];
+function chatAvail(){ return CHAT.filter(m => m.st <= S.stage); }
+function hudChat(){ const n = chatAvail().filter(m => !S.read[m.id]).length; const e = $("#chatN"); e.hidden = !n; e.textContent = n; }
+function openChat(){
+  const list = chatAvail();
+  $("#chat .box").innerHTML = `<div class="t" style="color:var(--muted)">Groupe « Les copines » · Sofia, Inès, Léa, toi</div>` +
+    (list.length ? list.map(m => `<div class="msg"><small>${m.who}</small>${m.t}</div>`).join("") : `<p class="note">Aucun message pour l'instant.</p>`) +
+    `<p style="text-align:right"><button class="primary" id="chatX">Fermer</button></p>`;
+  list.forEach(m => { S.read[m.id] = true; if (m.seen) S.seen[m.seen] = (m.who==="Inès" ? "SMS d'Inès" : "SMS de " + m.who); if (window.Suivi) Suivi.ev("chat", {id:m.id}); });
+  $("#chat").style.display = "flex"; hudChat(); $("#chatX").focus();
+  $("#chatX").onclick = () => { $("#chat").style.display = "none"; };
 }
 function show(html, onReady){
   app.innerHTML = html; hud(); window.scrollTo({top:0, behavior:"smooth"});
@@ -96,7 +125,7 @@ function scene(html, list){ show(html + choices(list), () => bind(list)); }
 // ---------- Scènes ----------
 function intro(){
   window.Suivi && Suivi.begin("frais");
-  S.solde=62; S.frais=0; S.stress=0; S.pack=false; S.ocf=false; S.decouvert=0; S.asked={}; S.path=""; S.rejets=0; S.rejTotal=0; S.bank=null; S.qcm=0; S.log=[];
+  S.solde=62; S.frais=0; S.stress=0; S.pack=false; S.ocf=false; S.decouvert=0; S.asked={}; S.path=""; S.rejets=0; S.rejTotal=0; S.bank=null; S.qcm=0; S.log=[]; S.stage=0; S.read={}; S.seen={};
   show(`<div class="card">
     <h2>Le 5 du mois, 7 h 42</h2>
     <p>Tu es <b>Camille</b>, 19 ans, apprentie. Tu partages un appartement en colocation. Ton salaire d'apprentie (<b>${SALAIRE} €</b>) arrive normalement le <b>8</b>, mais aujourd'hui, c'est le 5.</p>
@@ -117,10 +146,10 @@ function intro(){
 function s1(){
   scene(`<div class="card"><h2>7 h 45 : quelle est ta première action ?</h2>
     <p>Les prélèvements passeront ce soir. Ta banque décide dans quel ordre elle les traite.</p></div>`, [
-    {t:"🙈 Rien. Ça passera peut-être…", go:()=>{ S.path="rien"; sRejets(false); }},
-    {t:"☎️ Aller voir la banque pour demander de l'aide avant ce soir", go:()=>{ S.path="banque"; sBanque(); }},
-    {t:"📱 Demander de l'argent à tes parents", go:()=>{ S.path="parents"; sParents(); }},
-    {t:"✉️ Écrire au propriétaire pour décaler le loyer au 9", go:()=>{ S.path="proprio"; sProprio(); }},
+    {t:"🙈 Rien. Ça passera peut-être…", go:()=>{ S.stage=1; S.path="rien"; sRejets(false); }},
+    {t:"☎️ Aller voir la banque pour demander de l'aide avant ce soir", go:()=>{ S.stage=1; S.path="banque"; sBanque(); }},
+    {t:"📱 Demander de l'argent à tes parents", go:()=>{ S.stage=1; S.path="parents"; sParents(); }},
+    {t:"✉️ Écrire au propriétaire pour décaler le loyer au 9", go:()=>{ S.stage=1; S.path="proprio"; sProprio(); }},
   ]);
 }
 
@@ -137,7 +166,7 @@ function sBanque(){
     decouvert:`<div class="info"><b>Le conseiller :</b> « Avec ton salaire d'apprentie, je peux t'autoriser <b>100 €</b> de découvert. Au-delà, ce sera refusé. »</div>`,
   };
   const list = [];
-  q.forEach(x => list.push({t:x.t + (S.asked[x.k] ? " ✔" : ""), off:!!S.asked[x.k], go:()=>{ S.asked[x.k]=true; sBanque(); }}));
+  q.forEach(x => list.push({t:x.t + (S.asked[x.k] ? " ✔" : ""), off:!!S.asked[x.k], go:()=>{ S.asked[x.k]=true; if (x.k==="ocf") S.seen.fragile="la réponse du conseiller"; if (x.k==="cout") S.seen.plafond="la réponse du conseiller"; sBanque(); }}));
   list.push({t:"✅ J'ai assez d'informations, je décide", go:sBanqueDecide});
   const done = q.filter(x=>S.asked[x.k]).map(x=>answers[x.k]).join("");
   scene(`<div class="card"><h2>À l'agence, 9 h 10</h2>
@@ -174,6 +203,7 @@ function sProprio(){
 
 // ----- le soir : prélèvements -----
 function sRejets(hasHelp, opt={}){
+  S.stage = Math.max(S.stage, 2);
   // calcul : ordre fixe transport, assurance, téléphone, loyer
   let dispo = 62 + (opt.fromParents ? 150 : 0) + (S.decouvert) - (S.pack ? 12 : 0);
   const order = [["Abonnement de transport",40],["Assurance du logement",12],["Forfait téléphone",20],["Loyer (colocation)",350]];
@@ -196,6 +226,7 @@ function sRejets(hasHelp, opt={}){
 
 // ----- le 8 -----
 function s8(){
+  S.stage = 3; if (!S.seen.plafond) S.seen.plafond = "l'encadré « Le saviez-vous ? » du 8";
   S.solde += SALAIRE - S.rejTotal;
   const pct = Math.round(S.frais / SALAIRE * 1000) / 10;
   scene(`<div class="card"><h2>Le 8 : ton salaire est enfin là</h2>
@@ -204,12 +235,24 @@ function s8(){
     ${S.frais ? "" : "<div class=good>Ce mois-ci, tu as échappé aux frais. Mais en as-tu eu seulement le choix ?</div>"}
     <p>${S.frais >= 16 ? "C'est l'équivalent d'environ " + Math.round(S.frais/4) + " repas à 4 €." : S.frais ? "C'est peu, mais c'est de l'argent que tu n'avais pas." : ""}</p>
     <div class="info"><b>Le saviez-vous ?</b> Ces frais sont plafonnés par la loi : 8 € par opération et 80 € par mois pour tous les clients ; 4 € par opération et 20 € par mois avec l'offre spécifique clientèle fragile.</div></div>`, [
+    {t:"☕ Samedi : retrouver Léa au café", go:sCafe},
     {t:"Je vais comparer les banques", go:sBanques}
+  ]);
+}
+// ----- suite de l'histoire : le café (facultatif) -----
+function sCafe(){
+  S.seen.droit = "l'histoire de Léa au café"; S.seen.mobilite = "l'histoire de Léa au café";
+  scene(`<div class="card"><h2>Samedi, au café avec Léa</h2>
+    <p>Léa remue son thé. « L'an dernier, une banque a refusé de m'ouvrir un compte. Je n'en avais aucun autre. Elle m'a juste donné une <b>attestation de refus</b>. »</p>
+    <p>« Avec ça, j'ai écrit à la <b>Banque de France</b> : c'est le <b>droit au compte</b>. Elle m'a désigné une banque, qui m'a ouvert un compte avec des services de base gratuits. Mais pas de découvert, et une carte qui refuse si le compte est vide. »</p>
+    <p>« Après, j'ai changé de banque : la nouvelle s'est chargée de transférer mes prélèvements et mes virements, gratuitement. Je n'ai pas eu à prévenir chaque organisme. »</p></div>`, [
+    {t:"Merci Léa ! Je vais comparer les banques", go:sBanques}
   ]);
 }
 
 // ----- comparer les banques -----
 function sBanques(){
+  S.seen.carte = S.seen.carte || "le tableau des banques (Zéta)";
   const banks = [
     {k:"classique", n:"Banque Alpha (agence classique)", f:"8 € par mois (carte + conseiller)", d:"Découvert possible, incidents facturés", y:96},
     {k:"ligne", n:"Banque Zéta (100 % en ligne)", f:"2 € par mois", d:"Carte à autorisation systématique : le paiement est refusé s'il n'y a pas d'argent, donc aucun frais de découvert", y:24},
@@ -225,31 +268,38 @@ function sBanques(){
 
 // ----- mini QCM droit au compte -----
 const QCM = [
-  {q:"Une banque refuse d'ouvrir ton compte. Tu n'as aucun autre compte. Que peux-tu faire ?",
+  {k:"droit", q:"Une banque refuse d'ouvrir ton compte. Tu n'as aucun autre compte. Que peux-tu faire ?",
    o:["Rien : la banque est libre de refuser", "Demander une attestation de refus, puis saisir la Banque de France qui désigne une banque", "Déposer ta plainte à la police"], a:1,
    e:"C'est le <b>droit au compte</b> : la banque doit te remettre une attestation de refus ; la Banque de France désigne ensuite un établissement qui t'ouvrira un compte avec des services de base gratuits."},
-  {q:"Un compte ouvert par le droit au compte permet…",
-   o:["un découvert autorisé et un chéquier", "une carte à autorisation systématique, sans découvert", "uniquement de retirer de l'argent à l'agence"], a:1,
-   e:"Ce compte n'ouvre droit à aucun découvert ; la carte refuse les paiements sans provision. Cela protège des frais… mais limite aussi la liberté."},
-  {q:"Qui est le plus protégé des frais d'incident ?",
+  {k:"carte", q:"Une carte à autorisation systématique, c'est…",
+   o:["une carte qui permet un découvert important", "une carte qui refuse le paiement s'il n'y a pas assez d'argent sur le compte", "une carte réservée aux adultes"], a:1,
+   e:"Le paiement est refusé sans provision : pas de découvert, donc pas de frais d'incident. Cela protège des frais… mais limite aussi la liberté."},
+  {k:"fragile", q:"Qui est le plus protégé des frais d'incident ?",
    o:["Tout le monde de la même façon", "Les clients repérés comme fragiles ou ayant pris l'offre spécifique", "Ceux qui ont un très bon salaire"], a:1,
    e:"Les plafonds sont plus bas (4 € / 20 € par mois pour les commissions d'intervention) pour les clients en situation de fragilité. Mais il faut que la banque les repère, ou qu'on pose la question."},
+  {k:"plafond", q:"Pour un client « classique », jusqu'à combien la banque peut-elle facturer de commissions d'intervention ?",
+   o:["8 € par opération, 80 € par mois au maximum", "Autant qu'elle veut", "2 € par opération, 10 € par mois"], a:0,
+   e:"Le plafond légal général est de 8 € par opération et 80 € par mois : un plafond existe, mais il reste lourd pour un petit budget."},
+  {k:"mobilite", q:"Tu changes de banque. Qui s'occupe de transférer tes prélèvements et virements ?",
+   o:["Toi, un par un, auprès de chaque organisme", "La nouvelle banque, gratuitement, à ta demande", "Personne : il faut tout recréer"], a:1,
+   e:"C'est la <b>mobilité bancaire</b> : la nouvelle banque fait les démarches. Changer de banque est donc moins pénible qu'on ne le croit."},
 ];
+const OU = {droit:"chez Léa, au café du samedi", carte:"dans le SMS d'Inès ou dans le tableau des banques", fragile:"dans la question au conseiller ou dans le SMS de Sofia", plafond:"à l'agence (question sur le coût) ou dans l'encadré du 8", mobilite:"chez Léa, au café du samedi"};
 function sQcm(i=0){
   if (i >= QCM.length) return sBilan();
   const q = QCM[i];
   scene(`<div class="card"><h2>Question ${i+1} / ${QCM.length}</h2><p>${q.q}</p><div id="fb"></div></div>`,
     q.o.map((t,j)=>({t, go:(b)=>{
-      const ok = j===q.a; if (ok) S.qcm++; window.Suivi && Suivi.ev("qcm", {i, ok});
+      const ok = j===q.a; if (ok) S.qcm++; const vu = !!S.seen[q.k]; window.Suivi && Suivi.ev("qcm", {i, ok, vu});
       app.querySelectorAll(".choice").forEach(x=>x.disabled=true);
-      $("#fb").innerHTML = `<div class="${ok?'good':'warn'}"><b>${ok?'Bien vu !':'Pas tout à fait.'}</b> ${q.e}</div><button class="primary" id="nx">${i+1<QCM.length?'Question suivante':'Voir le bilan'}</button>`;
+      $("#fb").innerHTML = `<div class="${ok?'good':'warn'}"><b>${ok?'Bien vu !':'Pas tout à fait.'}</b> ${q.e}<br><small>${vu ? "Tu avais croisé cette info : " + S.seen[q.k] + "." : "Tu n'avais pas croisé cette info (elle était " + OU[q.k] + ") : normal de ne pas la connaître, la correction te l'explique."}</small></div><button class="primary" id="nx">${i+1<QCM.length?'Question suivante':'Voir le bilan'}</button>`;
       $("#nx").addEventListener("click", ()=>sQcm(i+1)); $("#nx").focus();
     }})));
 }
 
 // ----- bilan -----
 function sBilan(){
-  window.Suivi && Suivi.finish({frais:S.frais, stress:S.stress, qcm:S.qcm, qcmMax:QCM.length, path:S.path, ocf:S.ocf, pack:S.pack, decouvert:S.decouvert, bank:S.bank?S.bank.n:null, rejets:S.rejets, solde:S.solde});
+  window.Suivi && Suivi.finish({frais:S.frais, stress:S.stress, qcm:S.qcm, qcmMax:QCM.length, vues:Object.keys(S.seen).join(","), path:S.path, ocf:S.ocf, pack:S.pack, decouvert:S.decouvert, bank:S.bank?S.bank.n:null, rejets:S.rejets, solde:S.solde});
   const yearly = S.bank ? S.bank.y : 0;
   show(`<div class="card"><h2>Bilan : qui a gagné de l'argent sur ta journée ?</h2>
     <p>Frais payés ce mois : <b>${S.frais} €</b> (${Math.round(S.frais/SALAIRE*1000)/10} % de ton salaire).<br>
@@ -259,6 +309,7 @@ function sBilan(){
     ${S.log.length ? `<div class="info"><b>Ce qui a été facturé :</b><ul>${S.log.map(x=>`<li>${x}</li>`).join("")}</ul></div>` : ""}
     <div class="bar" aria-label="Part du salaire absorbée par les frais"><i style="width:${Math.min(100,S.frais/SALAIRE*100*8)}%"></i></div>
     <small>La barre est agrandie ×8 pour être visible.</small>
+    <div class="info recap"><b>Les informations que tu as croisées dans l'histoire :</b><ul>${QCM.map(q=>`<li>${S.seen[q.k] ? "✔" : "✖"} ${q.k==="droit"?"Droit au compte":q.k==="carte"?"Carte à autorisation systématique":q.k==="fragile"?"Offre clientèle fragile":q.k==="plafond"?"Plafond des commissions":"Mobilité bancaire"} <small>(${S.seen[q.k] ? S.seen[q.k] : "pas croisée : " + OU[q.k]})</small></li>`).join("")}</ul></div>
     <h3>À toi de réfléchir</h3>
     <ul>
       <li>Camille a-t-elle « mal géré » son argent ? Qu'aurait-elle pu faire de mieux ? Qu'est-ce qui dépendait d'elle, et qu'est-ce qui n'en dépendait pas ?</li>
