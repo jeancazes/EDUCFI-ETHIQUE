@@ -169,6 +169,7 @@ async function humanCase(p, c, idx) {
     const h = p.histo[p.histo.length - 1];
     await modal(`<h3>${m} · Case 8 : salaire et bilan</h3><table><tr><td>Revenu</td><td class="ok">+${eur(f.revenu)}</td></tr><tr><td>Manques réglés</td><td>${neg(f.manque)}</td></tr><tr><td>Agios et pénalités</td><td class="warn">${neg(f.agios)}</td></tr></table>
       ${p.placements.length ? `<table>${p.placements.map(pl => { const h = pl.histo[pl.histo.length - 1]; return `<tr><td>${pl.nom} : dé ${h.d}${h.dEff !== h.d ? " (marché → " + h.dEff + ")" : ""} : ${(() => { const pr = D.PLACEMENTS.find(x => x.id === pl.id); return pr.arnaque ? (h.dEff === 1 ? "−100 %" : "+5 %") : pf(pr.des[h.dEff - 1]); })()}, ligne ${h.base} € → ${h.gain > 0 ? "+" : h.gain < 0 ? "−" : ""}${Math.abs(h.gain)} €</td><td class="${h.gain >= 0 ? "ok" : "warn"}">${eur(pl.valeur)}</td></tr>`; }).join("")}</table>` : ""}
+      ${p.placementsFinis.filter(x => x.finiAt === p.moisFaits).map(x => `<p class="warn"><b>${x.nom} : valeur à 0 €, le placement prend fin.</b></p>`).join("")}
       <p>Billets ${eur(p.billets)} · épargne ${eur(p.epargne)} · cubes rouge ${p.rouge}, orange ${p.orange}, noir ${p.noir}.</p>
       <p class="${h.eq ? "ok" : "warn"}"><b>${h.eq ? "Mois équilibré ● (dette en baisse ou stable, pas de nouveau crédit)" : "Mois non équilibré ○ (dette en hausse, nouveau crédit ou impayé)"}</b></p><div class="btns"><button data-v="ok">OK</button></div>`);
     while (p.billets >= P.cube && (p.noir || p.rouge || p.orange)) {

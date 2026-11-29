@@ -29,7 +29,7 @@ function placementsStats(botName) {
     const G = E.G_new(D.PROFILS, D.PROFILS.map(() => B[botName]), s * 7919); E.play(G); n++;
     G.players.filter(p => p.profil.aise).forEach(p => {
       D.PLACEMENTS.forEach(pr => {
-        const pl = p.placements.find(x => x.id === pr.id); const a = st[pr.id] || (st[pr.id] = { nom: pr.nom, n: 0, mise: 0, val: 0, perte: 0, tot: 0 });
+        const pl = p.placements.concat(p.placementsFinis).find(x => x.id === pr.id); const a = st[pr.id] || (st[pr.id] = { nom: pr.nom, n: 0, mise: 0, val: 0, perte: 0, tot: 0 });
         a.tot++;
         if (pl) { a.n++; a.mise += pl.mise; a.val += pl.valeur; if (pl.valeur < pl.mise) a.perte++; }
       });

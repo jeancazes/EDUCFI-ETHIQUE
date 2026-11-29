@@ -25,7 +25,7 @@
     return { profil, nom: profil.nom, bot, pos: 0, billets: profil.solde, epargne: profil.epargne, rouge: 0, orange: 0, noir: 0, plafond: profil.plafond,
       niveau: profil.niveau, items: new Set(profil.items), mensuels: [], credits: clone(profil.credits), immo: null,
       logement: Object.assign({}, profil.logement), revenuBonus: [], durables: [], assurance: false, moisEq: 0, coutArgent: 0, dossier: false,
-      newDebt: false, incidentMois: 0, fini: false, moisFaits: 0, achats: [], refus: 0, histo: [], bilans: [], forces: 0, cubesDebut: 0, agioBase: 0, moisRec: {}, manque: 0, placements: [], fraisPlacement: 0 };
+      placementsFinis: [], newDebt: false, incidentMois: 0, fini: false, moisFaits: 0, achats: [], refus: 0, histo: [], bilans: [], forces: 0, cubesDebut: 0, agioBase: 0, moisRec: {}, manque: 0, placements: [], fraisPlacement: 0 };
   }
 
   function G_new(profils, bots, seed) {
@@ -255,6 +255,8 @@
       pl.histo.push({ d: d0, dEff: d, base, gain, valeur: pl.valeur });
       if (pl.bloque > 0) pl.bloque--;
     });
+    // valeur à zéro : le placement prend fin immédiatement
+    p.placements.filter(x => x.valeur <= 0).forEach(pl => { pl.finiAt = p.moisFaits; p.placementsFinis.push(pl); p.placements.splice(p.placements.indexOf(pl), 1); G.log(p, `${pl.nom} : valeur à 0 €, le placement prend fin.`); });
     if (G.marche && --G.marche.left <= 0) G.marche = null;
   }
 

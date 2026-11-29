@@ -87,7 +87,7 @@ def verso(c, pr, col):
     # 3 gestes
     steps = [("1", "Lance le dé" + (" ◆" if pr["sens"] else ""), "Chaque fois que tu passes ou t'arrêtes sur une case Salaire, tire un dé." + (" ◆ Carte marché active : décale le dé (de 1 à 6)." if pr["sens"] else "")),
              ("2", "Trouve ta ligne", "La valeur du tableau la plus proche de la tienne (à égalité : la plus basse)."),
-             ("3", "Lis ton gain", "Sous ton dé : le % et, dans ta ligne, le gain en euros (vert = gain, rouge = perte). Ajoute-le.")]
+             ("3", "Lis ton gain", "Sous ton dé : le % et, dans ta ligne, le gain en euros (vert = gain, rouge = perte). Ajoute-le. Valeur à 0 € = placement terminé.")]
     cw3 = WW / 3
     for k, (n, t, d) in enumerate(steps):
         x0 = M + k * cw3

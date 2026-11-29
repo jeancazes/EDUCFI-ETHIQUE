@@ -307,7 +307,7 @@ window.JEU1_DATA = DATA;
     return { profil, nom: profil.nom, bot, pos: 0, billets: profil.solde, epargne: profil.epargne, rouge: 0, orange: 0, noir: 0, plafond: profil.plafond,
       niveau: profil.niveau, items: new Set(profil.items), mensuels: [], credits: clone(profil.credits), immo: null,
       logement: Object.assign({}, profil.logement), revenuBonus: [], durables: [], assurance: false, moisEq: 0, coutArgent: 0, dossier: false,
-      newDebt: false, incidentMois: 0, fini: false, moisFaits: 0, achats: [], refus: 0, histo: [], bilans: [], forces: 0, cubesDebut: 0, agioBase: 0, moisRec: {}, manque: 0, placements: [], fraisPlacement: 0 };
+      placementsFinis: [], newDebt: false, incidentMois: 0, fini: false, moisFaits: 0, achats: [], refus: 0, histo: [], bilans: [], forces: 0, cubesDebut: 0, agioBase: 0, moisRec: {}, manque: 0, placements: [], fraisPlacement: 0 };
   }
 
   function G_new(profils, bots, seed) {
@@ -537,6 +537,8 @@ window.JEU1_DATA = DATA;
       pl.histo.push({ d: d0, dEff: d, base, gain, valeur: pl.valeur });
       if (pl.bloque > 0) pl.bloque--;
     });
+    // valeur à zéro : le placement prend fin immédiatement
+    p.placements.filter(x => x.valeur <= 0).forEach(pl => { pl.finiAt = p.moisFaits; p.placementsFinis.push(pl); p.placements.splice(p.placements.indexOf(pl), 1); G.log(p, `${pl.nom} : valeur à 0 €, le placement prend fin.`); });
     if (G.marche && --G.marche.left <= 0) G.marche = null;
   }
 
@@ -872,6 +874,7 @@ async function humanCase(p, c, idx) {
     const h = p.histo[p.histo.length - 1];
     await modal(`<h3>${m} · Case 8 : salaire et bilan</h3><table><tr><td>Revenu</td><td class="ok">+${eur(f.revenu)}</td></tr><tr><td>Manques réglés</td><td>${neg(f.manque)}</td></tr><tr><td>Agios et pénalités</td><td class="warn">${neg(f.agios)}</td></tr></table>
       ${p.placements.length ? `<table>${p.placements.map(pl => { const h = pl.histo[pl.histo.length - 1]; return `<tr><td>${pl.nom} : dé ${h.d}${h.dEff !== h.d ? " (marché → " + h.dEff + ")" : ""} : ${(() => { const pr = D.PLACEMENTS.find(x => x.id === pl.id); return pr.arnaque ? (h.dEff === 1 ? "−100 %" : "+5 %") : pf(pr.des[h.dEff - 1]); })()}, ligne ${h.base} € → ${h.gain > 0 ? "+" : h.gain < 0 ? "−" : ""}${Math.abs(h.gain)} €</td><td class="${h.gain >= 0 ? "ok" : "warn"}">${eur(pl.valeur)}</td></tr>`; }).join("")}</table>` : ""}
+      ${p.placementsFinis.filter(x => x.finiAt === p.moisFaits).map(x => `<p class="warn"><b>${x.nom} : valeur à 0 €, le placement prend fin.</b></p>`).join("")}
       <p>Billets ${eur(p.billets)} · épargne ${eur(p.epargne)} · cubes rouge ${p.rouge}, orange ${p.orange}, noir ${p.noir}.</p>
       <p class="${h.eq ? "ok" : "warn"}"><b>${h.eq ? "Mois équilibré ● (dette en baisse ou stable, pas de nouveau crédit)" : "Mois non équilibré ○ (dette en hausse, nouveau crédit ou impayé)"}</b></p><div class="btns"><button data-v="ok">OK</button></div>`);
     while (p.billets >= P.cube && (p.noir || p.rouge || p.orange)) {
