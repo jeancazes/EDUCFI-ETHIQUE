@@ -85,79 +85,84 @@ def qr(c, x, y, size, url):
             if v: c.rect(x + (k + 2) * u, y + size - (r + 3) * u, u + 0.15, u + 0.15, stroke=0, fill=1)
 
 
+TINT = ["#FFF0E8", "#EAF0FF", "#E6F7EF", "#F1E9FF"]
+ACC = ["#FF6B2C", "#2B59FF", "#0EA66A", "#8B3DFF"]
+
+
+def rrect(c, x, y, w, h, r, fill=None, stroke=None, lw=1):
+    if fill: c.setFillColor(hx(fill) if isinstance(fill, str) else fill)
+    if stroke: c.setStrokeColor(hx(stroke) if isinstance(stroke, str) else stroke); c.setLineWidth(lw)
+    c.roundRect(x, y, w, h, r, stroke=1 if stroke else 0, fill=1 if fill else 0)
+
+
 def build(path):
     c = canvas.Canvas(path, pagesize=A4)
     c.setTitle("EDUCFI critique – fiche animateurs"); c.setAuthor("EDUCFI critique")
-    # ---- en-tête
-    y = H - M - 4 * mm
-    c.setFillColor(INK); c.setFont("FB", 19); c.drawString(M, y, "EDUCFI, avec un regard critique")
+    # bandeau des 4 couleurs (comme la barre du site)
+    bw = W / 4
+    for k, col in enumerate(ACC):
+        c.setFillColor(hx(col)); c.rect(k * bw, H - 4 * mm, bw, 4 * mm, stroke=0, fill=1)
+    y = H - M - 5 * mm
+    c.setFillColor(INK); c.setFont("FB", 20); c.drawString(M, y, "EDUCFI, avec un regard critique")
     y -= 7 * mm
     c.setFont("F", 10); c.drawString(M, y, "Fiche pour les animateurs et les personnes qui encadrent le projet · classe de 4e")
-    y -= 6 * mm
-    y = para(c, M, y, "Quatre activités où l'on joue d'abord, puis où l'on se demande : qui décide ? qui gagne ? qu'est-ce qui dépend de chacun ? "
-                      "Montants, banques et personnages sont fictifs. Chaque séance se termine par une question à débattre, jamais par une leçon de morale.",
+    y -= 6.5 * mm
+    # étiquettes des 3 questions (tampons)
+    xx = M
+    for t, col, tc in [("Qui décide ?", "#FFD23F", INK), ("Qui gagne ?", "#FF6B2C", INK), ("Qu'est-ce qui dépend de chacun ?", "#2B59FF", hx("#FFFFFF"))]:
+        w = c.stringWidth(t, "FB", 8.4) + 6 * mm
+        rrect(c, xx, y - 1.6 * mm, w, 6.2 * mm, 2.2 * mm, fill=col, stroke=INK, lw=1.1)
+        c.setFillColor(tc); c.setFont("FB", 8.4); c.drawString(xx + 3 * mm, y + 0.4 * mm, t); xx += w + 2.2 * mm
+    y -= 9 * mm
+    y = para(c, M, y, "Quatre activités où l'on joue d'abord, puis où l'on débat. Montants, banques et personnages sont fictifs. "
+                      "Chaque séance se termine par une question à débattre, jamais par une leçon de morale.",
              "F", 8.6, W - 2 * M - 46 * mm, 11.5)
-    qs = 34 * mm; qx = W - M - qs; qy = H - M - qs + 2 * mm
-    qr(c, qx, qy, qs, URL)
-    c.setStrokeColor(INK); c.setLineWidth(0.8); c.rect(qx, qy, qs, qs, stroke=1, fill=0)
-    c.setFont("FB", 7.6); c.setFillColor(INK); c.drawCentredString(qx + qs / 2, qy - 3.6 * mm, "Site portail : jeux, PDF, suivi")
-    c.setFont("F", 6.8); c.drawCentredString(qx + qs / 2, qy - 7 * mm, URL.replace("https://", ""))
+    qs = 33 * mm; qx = W - M - qs - 1.5 * mm; qy = H - 4 * mm - 6 * mm - qs
+    rrect(c, qx + 1.6 * mm, qy - 1.6 * mm, qs, qs, 3 * mm, fill="#FFD23F")
+    rrect(c, qx, qy, qs, qs, 3 * mm, fill="#FFFFFF", stroke=INK, lw=1.2)
+    qr(c, qx + 1.5 * mm, qy + 1.5 * mm, qs - 3 * mm, URL)
+    c.setFont("FB", 7.6); c.setFillColor(INK); c.drawCentredString(qx + qs / 2, qy - 5.4 * mm, "Site portail : jeux, PDF, suivi")
+    c.setFont("F", 6.8); c.drawCentredString(qx + qs / 2, qy - 9 * mm, URL.replace("https://", ""))
+    top = qy - 14 * mm
 
-    top = qy - 12 * mm
-    c.setStrokeColor(INK); c.setLineWidth(1.2); c.line(M, top, W - M, top)
-
-    # ---- 4 activités en grille 2 × 2
-    gw = (W - 2 * M - 8 * mm) / 2; gh = 63 * mm; gap = 8 * mm
+    # ---- 4 activités : cartes teintées à bord coloré
+    gap = 5 * mm; gw = (W - 2 * M - gap) / 2; gh = 81 * mm; pad = 3.4 * mm; tw = gw - 2 * pad; fs = 8.3
     for i, a in enumerate(ACT):
         col, row = i % 2, i // 2
-        x = M + col * (gw + gap); yy = top - 6 * mm - row * (gh + 4 * mm)
-        # pastille numéro
-        c.setFillColor(INK); c.circle(x + 3.2 * mm, yy - 1.2 * mm, 3.2 * mm, stroke=0, fill=1)
-        c.setFillColor(hx("#FFFFFF")); c.setFont("FB", 8.5); c.drawCentredString(x + 3.2 * mm, yy - 2.7 * mm, str(i + 1))
-        c.setFillColor(INK); c.setFont("FB", 10.2); c.drawString(x + 8.5 * mm, yy - 0.5 * mm, a["t"])
-        c.setFont("FI", 7.6); c.setFillColor(GREY); c.drawString(x + 8.5 * mm, yy - 4.6 * mm, a["th"])
-        yy -= 9.5 * mm
-        c.setFillColor(LIGHT); c.rect(x, yy - 3.6 * mm - 6 * mm * 0, gw, 8.2 * mm, stroke=0, fill=1)
-        para(c, x + 1.5 * mm, yy + 0.8 * mm, a["fmt"], "FB", 7.0, gw - 3 * mm, 8.6)
-        yy -= 7.2 * mm
-        yy = label_para(c, x, yy, "Objectif.", a["obj"], gw); yy -= 1.4 * mm
-        # question critique encadrée
-        lines = wrap("Question à débattre : " + a["q"], "FBI", 7.3, gw - 4 * mm)
-        hbox = len(lines) * 7.3 * 1.28 + 3 * mm
-        c.setStrokeColor(INK); c.setLineWidth(0.9); c.rect(x, yy - hbox + 3.6 * mm, gw, hbox, stroke=1, fill=0)
-        ty = yy + 0.3 * mm
-        c.setFont("FBI", 7.3); c.setFillColor(INK)
-        for ln in lines:
-            c.drawString(x + 2 * mm, ty, ln); ty -= 7.3 * 1.28
-        yy = yy - hbox - 0.2 * mm
-        yy = label_para(c, x, yy, "Matériel.", a["mat"], gw); yy -= 1.4 * mm
-        label_para(c, x, yy, "Vigilance.", a["vig"], gw)
+        x = M + col * (gw + gap); top_i = top - row * (gh + gap)
+        rrect(c, x, top_i - gh, gw, gh, 3.5 * mm, fill=TINT[i], stroke=ACC[i], lw=1.6)
+        yy = top_i - 7.2 * mm
+        c.setFillColor(hx(ACC[i])); c.circle(x + pad + 3.4 * mm, yy + 1.3 * mm, 3.6 * mm, stroke=0, fill=1)
+        c.setStrokeColor(INK); c.setLineWidth(1); c.circle(x + pad + 3.4 * mm, yy + 1.3 * mm, 3.6 * mm, stroke=1, fill=0)
+        c.setFillColor(INK if i in (0, 2) else hx("#FFFFFF")); c.setFont("FB", 9); c.drawCentredString(x + pad + 3.4 * mm, yy - 0.2 * mm, str(i + 1))
+        c.setFillColor(INK); c.setFont("FB", 10.6); c.drawString(x + pad + 9 * mm, yy + 1.2 * mm, a["t"])
+        c.setFont("FI", 7.6); c.setFillColor(hx("#495057")); c.drawString(x + pad + 9 * mm, yy - 3 * mm, a["th"])
+        yy -= 8.4 * mm
+        fl = wrap(a["fmt"], "FB", 7.4, tw - 4 * mm); hh = len(fl) * 9.3 + 2.8 * mm
+        rrect(c, x + pad, yy - hh + 3.6 * mm, tw, hh, 2 * mm, fill="#FFFFFF", stroke=ACC[i], lw=1)
+        c.setFillColor(INK); c.setFont("FB", 7.4); ty = yy + 0.5 * mm
+        for ln in fl: c.drawString(x + pad + 2 * mm, ty, ln); ty -= 9.3
+        yy = yy - hh - 0.2 * mm
+        yy = label_para(c, x + pad, yy, "Objectif.", a["obj"], tw, fs); yy -= 1.4 * mm
+        lines = wrap("Question à débattre : " + a["q"], "FBI", fs, tw - 4 * mm); hbox = len(lines) * fs * 1.28 + 2.6 * mm
+        rrect(c, x + pad, yy - hbox + 3.6 * mm, tw, hbox, 2 * mm, fill="#FFFFFF", stroke=INK, lw=1)
+        ty = yy + 0.3 * mm; c.setFont("FBI", fs); c.setFillColor(INK)
+        for ln in lines: c.drawString(x + pad + 2 * mm, ty, ln); ty -= fs * 1.28
+        yy = yy - hbox - 0.4 * mm
+        yy = label_para(c, x + pad, yy, "Matériel.", a["mat"], tw, fs); yy -= 1.4 * mm
+        label_para(c, x + pad, yy, "Vigilance.", a["vig"], tw, fs)
 
-    # ---- quiz commun
-    qt = top - 6 * mm - 2 * (gh + 4 * mm) + 3 * mm
-    c.setStrokeColor(INK); c.setLineWidth(1.2); c.line(M, qt, W - M, qt)
-    y = qt - 5.5 * mm
-    c.setFillColor(INK); c.setFont("FB", 10.5); c.drawString(M, y, "Quiz commun aux 4 activités")
-    y -= 4.4 * mm
-    c.setFont("F", 7.4); c.drawString(M, y, "À poser à l'oral ou à projeter à la fin de la séquence : une question par activité, une seule bonne réponse.")
-    y -= 5 * mm
-    cw = (W - 2 * M - 8 * mm) / 2
-    ys = []
-    for i, (q_, ch, ok) in enumerate(QUIZ):
-        col, row = i % 2, i // 2
-        x = M + col * (cw + gap); yy = y - row * 25.5 * mm
-        c.setFont("FB", 7.4); c.setFillColor(INK); c.drawString(x, yy, f"Q{i + 1}.")
-        yy = para(c, x + 6 * mm, yy, q_, "FB", 7.4, cw - 6 * mm, 9.4)
-        for k, t in enumerate(ch):
-            c.setStrokeColor(INK); c.setLineWidth(0.7); c.rect(x + 6 * mm, yy - 1.3 * mm + 0.6, 2.4 * mm, 2.4 * mm, stroke=1, fill=0)
-            c.setFont("F", 7.2); c.setFillColor(INK); c.drawString(x + 10.4 * mm, yy - 0.8 * mm, f"{'abc'[k]}) {t}"); yy -= 3.9 * mm
-    ya = y - 2 * 25.5 * mm + 3.2 * mm
-    c.setFillColor(LIGHT); c.rect(M, ya - 1.4 * mm, W - 2 * M, 6.4 * mm, stroke=0, fill=1)
-    c.setFillColor(INK); c.setFont("FB", 7.2)
-    rep = "  ".join(f"Q{i + 1} : {'abc'[ok]}" for i, (_, _, ok) in enumerate(QUIZ))
-    c.drawString(M + 2 * mm, ya + 0.7 * mm, "Réponses (animateurs) :")
-    c.setFont("F", 7.2); c.drawString(M + 38 * mm, ya + 0.7 * mm, rep + "   · les réponses justes se discutent : demander « pourquoi ? » avant de valider.")
-    c.setFont("FI", 6.4); c.setFillColor(GREY)
+    # ---- quiz commun : une phrase
+    qt = top - 2 * gh - gap - 6 * mm
+    bh = 25 * mm
+    rrect(c, M, qt - bh, W - 2 * M, bh, 3.5 * mm, fill="#FFF8D6", stroke=INK, lw=1.2)
+    c.setFillColor(INK); c.setFont("FB", 10); c.drawString(M + 4 * mm, qt - 6.3 * mm, "Quiz commun aux 4 activités")
+    para(c, M + 4 * mm, qt - 11.2 * mm,
+         "Quatre questions à choix, une par activité, à poser à l'oral ou à projeter à la fin de la séquence : "
+         "la marge de chaque famille face à un imprévu, qui paie le plus de frais d'incident, le coût d'un crédit selon le profil, "
+         "et le bon réflexe face à un SMS « +30\u00a0% garanti ». On discute le « pourquoi » avant de valider chaque réponse.",
+         "F", 8.6, W - 2 * M - 8 * mm, 11.2)
+    c.setFont("FI", 6.6); c.setFillColor(GREY)
     c.drawCentredString(W / 2, 7 * mm, "Licence CC BY-NC-SA 4.0 · Les jeux numériques n'enregistrent, si l'élève le souhaite, qu'un pseudo et un code de classe, jamais de nom.")
     c.showPage(); c.save()
 
