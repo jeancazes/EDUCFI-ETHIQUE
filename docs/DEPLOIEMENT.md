@@ -1,4 +1,4 @@
-# Déploiement sur le serveur perso (ex. laboratoirefabuleux.com)
+# Déploiement sur le serveur perso (ex. lelaboratoirefabuleux.com)
 
 Principe : un `git push` sur `main` lance GitHub Actions, qui vérifie le code puis envoie `public/` vers le serveur par FTP (FTPS).
 Les données des élèves (`api/data/`) ne sont jamais écrasées ni supprimées.
@@ -9,13 +9,13 @@ Les données des élèves (`api/data/`) ne sont jamais écrasées ni supprimées
 - HTTPS activé.
 
 ## 1. Compte FTP
-Dans hPanel → Comptes FTP, relever : **hôte** (ex. `ftp.laboratoirefabuleux.com` ou une IP), **utilisateur**, **mot de passe** (le réinitialiser si besoin).
+Dans hPanel → Comptes FTP, relever : **hôte** (ex. `ftp.lelaboratoirefabuleux.com` ou une IP), **utilisateur**, **mot de passe** (le réinitialiser si besoin).
 Idéal : créer un compte FTP **limité au dossier** `educfi` pour que GitHub n'ait pas accès au reste du site.
 
 ## 2. Secrets GitHub (Settings → Secrets and variables → Actions)
 | Secret | Exemple | Rôle |
 |---|---|---|
-| `FTP_HOST` | `ftp.laboratoirefabuleux.com` | serveur FTP |
+| `FTP_HOST` | `ftp.lelaboratoirefabuleux.com` | serveur FTP |
 | `FTP_USER` | `u123456789.educfi` | utilisateur FTP |
 | `FTP_PASSWORD` | (mot de passe du compte FTP) | connexion |
 | `REMOTE_PATH` | `/public_html/educfi/` ou `./` | dossier cible, **avec `/` final** ; `./` si le compte FTP est déjà limité au dossier |
@@ -26,7 +26,7 @@ Le mot de passe FTP n'est jamais écrit dans le dépôt : il reste dans les secr
 ## 3. Premier déploiement
 1. Pousser le dépôt sur GitHub (branche `main`).
 2. Onglet **Actions** → « Déploiement (serveur perso) » → *Run workflow* (ou simple push).
-3. Vérifier : `https://laboratoirefabuleux.com/educfi/` (catalogue), puis `/educfi/prof/`.
+3. Vérifier : `https://lelaboratoirefabuleux.com/educfi/` (catalogue), puis `/educfi/prof/`.
 
 ## 4. Vérifications après déploiement
 - `https://…/educfi/api/config.php` doit renvoyer **403** (jamais le code).

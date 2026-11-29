@@ -1,11 +1,28 @@
 # Les données et la configuration ne doivent jamais être servies.
 <Files "config.php">
+<IfModule mod_authz_core.c>
   Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>
+</Files>
+<Files "lib.php">
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>
 </Files>
 <FilesMatch "\.(jsonl|log)$">
+<IfModule mod_authz_core.c>
   Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>
 </FilesMatch>
-<Files "lib.php">
-  Require all denied
-</Files>
-Options -Indexes
