@@ -54,7 +54,7 @@ def build(path):
         "4 pioches : <b>Tentations</b> (24), <b>Aléas</b> (24), <b>Vie pro et famille</b> (15), <b>Banque</b> (8).",
         "Billets factices (5, 10, 20, 50, 100, 500 €) et <b>cubes</b> : rouges (découvert), noirs (impayés), oranges (revolving), bleus (compte à rebours), verts (mois équilibrés, niveau de vie)."])
     S += [Paragraph("Mise en place", H2)] + bl([
-        "Chaque joueur tire (ou choisit) un profil et prend sa <b>carte de compte</b>, ses billets (<b>un demi-salaire</b>) et son épargne de départ (<b>2 salaires</b>, rangés en billets de 500 € à côté).",
+        "Chaque joueur tire (ou choisit) un profil et prend sa <b>carte de compte</b>, ses billets (<b>un demi-salaire</b>) et son <b>épargne de départ</b>, variable selon le profil (de 300 € à 18 000 €), rangée en billets de 500 € à côté.",
         "Place un cube vert sur ton niveau de vie de départ. Coche tes objets de départ. Tous les pions sont sur DÉPART.",
         "Mélange les 4 pioches. Note ton <b>score d'ouverture</b> (en haut de la carte de compte). Repère ton <b>tiers d'impôts et taxes</b> (sur ta carte)."])
     S += [Paragraph("Un tour de jeu", H2)] + bl([
