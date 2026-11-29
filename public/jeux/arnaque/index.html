@@ -23,6 +23,25 @@
   .tile.done{border-color:var(--ok);background:#12301f}
   .tile.done::after{content:" ✔";color:var(--ok)}
   button{font:inherit;cursor:pointer}
+  .fin{position:relative;overflow:hidden;background:linear-gradient(135deg,#1d2b4a,#2a1d4a);border:1px solid #46639a;border-radius:18px;padding:22px 18px;margin:12px 0;text-align:center}
+  .fin .stamp{display:inline-block;border:4px solid var(--accent);color:var(--accent);font-weight:900;letter-spacing:.14em;font-size:1.6rem;padding:4px 18px;border-radius:10px;transform:rotate(-4deg);margin:4px 0 10px}
+  .fin .conf{position:absolute;inset:0;pointer-events:none;font-size:1.4rem;opacity:.5}
+  .badge{display:inline-flex;align-items:center;gap:10px;background:#0d121b;border:2px solid var(--accent);border-radius:999px;padding:8px 18px;margin:8px 0;font-weight:800}
+  .badge .ic{font-size:1.8rem}
+  .scores{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+  .scores .s{background:#0d121b;border:1px solid var(--line);border-radius:14px;padding:8px 18px;min-width:130px}
+  .scores .s b{display:block;font-size:2rem;color:var(--accent);line-height:1.1}
+  .scores .s.bad b{color:var(--bad)}
+  .sig{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:12px 0}
+  .sc{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#46639a);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:flex-start;position:relative}
+  .sc .pic{flex:none;width:52px;height:52px;border-radius:50%;background:var(--c,#46639a);display:grid;place-items:center;font-size:1.6rem;box-shadow:0 3px 0 rgba(0,0,0,.35);transform:rotate(-6deg)}
+  .sc b.t{display:block;margin-bottom:2px}
+  .sc .big{display:inline-block;background:var(--c);color:#10151f;font-weight:900;font-size:1.25rem;border-radius:8px;padding:0 10px;margin:2px 0;transform:rotate(-2deg)}
+  .sc small{color:var(--muted)}
+  .sc a{color:#8ccaff}
+  .sc.urg{grid-column:1/-1;background:#3a1d24;border-color:#ff6b6b}
+  .disc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0}
+  .disc h3{margin-top:0}
   .btn{background:#26385a;color:var(--ink);border:1px solid #46639a;border-radius:10px;padding:10px 14px}
   .btn:hover,.btn:focus-visible{background:#2f4772;outline:2px solid var(--accent)}
   .btn.primary{background:var(--accent);color:#1d1600;border:0;font-weight:700}
@@ -209,29 +228,45 @@ function open(id){
 function end(){
   const nbIndices = Object.values(S.found).reduce((s,o)=>s+Object.keys(o).length,0), nbTotal = DOCS.reduce((s,d)=>s+d.clues.length,0), nbFaux = Object.values(S.faux).reduce((s,x)=>s+x,0);
   window.Suivi && Suivi.finish({tries:S.tries, docs:DOCS.length, indices:nbIndices, indicesMax:nbTotal, faux:nbFaux});
+  const ratio = nbIndices / nbTotal;
+  const rang = (ratio === 1 && !nbFaux) ? ["🏅", "Super-enquêteur(se)"] : (ratio >= 0.8 && nbFaux <= 3) ? ["🕵️", "Enquêteur(se) confirmé(e)"] : ratio >= 0.5 ? ["🔎", "Apprenti(e) enquêteur(se)"] : ["🐣", "Enquêteur(se) en herbe"];
+  const conf = "🔓 ✨ 🛡️ ⭐ 🔔 ✨ 🔓 ⭐ 🛡️ ✨".split(" ");
   app.innerHTML = `
-  <div class="panel"><h2 style="margin-top:0">🔓 La porte s'ouvre : SIGNALER</h2>
-    <div class="fb ok" style="margin:0 0 12px"><b>🕵️ Ton score d'enquêteur</b><br>Tu as su trouver <b style="font-size:1.3rem;color:var(--accent)">${nbIndices}</b> indices sur <b>${nbTotal}</b>.<br>Tu t'es trompé(e) <b style="font-size:1.3rem;color:var(--accent)">${nbFaux}</b> fois.${nbIndices===nbTotal&&!nbFaux?"<br>🏅 Enquête parfaite !":""}</div>
-    <p>Bravo. Retenir : <b>on ne peut pas toujours éviter le piège, mais on peut le signaler</b>. Chaque signalement protège d'autres personnes.</p>
-    <h3>Que faire si tu reçois une arnaque ?</h3>
-    <ul>
-      <li><b>Un SMS ou un appel frauduleux</b> : transfère le SMS au <b>33700</b> (gratuit), ou signale-le sur 33700.fr.</li>
-      <li><b>Un mail frauduleux</b> : signale-le sur <a href="https://www.signal-spam.fr" target="_blank" rel="noopener">Signal Spam</a>.</li>
-      <li><b>Tu es victime d'une arnaque en ligne</b> : <a href="https://www.cybermalveillance.gouv.fr" target="_blank" rel="noopener">Cybermalveillance.gouv.fr</a> et 17Cyber ; <b>Info Escroqueries</b> : 0 805 805 817 (gratuit, du lundi au vendredi, 9 h à 18 h 30) ; plainte en ligne via la plateforme <b>Thésée</b> (rubrique « Arnaque sur Internet » de service-public.fr).</li>
-      <li><b>Un contenu illicite sur Internet</b> : plateforme <b>PHAROS</b>.</li>
-      <li><b>Une pratique commerciale trompeuse</b> (abonnement piégé, faux site marchand) : <a href="https://signal.conso.gouv.fr" target="_blank" rel="noopener">SignalConso</a>.</li>
-      <li><b>Tu as donné des infos bancaires</b> : contacte immédiatement ta banque, fais opposition à ta carte, et parles-en à un adulte de confiance.</li>
-    </ul>
-    <h3>À discuter</h3>
+  <div class="fin">
+    <div class="conf" aria-hidden="true">${conf.map((c,k)=>`<span style="position:absolute;left:${(k*11+3)%96}%;top:${(k*29+7)%80}%;transform:rotate(${k*37%60-30}deg)">${c}</span>`).join("")}</div>
+    <div style="position:relative">
+      <div style="font-size:3rem" aria-hidden="true">🔓</div>
+      <div class="stamp">SIGNALER</div>
+      <p style="margin:.2em 0">La porte s'ouvre. <b>On ne peut pas toujours éviter le piège, mais on peut le signaler.</b></p>
+      <div class="badge"><span class="ic" aria-hidden="true">${rang[0]}</span><span>${rang[1]}</span></div>
+      <div class="scores">
+        <div class="s"><small>Indices trouvés</small><b>${nbIndices} / ${nbTotal}</b></div>
+        <div class="s ${nbFaux?"bad":""}"><small>Erreurs de repérage</small><b>${nbFaux}</b></div>
+        <div class="s"><small>Verdicts donnés</small><b>${S.tries}</b></div>
+      </div>
+      ${nbIndices===nbTotal&&!nbFaux?"<p><b>Enquête parfaite !</b></p>":""}
+    </div>
+  </div>
+  <h2 style="margin:18px 0 4px">📣 Que faire si tu reçois une arnaque ?</h2>
+  <p class="small" style="margin-top:0">Chaque signalement protège d'autres personnes. Choisis le bon guichet :</p>
+  <div class="sig">
+    <div class="sc" style="--c:#ffcf33"><div class="pic" aria-hidden="true">💬</div><div><b class="t">SMS ou appel frauduleux</b>Transfère le SMS au<br><span class="big">33700</span><br><small>Gratuit. Ou signale-le sur 33700.fr.</small></div></div>
+    <div class="sc" style="--c:#4dabf7"><div class="pic" aria-hidden="true">✉️</div><div><b class="t">Mail frauduleux</b>Signale-le sur <a href="https://www.signal-spam.fr" target="_blank" rel="noopener">Signal Spam</a>.</div></div>
+    <div class="sc" style="--c:#ff9f43"><div class="pic" aria-hidden="true">🛒</div><div><b class="t">Pratique commerciale trompeuse</b>Abonnement piégé, faux site marchand : <a href="https://signal.conso.gouv.fr" target="_blank" rel="noopener">SignalConso</a>.</div></div>
+    <div class="sc" style="--c:#9775fa"><div class="pic" aria-hidden="true">🚫</div><div><b class="t">Contenu illicite sur Internet</b>Plateforme <b>PHAROS</b>.</div></div>
+    <div class="sc" style="--c:#4cc38a;grid-column:span 2"><div class="pic" aria-hidden="true">🧰</div><div><b class="t">Victime d'une arnaque en ligne</b><a href="https://www.cybermalveillance.gouv.fr" target="_blank" rel="noopener">Cybermalveillance.gouv.fr</a> et 17Cyber.<br><b>Info Escroqueries</b> : <span class="big">0 805 805 817</span><br><small>Gratuit, du lundi au vendredi, 9 h à 18 h 30. Plainte en ligne : plateforme <b>Thésée</b> (rubrique « Arnaque sur Internet » de service-public.fr).</small></div></div>
+    <div class="sc urg" style="--c:#ff6b6b"><div class="pic" aria-hidden="true">🆘</div><div><b class="t">Tu as donné des infos bancaires ?</b>Contacte <b>tout de suite</b> ta banque, fais opposition à ta carte, et parles-en à un adulte de confiance.</div></div>
+  </div>
+  <div class="disc"><h3>💭 À discuter</h3>
     <ul>
       <li>Qui gagne de l'argent avec une arnaque illégale ? Avec une pratique « légale mais piégeuse » ? Quelle est la différence pour toi ?</li>
       <li>Qui est le plus exposé : ceux qui ont plus ou moins d'argent, plus ou moins de temps, plus ou moins d'informations ?</li>
       <li>Est-ce à chacun de « faire attention » tout seul, ou faut-il aussi des règles pour que les entreprises soient obligées d'être claires ? Lesquelles ?</li>
       <li>Les deux documents « légaux mais piégeux » devraient-ils être interdits ? Qui peut le demander, concrètement ?</li>
     </ul>
-    <p class="small">Tu as résolu le jeu en ${S.tries} verdict(s) ; ton score d'enquêteur est affiché en haut. Numéros et plateformes cités : informations publiques à vérifier avant diffusion si elles évoluent.</p>
+    <p class="small">Numéros et plateformes cités : informations publiques à vérifier avant diffusion si elles évoluent.</p>
     <button class="btn" id="again">Rejouer</button></div>`;
-  $("#again").addEventListener("click",()=>{ S.done={}; S.found={}; S.tries=0; window.Suivi && Suivi.begin("arnaque"); home(); });
+  $("#again").addEventListener("click",()=>{ S.done={}; S.found={}; S.faux={}; S.tries=0; window.Suivi && Suivi.begin("arnaque"); home(); });
 }
 if (window.Suivi) Suivi.ready(()=>{ Suivi.begin("arnaque"); home(); }); else home();
 </script>
