@@ -3,55 +3,426 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EDUCFI critique – activités pour la 4e</title>
-<meta name="description" content="Jeux de plateau et jeux numériques pour questionner l'éducation financière en 4e : budget, banque, crédit, arnaques.">
+<title>EDUCFI, avec un regard critique : 4 activités pour la 4e</title>
+<meta name="description" content="Quatre jeux pour la classe de 4e : budget, banque, crédit, arnaques. On joue, puis on se demande qui décide, qui gagne et ce qui dépend de chacun.">
+<meta property="og:title" content="EDUCFI, avec un regard critique">
+<meta property="og:description" content="Quatre jeux pour questionner l'éducation financière en 4e.">
+<meta property="og:image" content="assets/img/plateau.webp">
 <style>
-  :root{--bg:#0f1b2d;--card:#17263d;--ink:#f2f5fa;--muted:#a9b6c9;--accent:#ffb703;--line:#2c4062}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 48px}
-  h1{font-size:1.6rem;margin:.3em 0 .1em} h2{font-size:1.15rem;margin:1.6em 0 .5em}
-  .lead{color:var(--muted);max-width:62ch}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;border-top:5px solid var(--c,#555)}
-  .card h3{margin:0;font-size:1.05rem} .th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-  .card p{margin:0;color:var(--muted);font-size:.93rem}
-  .btns{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}
-  a.b{display:inline-block;padding:8px 12px;border-radius:10px;border:1px solid #3e5f90;background:#1f3556;color:#fff;text-decoration:none;font-size:.92rem}
-  a.b.p{background:var(--accent);color:#111;border-color:var(--accent);font-weight:600}
-  a.b:hover,a.b:focus-visible{outline:2px solid var(--accent)}
-  ul.l{padding-left:1.1em;color:var(--muted)} ul.l a{color:#cfe1ff}
-  footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:12px}
+@font-face{font-family:"Fredoka";src:url(assets/fonts/fredoka.woff2) format("woff2");font-weight:300 700;font-stretch:75% 125%;font-display:swap}
+@font-face{font-family:"Atkinson";src:url(assets/fonts/atkinson-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Atkinson";src:url(assets/fonts/atkinson-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  --ink:#17143F; --paper:#F3F0FF; --white:#fff;
+  --tang:#FF6B2C; --cob:#2B59FF; --emer:#0EA66A; --grape:#8B3DFF; --sun:#FFD23F; --pink:#FF4F9A;
+  --f-d:"Fredoka","Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;
+  --f-b:"Atkinson","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{overflow-x:hidden;scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-b);font-size:1.08rem;line-height:1.6;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:8px}
+h1,h2,h3{font-family:var(--f-d);font-weight:700;line-height:1.05;margin:0;letter-spacing:-.01em}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+
+/* ---------- barre de progression : un pion avance de case en case ---------- */
+.rail{position:fixed;top:0;left:0;right:0;height:10px;z-index:50;display:flex;background:rgba(23,20,63,.12)}
+.rail i{flex:1;display:block}
+.rail i:nth-child(1){background:var(--tang)}.rail i:nth-child(2){background:var(--cob)}.rail i:nth-child(3){background:var(--emer)}.rail i:nth-child(4){background:var(--grape)}
+.rail .veil{position:absolute;top:0;right:0;bottom:0;background:var(--paper);opacity:.82;transition:width .15s linear}
+.rail .pawn{position:absolute;top:-4px;width:20px;height:24px;margin-left:-10px;transition:left .15s linear}
+.rail .pawn svg{display:block}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:44px 0 56px;min-height:min(100vh,860px);display:flex;align-items:center}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+.hero h1{font-size:clamp(2.3rem,5.6vw,4.7rem);display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.q{display:inline-block;padding:.08em .45em .16em;border-radius:20px;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);opacity:0;transform:translateY(-60px) rotate(var(--r));animation:drop .7s cubic-bezier(.3,1.5,.5,1) forwards}
+.q1{background:var(--sun);--r:-2deg;animation-delay:.15s}
+.q2{background:var(--tang);--r:1.5deg;animation-delay:.45s}
+.q3{background:var(--cob);color:#fff;--r:-1deg;animation-delay:.75s}
+@keyframes drop{to{opacity:1;transform:translateY(0) rotate(var(--r))}}
+.hero .lead{max-width:52ch;margin:26px 0 24px;font-size:1.2rem;opacity:0;animation:pop .6s 1.15s forwards}
+.cta{display:flex;flex-wrap:wrap;gap:12px;opacity:0;animation:pop .6s 1.3s forwards}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-d);font-weight:600;font-size:1.08rem;text-decoration:none;padding:12px 22px;border-radius:999px;border:3px solid var(--ink);background:var(--white);color:var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:4px 4px 0 var(--sun)}
+.btn.sm{font-size:.95rem;padding:8px 16px;box-shadow:3px 3px 0 var(--ink)}
+.board{position:relative;max-width:520px;margin-left:auto;width:100%;aspect-ratio:1}
+.board svg{width:100%;height:100%;overflow:visible}
+.board .tile{stroke:var(--ink);stroke-width:2.5}
+.board .pw{transition:transform .1s linear}
+.die{transform-origin:center;transform-box:fill-box}
+.die.roll{animation:tumble .6s ease-out}
+@keyframes tumble{0%{transform:rotate(0) scale(1)}40%{transform:rotate(200deg) scale(1.25) translateY(-8px)}100%{transform:rotate(360deg) scale(1)}}
+.sticker{position:absolute;font-family:var(--f-d);font-weight:700;border:3px solid var(--ink);border-radius:14px;padding:6px 12px;box-shadow:3px 3px 0 var(--ink);font-size:.95rem;background:#fff}
+.sticker.s1{left:-2%;top:6%;background:var(--sun);transform:rotate(-7deg)}
+.sticker.s2{right:-1%;bottom:8%;background:var(--pink);color:#fff;transform:rotate(6deg)}
+
+/* ---------- ruban ---------- */
+.tape{background:var(--ink);color:var(--sun);transform:rotate(-1.4deg);margin:0 -30px;padding:12px 0;overflow:hidden;font-family:var(--f-d);font-weight:600;font-size:1.35rem;border-block:4px solid var(--sun);position:relative;z-index:3}
+.tape .run{display:flex;gap:34px;width:max-content;animation:run 34s linear infinite}
+.tape span{white-space:nowrap}
+.tape b{color:var(--pink);font-weight:700}
+@keyframes run{to{transform:translateX(-50%)}}
+
+/* ---------- chiffres ---------- */
+.nums{padding:52px 0 18px}
+.nums .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:center}
+.nums b{display:block;font-family:var(--f-d);font-size:clamp(2.4rem,6vw,4rem);line-height:1}
+.nums span{font-size:1rem}
+.nums div:nth-child(1) b{color:var(--tang)}.nums div:nth-child(2) b{color:var(--cob)}.nums div:nth-child(3) b{color:var(--emer)}.nums div:nth-child(4) b{color:var(--grape)}
+
+/* ---------- activités ---------- */
+.act{--on:var(--ink);position:relative;padding:84px 0 92px;color:var(--on);background:var(--c);overflow:hidden}
+.act::before{content:"";position:absolute;inset:0 0 auto 0;height:34px;background:var(--prev,var(--paper));clip-path:polygon(0 0,100% 0,100% 20%,96% 70%,92% 30%,88% 80%,84% 30%,80% 75%,76% 25%,72% 80%,68% 30%,64% 75%,60% 25%,56% 80%,52% 30%,48% 75%,44% 25%,40% 80%,36% 30%,32% 75%,28% 25%,24% 80%,20% 30%,16% 75%,12% 25%,8% 80%,4% 30%,0 70%)}
+.act .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.act.flip .wrap{direction:rtl}.act.flip .wrap>*{direction:ltr}
+.a1{--c:var(--tang);--prev:var(--paper)}
+.a2{--c:var(--cob);--on:#fff;--prev:var(--tang)}
+.a3{--c:var(--emer);--prev:var(--cob)}
+.a4{--c:var(--grape);--on:#fff;--prev:var(--emer)}
+.stk{width:92px;height:92px;border-radius:50%;background:#fff;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);display:grid;place-items:center;margin-bottom:18px;transform:rotate(-6deg)}
+.stk svg{width:60px;height:60px;overflow:visible}
+.theme{font-family:var(--f-d);font-weight:600;font-size:1.1rem;margin:0 0 6px}
+.act h2{font-size:clamp(2.2rem,4.6vw,3.7rem);margin-bottom:18px}
+.act h2 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
+.act h2 .w>span{display:inline-block;transform:translateY(105%);transition:transform .65s cubic-bezier(.2,.9,.3,1)}
+.act.in h2 .w>span{transform:none}
+.act p.d{max-width:46ch;margin:0 0 16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.meta li{background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px;font-weight:700;font-size:.95rem}
+.crit{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:14px 18px;margin:0 0 24px;box-shadow:5px 5px 0 var(--ink);max-width:50ch}
+.crit b{font-family:var(--f-d);font-size:1.05rem;display:block;margin-bottom:2px}
+.crit .tw{min-height:3.2em}
+.crit .tw::after{content:"";display:inline-block;width:2px;height:1.1em;background:var(--ink);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(2) infinite}
+.crit.done .tw::after{display:none}
+@keyframes blink{50%{opacity:0}}
+.act .cta{opacity:1;animation:none}
+details.more{margin-top:18px;max-width:50ch}
+details.more summary{cursor:pointer;font-family:var(--f-d);font-weight:600;list-style:none;display:inline-flex;gap:8px;align-items:center;text-decoration:underline;text-underline-offset:4px}
+details.more summary::-webkit-details-marker{display:none}
+details.more[open] summary::after{content:"−"}details.more summary::after{content:"+"}
+details.more .ls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+details.more a{background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:4px 14px;text-decoration:none;font-size:.95rem;font-weight:700}
+details.more a:hover{background:var(--sun)}
+.vis{position:relative;min-height:440px}
+.vis .ill{width:78%;border:5px solid var(--ink);border-radius:30px 90px 30px 90px;box-shadow:10px 10px 0 var(--ink);background:#fff;transform:rotate(-3deg);transition:transform .5s}
+.vis .scr{position:absolute;border:5px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(--ink);background:#fff;overflow:hidden;transition:transform .5s}
+.vis:hover .ill{transform:rotate(-1deg) scale(1.02)}
+.vis:hover .scr{transform:rotate(2deg) translateY(-6px)}
+.a1 .scr{width:62%;right:-4%;bottom:-24px;transform:rotate(3deg)}
+.a2 .scr{width:34%;right:0;bottom:-28px;border-radius:26px;transform:rotate(4deg)}
+.a3 .scr{width:68%;right:-2%;bottom:-24px;transform:rotate(-3deg)}
+.a4 .scr{width:34%;right:0;bottom:-28px;border-radius:26px;transform:rotate(4deg)}
+.pop{opacity:0;transform:scale(.8) rotate(-8deg)}
+.in .pop{animation:stickIn .7s cubic-bezier(.3,1.6,.5,1) forwards}
+.in .pop.l2{animation-delay:.25s}
+@keyframes stickIn{to{opacity:1;transform:var(--end,none)}}
+.a1 .scr.pop{--end:rotate(3deg)}.a2 .scr.pop{--end:rotate(4deg)}.a3 .scr.pop{--end:rotate(-3deg)}.a4 .scr.pop{--end:rotate(4deg)}
+.vis .ill.pop{--end:rotate(-3deg)}
+
+/* animations des pastilles */
+.k-die{animation:tumble 3.2s ease-in-out infinite}
+.k-bell{transform-origin:50% 12%;animation:ring 2.4s ease-in-out infinite}
+@keyframes ring{0%,40%,100%{transform:rotate(0)}5%{transform:rotate(22deg)}10%{transform:rotate(-20deg)}15%{transform:rotate(16deg)}20%{transform:rotate(-12deg)}25%{transform:rotate(7deg)}30%{transform:rotate(-3deg)}}
+.k-beam{transform-origin:50% 14%;animation:tilt 3.4s ease-in-out infinite}
+@keyframes tilt{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.k-lens{animation:sweep 3.6s ease-in-out infinite}
+@keyframes sweep{0%,100%{transform:translate(-8px,6px)}50%{transform:translate(10px,-4px)}}
+
+/* ---------- deux entrées ---------- */
+.who{padding:96px 0 40px}
+.who h2{font-size:clamp(2rem,4.4vw,3.2rem);margin-bottom:28px;max-width:20ch}
+.who .wrap>.g{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.pnl{border:4px solid var(--ink);border-radius:30px;padding:28px 28px 30px;box-shadow:9px 9px 0 var(--ink)}
+.pnl h3{font-size:1.9rem;margin-bottom:10px}
+.pnl.el{background:var(--sun)}
+.pnl.pr{background:var(--ink);color:#fff;box-shadow:9px 9px 0 var(--pink);border-color:var(--ink)}
+.pnl ul{padding-left:1.15em;margin:12px 0 18px}
+.pnl li{margin:5px 0}
+.pnl .row{display:flex;flex-wrap:wrap;gap:10px}
+.pnl.pr .btn{box-shadow:4px 4px 0 var(--sun)}
+.pnl.pr a.lk{color:var(--sun)}
+footer{padding:44px 0 56px;font-size:.95rem}
+footer .wrap{border-top:4px solid var(--ink);padding-top:22px;display:grid;gap:8px}
+
+/* ---------- mobile ---------- */
+@media (max-width:860px){
+  .hero{min-height:0;padding-top:34px}
+  .hero .wrap,.act .wrap,.who .wrap>.g{grid-template-columns:1fr}
+  .board{margin:8px auto 0;max-width:420px}
+  .act{padding:72px 0 80px}.act.flip .wrap{direction:ltr}
+  .act .wrap{gap:44px}
+  .vis{min-height:0;padding-bottom:36px}
+  .nums .wrap{grid-template-columns:repeat(2,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .q,.hero .lead,.cta,.pop{opacity:1!important;transform:none!important}
+  .q1{transform:rotate(-2deg)!important}.q2{transform:rotate(1.5deg)!important}.q3{transform:rotate(-1deg)!important}
+  .act h2 .w>span{transform:none!important}
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>EDUCFI, avec un regard critique</h1>
-  <p class="lead">Quatre activités de 40 minutes pour la classe de 4e : on joue, puis on se demande <b>qui décide</b>, <b>qui gagne</b> et <b>ce qui dépend de chacun</b>. Montants et personnages fictifs.</p>
+<a class="skip" href="#activites">Aller aux activités</a>
+<div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i><div class="veil" id="veil"></div>
+  <div class="pawn" id="rp"><svg width="20" height="24" viewBox="0 0 20 24"><circle cx="10" cy="6" r="5" fill="#17143F"/><path d="M10 10c-5 3-7 9-8 13h16c-1-4-3-10-8-13z" fill="#FFD23F" stroke="#17143F" stroke-width="2"/></svg></div></div>
 
-  <h2>Activités</h2>
-  <div class="grid">
-    <article class="card" style="--c:#E8730C"><div class="th">Budget</div><h3>Mêmes aléas, pas les mêmes vies</h3>
-      <p>Jeu de plateau en circuit (1 côté = 1 mois, 3 tours = 1 an) : budget, découvert, crédit. 6 familles inégales, pas de gagnant, un score à comparer.</p>
-      <div class="btns"><a class="b p" href="jeux/plateau/">Simulateur</a><a class="b" href="imprimables/Jeu1_Plateau_A3.pdf">Plateau A3</a><a class="b" href="imprimables/Jeu1_Plateau_4xA4.pdf">Plateau 4×A4</a><a class="b" href="imprimables/Jeu1_Cartes.pdf">Cartes</a><a class="b" href="imprimables/Jeu1_Cartes_de_compte.pdf">Comptes</a><a class="b" href="imprimables/Jeu1_Billets_et_cubes.pdf">Billets</a><a class="b" href="imprimables/Jeu1_Fiches_placement.pdf">Placements</a><a class="b" href="imprimables/Jeu1_Regles.pdf">Règles</a><a class="b" href="imprimables/Jeu1_Fiche_eleve.pdf">Fiche élève</a></div></article>
-    <article class="card" style="--c:#1F6FB5"><div class="th">Banque et paiement</div><h3>La journée des frais</h3>
-      <p>Fiction interactive : Camille, 62 € sur le compte, 422 € de prélèvements. Droits et frais bancaires.</p>
-      <div class="btns"><a class="b p" href="jeux/frais/">Jouer</a></div></article>
-    <article class="card" style="--c:#2E8B57"><div class="th">Épargne et crédit</div><h3>Le crédit qui gagne</h3>
-      <p>Jeu de plateau à 3 rôles : emprunter, attendre ou refuser ? Combien coûte vraiment un crédit.</p>
-      <div class="btns"><a class="b p" href="imprimables/Jeu3_Le_credit_qui_gagne.pdf">Jeu à imprimer</a></div></article>
-    <article class="card" style="--c:#7B3FA0"><div class="th">Arnaques et consommation</div><h3>Arnaque ou pas ?</h3>
-      <p>Escape game : 8 documents, du faux SMS au piège légal. Verdict et signalement.</p>
-      <div class="btns"><a class="b p" href="jeux/arnaque/">Jouer</a></div></article>
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1><span class="q q1">Qui décide ?</span><span class="q q2">Qui gagne ?</span><span class="q q3">Qu'est-ce qui dépend de toi ?</span></h1>
+      <p class="lead">Quatre jeux pour la classe de 4e. On joue d'abord, avec des budgets, des banques et des arnaques, puis on se demande pourquoi la même situation ne pèse pas pareil sur tout le monde.</p>
+      <div class="cta">
+        <a class="btn" href="#activites">Je joue</a>
+        <a class="btn dark" href="#entrees">Je prépare la classe</a>
+      </div>
+    </div>
+    <div class="board" aria-hidden="true">
+      <svg viewBox="0 0 440 440" id="bsvg"></svg>
+      <span class="sticker s1">Mêmes aléas</span>
+      <span class="sticker s2">Pas les mêmes vies</span>
+    </div>
   </div>
+</header>
 
-  <h2>Pour l'enseignant</h2>
-  <ul class="l">
-    <li><a href="prof/">Suivi des élèves</a> (mot de passe)</li>
-    <li><a href="imprimables/Guide_enseignant_EDUCFI_critique.pdf">Guide enseignant</a> · <a href="imprimables/Grille_evaluation_EDUCFI_critique.pdf">Grille d'évaluation</a> · <a href="imprimables/Fiches_eleves_CORRIGE_enseignant.pdf">Corrigé des fiches</a></li>
-  </ul>
+<div style="overflow:hidden;position:relative;z-index:3;padding:10px 0"><div class="tape" aria-hidden="true"><div class="run" id="run"></div></div></div>
 
-  <footer>Licence CC BY-NC-SA 4.0. Les jeux numériques enregistrent, si l'élève le souhaite, un pseudo et un code de classe, jamais de nom ni d'adresse.</footer>
-</div>
+<section class="nums" aria-label="Le kit en chiffres">
+  <div class="wrap">
+    <div><b data-n="4">0</b><span>activités</span></div>
+    <div><b data-n="6">0</b><span>familles au plateau</span></div>
+    <div><b data-n="8">0</b><span>documents à examiner</span></div>
+    <div><b data-n="40">0</b><span>minutes pour la plus longue</span></div>
+  </div>
+</section>
+
+<main id="activites">
+
+<!-- ================= 1 ================= -->
+<section class="act a1" id="budget" aria-labelledby="t1">
+  <div class="wrap">
+    <div>
+      <div class="stk" aria-hidden="true"><svg viewBox="0 0 60 60" class="k-die"><rect x="8" y="8" width="44" height="44" rx="10" fill="#FFD23F" stroke="#17143F" stroke-width="4"/><circle cx="21" cy="21" r="4.5" fill="#17143F"/><circle cx="39" cy="21" r="4.5" fill="#17143F"/><circle cx="30" cy="30" r="4.5" fill="#17143F"/><circle cx="21" cy="39" r="4.5" fill="#17143F"/><circle cx="39" cy="39" r="4.5" fill="#17143F"/></svg></div>
+      <p class="theme">Budget</p>
+      <h2 id="t1" data-split>Mêmes aléas, pas les mêmes vies</h2>
+      <p class="d">Six familles, les mêmes coups durs, des vies qui ne se ressemblent pas. On fait trois tours de plateau, soit une année : loyer, charges, salaire, tentations. Personne ne gagne : on compare comment chaque budget évolue.</p>
+      <ul class="meta"><li>40 min</li><li>Plateau et cartes</li><li>Tables de 9</li></ul>
+      <div class="crit" data-tw="Pourquoi un même imprévu ne coûte-t-il pas la même chose à tout le monde ?"><b>La question à se poser</b><div class="tw"></div></div>
+      <div class="cta">
+        <a class="btn" href="jeux/plateau/">Lancer le simulateur</a>
+        <a class="btn sm" href="imprimables/Jeu1_Plateau_A3.pdf">Plateau A3</a>
+        <a class="btn sm" href="imprimables/Jeu1_Plateau_4xA4.pdf">Plateau en 4 feuilles A4</a>
+      </div>
+      <details class="more"><summary>Tout le matériel à imprimer</summary>
+        <div class="ls">
+          <a href="imprimables/Jeu1_Regles.pdf">Règles</a><a href="imprimables/Jeu1_Cartes.pdf">Cartes</a><a href="imprimables/Jeu1_Cartes_de_compte.pdf">Cartes de compte</a><a href="imprimables/Jeu1_Billets_et_cubes.pdf">Billets et cubes</a><a href="imprimables/Jeu1_Fiches_placement.pdf">Fiches de placement</a><a href="imprimables/Jeu1_Fiche_eleve.pdf">Fiche élève</a>
+        </div></details>
+    </div>
+    <div class="vis">
+      <img class="ill pop" src="assets/img/plateau.webp" width="880" height="660" loading="lazy" alt="Un plateau de jeu en circuit avec des pions, des dés, des billets, une maison et une voiture">
+      <img class="scr pop l2" src="assets/img/shot-plateau.webp" loading="lazy" alt="Capture du simulateur : le plateau et le compte d'une famille">
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="act a2 flip" id="banque" aria-labelledby="t2">
+  <div class="wrap">
+    <div>
+      <div class="stk" aria-hidden="true"><svg viewBox="0 0 60 60"><g class="k-bell"><path d="M30 6c-9 0-14 7-14 16v10l-5 7v3h38v-3l-5-7V22c0-9-5-16-14-16z" fill="#FF3B3B" stroke="#17143F" stroke-width="3.5" stroke-linejoin="round"/><path d="M24 48a6 6 0 0012 0z" fill="#FFD23F" stroke="#17143F" stroke-width="3.5"/></g></svg></div>
+      <p class="theme">Banque et moyens de paiement</p>
+      <h2 id="t2" data-split>La journée des frais</h2>
+      <p class="d">Camille a 62 € sur son compte et 422 € à payer ce soir. Elle va voir sa banque, écrit à ses amies, pose les bonnes questions ou non. À la fin, on voit qui a gagné de l'argent sur sa journée.</p>
+      <ul class="meta"><li>20 min</li><li>Fiction interactive</li><li>Seul ou en binôme</li></ul>
+      <div class="crit" data-tw="Camille a-t-elle mal géré son argent, ou est-ce que le système lui coûte plus cher parce qu'elle a peu ?"><b>La question à se poser</b><div class="tw"></div></div>
+      <div class="cta"><a class="btn" href="jeux/frais/">Jouer</a></div>
+    </div>
+    <div class="vis">
+      <img class="ill pop" src="assets/img/frais.webp" width="880" height="660" loading="lazy" alt="Un jeune inquiet regarde l'appli de sa banque, des billets et des pièces volent autour de lui">
+      <img class="scr pop l2" src="assets/img/shot-frais.webp" loading="lazy" alt="Capture du jeu : la discussion de groupe de Camille avec ses amies">
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="act a3" id="credit" aria-labelledby="t3">
+  <div class="wrap">
+    <div>
+      <div class="stk" aria-hidden="true"><svg viewBox="0 0 60 60"><g class="k-beam"><rect x="6" y="14" width="48" height="5" rx="2.5" fill="#17143F"/><path d="M12 19L5 38h14zM48 19l-7 19h14z" fill="#FFD23F" stroke="#17143F" stroke-width="3" stroke-linejoin="round"/></g><rect x="27.5" y="12" width="5" height="38" fill="#17143F"/><rect x="18" y="49" width="24" height="6" rx="3" fill="#17143F"/></svg></div>
+      <p class="theme">Épargne et crédit</p>
+      <h2 id="t3" data-split>Le crédit, qui gagne ?</h2>
+      <p class="d">Un ménage veut une voiture. Le banquier propose ses contrats, le ménage choisit, l'observateur note. Huit trimestres plus tard, on compare ce que chacun a payé et ce que la banque a gagné.</p>
+      <ul class="meta"><li>40 min</li><li>Jeu de plateau</li><li>Groupes de 3</li></ul>
+      <div class="crit" data-tw="Le crédit coûte-t-il le même prix à tout le monde, et qui y gagne ?"><b>La question à se poser</b><div class="tw"></div></div>
+      <div class="cta"><a class="btn" href="imprimables/Jeu3_Le_credit_qui_gagne.pdf">Imprimer le jeu</a></div>
+    </div>
+    <div class="vis">
+      <img class="ill pop" src="assets/img/credit.webp" width="880" height="660" loading="lazy" alt="Une balance avec une voiture d'un côté et des pièces de l'autre, entre un banquier et un couple">
+      <img class="scr pop l2" src="assets/img/shot-credit.webp" loading="lazy" alt="Les cartes profil du jeu : CDI stable, CDD et intérim, temps partiel subi">
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4 ================= -->
+<section class="act a4 flip" id="arnaques" aria-labelledby="t4">
+  <div class="wrap">
+    <div>
+      <div class="stk" aria-hidden="true"><svg viewBox="0 0 60 60"><g class="k-lens"><circle cx="26" cy="26" r="15" fill="#CFE3FF" fill-opacity=".7" stroke="#17143F" stroke-width="4.5"/><path d="M37 37l15 15" stroke="#17143F" stroke-width="7" stroke-linecap="round"/></g></svg></div>
+      <p class="theme">Arnaques et consommation</p>
+      <h2 id="t4" data-split>Arnaque ou pas ?</h2>
+      <p class="d">Huit documents : faux SMS, faux conseiller, placement miracle, mais aussi des pièges parfaitement légaux. Repère les indices sans qu'on te les souligne, donne ton verdict et ouvre la dernière porte.</p>
+      <ul class="meta"><li>20 à 30 min</li><li>Escape game</li><li>Seul ou en binôme</li></ul>
+      <div class="crit" data-tw="Est-ce à chacun de faire attention tout seul, ou faut-il des règles pour que les entreprises soient claires ?"><b>La question à se poser</b><div class="tw"></div></div>
+      <div class="cta"><a class="btn" href="jeux/arnaque/">Jouer</a></div>
+    </div>
+    <div class="vis">
+      <img class="ill pop" src="assets/img/arnaque.webp" width="880" height="660" loading="lazy" alt="Un détective avec une loupe examine un téléphone où un hameçon appâte une pièce">
+      <img class="scr pop l2" src="assets/img/shot-arnaque.webp" loading="lazy" alt="Capture du jeu : un document à examiner avec des passages suspects marqués">
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ================= entrées ================= -->
+<section class="who" id="entrees" aria-labelledby="tw">
+  <div class="wrap">
+    <h2 id="tw">Deux entrées, une même question</h2>
+    <div class="g">
+      <div class="pnl el">
+        <h3>Élève</h3>
+        <ul>
+          <li>Choisis un jeu plus haut sur la page.</li>
+          <li>Ton professeur te donne un code de classe : tape-le avec un pseudo, <b>jamais ton vrai nom</b>.</li>
+          <li>Tu peux aussi jouer sans suivi.</li>
+        </ul>
+        <div class="row"><a class="btn" href="#activites">Choisir mon jeu</a></div>
+      </div>
+      <div class="pnl pr">
+        <h3>Enseignant</h3>
+        <ul>
+          <li>Suivi de chaque élève : indices trouvés, erreurs, quiz, chronologie, export CSV.</li>
+          <li>Guide, grille d'évaluation et corrigés des fiches.</li>
+          <li>Chaque jeu se termine par un débrief : qui décide, qui gagne, ce qui dépend de chacun.</li>
+        </ul>
+        <div class="row">
+          <a class="btn" href="prof/">Ouvrir le suivi</a>
+          <a class="btn" href="imprimables/Guide_enseignant_EDUCFI_critique.pdf">Guide</a>
+          <a class="btn" href="imprimables/Grille_evaluation_EDUCFI_critique.pdf">Grille d'évaluation</a>
+          <a class="btn" href="imprimables/Fiches_eleves_CORRIGE_enseignant.pdf">Corrigé des fiches</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>Montants, banques et personnages sont fictifs. Les plafonds de frais et les numéros d'aide cités dans les jeux viennent de sources publiques et sont à vérifier avant diffusion.</div>
+    <div>Les jeux numériques enregistrent, si l'élève le souhaite, un pseudo et un code de classe, jamais de nom ni d'adresse. Licence CC BY-NC-SA 4.0.</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var NS = "http://www.w3.org/2000/svg";
+  function el(n, a, p){ var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+
+  /* ---- plateau du héros : 36 cases, 3 pions, un dé ---- */
+  var svg = document.getElementById("bsvg"), cells = [];
+  var N = 11, S = 40, C = [ "#FF6B2C", "#2B59FF", "#0EA66A", "#8B3DFF" ];
+  function side(i){ return i < 10 ? 0 : i < 20 ? 1 : i < 30 ? 2 : 3; }
+  var ring = []; // sens horaire depuis le coin haut gauche
+  for (var x = 0; x < N; x++) ring.push([x, 0]);
+  for (var y = 1; y < N; y++) ring.push([N - 1, y]);
+  for (x = N - 2; x >= 0; x--) ring.push([x, N - 1]);
+  for (y = N - 2; y >= 1; y--) ring.push([0, y]);
+  ring.forEach(function(p, i){
+    var corner = (p[0] % (N - 1) === 0) && (p[1] % (N - 1) === 0);
+    var col = corner ? "#FFD23F" : C[side(i)];
+    el("rect", {x: p[0] * S + 2, y: p[1] * S + 2, width: S - 4, height: S - 4, rx: 8, fill: col, "class": "tile"}, svg);
+    cells.push([p[0] * S + S / 2, p[1] * S + S / 2]);
+  });
+  // dé central
+  var dg = el("g", {"class": "die", transform: "translate(220 220)"}, svg), dieBody = el("g", {}, dg);
+  el("rect", {x: -48, y: -48, width: 96, height: 96, rx: 20, fill: "#fff", stroke: "#17143F", "stroke-width": 5}, dieBody);
+  var pips = el("g", {fill: "#17143F"}, dieBody);
+  var P = {1:[[0,0]],2:[[-20,-20],[20,20]],3:[[-20,-20],[0,0],[20,20]],4:[[-20,-20],[20,-20],[-20,20],[20,20]],5:[[-20,-20],[20,-20],[0,0],[-20,20],[20,20]],6:[[-20,-22],[20,-22],[-20,0],[20,0],[-20,22],[20,22]]};
+  function face(n){ pips.innerHTML = ""; P[n].forEach(function(q){ el("circle", {cx: q[0], cy: q[1], r: 6.5}, pips); }); }
+  face(5);
+  // pions
+  var pawns = [["#17143F", 0], ["#FF4F9A", 12], ["#FFD23F", 24]].map(function(d, k){
+    var g = el("g", {"class": "pw"}, svg), b = el("g", {transform: "translate(-11 -22)"}, g);
+    el("ellipse", {cx: 11, cy: 28, rx: 11, ry: 4, fill: "rgba(23,20,63,.28)"}, b);
+    el("path", {d: "M11 11C5 15 3 22 2 27h18c-1-5-3-12-9-16z", fill: d[0], stroke: "#17143F", "stroke-width": 2.5, "stroke-linejoin": "round"}, b);
+    el("circle", {cx: 11, cy: 7, r: 6, fill: d[0], stroke: "#17143F", "stroke-width": 2.5}, b);
+    var o = {g: g, i: d[1], k: k}; place(o); return o;
+  });
+  function place(o){ var c = cells[o.i % cells.length], off = [[-9,-3],[9,-3],[0,8]][o.k]; o.g.setAttribute("transform", "translate(" + (c[0] + off[0]) + " " + (c[1] + off[1]) + ")"); }
+  function hop(o, n, done){ if (n <= 0) { done && done(); return; } o.i = (o.i + 1) % cells.length; place(o); setTimeout(function(){ hop(o, n - 1, done); }, 120); }
+  function turn(){
+    var d = 1 + Math.floor(Math.random() * 6);
+    dg.classList.remove("roll"); void dg.getBoundingClientRect(); dg.classList.add("roll");
+    setTimeout(function(){ face(d); }, 300);
+    var who = turn.k = ((turn.k || 0) + 1) % 3;
+    setTimeout(function(){ hop(pawns[who], d); }, 650);
+  }
+  if (!reduce) setInterval(turn, 2300);
+
+  /* ---- ruban de questions ---- */
+  var qs = ["Qui décide ?", "Qui gagne ?", "Qui paie ?", "Qu'est-ce qui dépend de chacun ?", "Qui est le plus exposé ?", "Faut-il des règles ?"];
+  var run = document.getElementById("run"), html = "";
+  for (var r = 0; r < 4; r++) qs.forEach(function(q){ html += "<span>" + q + "</span><b>★</b>"; });
+  run.innerHTML = html;
+
+  /* ---- découpe des titres en mots (révélation) ---- */
+  document.querySelectorAll("[data-split]").forEach(function(h){
+    var t = h.textContent.trim().replace(/ \?/g, "\u00a0?").split(" ");
+    h.innerHTML = t.map(function(w, i){ return '<span class="w"><span style="transition-delay:' + (i * 70) + 'ms">' + w + "</span></span>"; }).join(" ");
+  });
+
+  /* ---- apparition au scroll : sections, machine à écrire, chiffres ---- */
+  function typeIt(box){
+    var tw = box.querySelector(".tw"), txt = box.getAttribute("data-tw"), i = 0;
+    if (reduce) { tw.textContent = txt; box.classList.add("done"); return; }
+    (function step(){ tw.textContent = txt.slice(0, ++i); if (i < txt.length) setTimeout(step, 26); else box.classList.add("done"); })();
+  }
+  function count(b){
+    var to = +b.getAttribute("data-n"), t0 = null;
+    if (reduce) { b.textContent = to; return; }
+    function f(t){ if (!t0) t0 = t; var p = Math.min(1, (t - t0) / 900); b.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); }
+    requestAnimationFrame(f);
+  }
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if (!e.isIntersecting) return;
+      var n = e.target; io.unobserve(n);
+      if (n.classList.contains("act")) { n.classList.add("in"); setTimeout(function(){ typeIt(n.querySelector(".crit")); }, 500); }
+      else if (n.tagName === "B") count(n);
+    });
+  }, {threshold: .28});
+  document.querySelectorAll(".act").forEach(function(a){ io.observe(a); });
+  document.querySelectorAll(".nums b").forEach(function(b){ io.observe(b); });
+
+  /* ---- progression : le pion avance sur la barre colorée ---- */
+  var veil = document.getElementById("veil"), rp = document.getElementById("rp");
+  function prog(){
+    var h = document.documentElement, m = h.scrollHeight - innerHeight, p = m > 0 ? Math.min(1, Math.max(0, scrollY / m)) : 0;
+    veil.style.width = (100 - p * 100) + "%"; rp.style.left = (p * 100) + "%";
+  }
+  addEventListener("scroll", prog, {passive: true}); addEventListener("resize", prog); prog();
+})();
+</script>
 </body>
 </html>
