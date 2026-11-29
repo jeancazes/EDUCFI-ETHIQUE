@@ -207,9 +207,11 @@ function open(id){
   docEl.querySelectorAll(".seg.clue").forEach(b=>{ if (S.found[id][b.dataset.c]) b.classList.add("found"); });
 }
 function end(){
-  window.Suivi && Suivi.finish({tries:S.tries, docs:DOCS.length, faux:Object.values(S.faux).reduce((s,x)=>s+x,0)});
+  const nbIndices = Object.values(S.found).reduce((s,o)=>s+Object.keys(o).length,0), nbTotal = DOCS.reduce((s,d)=>s+d.clues.length,0), nbFaux = Object.values(S.faux).reduce((s,x)=>s+x,0);
+  window.Suivi && Suivi.finish({tries:S.tries, docs:DOCS.length, indices:nbIndices, indicesMax:nbTotal, faux:nbFaux});
   app.innerHTML = `
   <div class="panel"><h2 style="margin-top:0">🔓 La porte s'ouvre : SIGNALER</h2>
+    <div class="fb ok" style="margin:0 0 12px"><b>🕵️ Ton score d'enquêteur</b><br>Tu as su trouver <b style="font-size:1.3rem;color:var(--accent)">${nbIndices}</b> indices sur <b>${nbTotal}</b>.<br>Tu t'es trompé(e) <b style="font-size:1.3rem;color:var(--accent)">${nbFaux}</b> fois.${nbIndices===nbTotal&&!nbFaux?"<br>🏅 Enquête parfaite !":""}</div>
     <p>Bravo. Retenir : <b>on ne peut pas toujours éviter le piège, mais on peut le signaler</b>. Chaque signalement protège d'autres personnes.</p>
     <h3>Que faire si tu reçois une arnaque ?</h3>
     <ul>
@@ -227,7 +229,7 @@ function end(){
       <li>Est-ce à chacun de « faire attention » tout seul, ou faut-il aussi des règles pour que les entreprises soient obligées d'être claires ? Lesquelles ?</li>
       <li>Les deux documents « légaux mais piégeux » devraient-ils être interdits ? Qui peut le demander, concrètement ?</li>
     </ul>
-    <p class="small">Tu as résolu le jeu en ${S.tries} verdict(s) et ${Object.values(S.faux).reduce((s,x)=>s+x,0)} passage(s) marqué(s) à tort. Numéros et plateformes cités : informations publiques à vérifier avant diffusion si elles évoluent.</p>
+    <p class="small">Tu as résolu le jeu en ${S.tries} verdict(s) ; ton score d'enquêteur est affiché en haut. Numéros et plateformes cités : informations publiques à vérifier avant diffusion si elles évoluent.</p>
     <button class="btn" id="again">Rejouer</button></div>`;
   $("#again").addEventListener("click",()=>{ S.done={}; S.found={}; S.tries=0; window.Suivi && Suivi.begin("arnaque"); home(); });
 }
