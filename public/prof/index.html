@@ -194,7 +194,7 @@ function timeline(ev){
     else if(e.type==="choix") t = "Choix : " + esc(d.t);
     else if(e.type==="qcm") t = "Quiz " + (d.i+1) + " : " + (d.ok ? "✔ juste" : "✘ faux") + (d.vu === undefined ? "" : d.vu ? " · info vue avant" : " · info non vue");
     else if(e.type==="chat") t = "Groupe de discussion ouvert (message " + d.id + ")";
-    else if(e.type==="indice") t = "Indice repéré (doc " + esc(d.doc) + ")";
+    else if(e.type==="indice") t = d.ok === false ? "Passage marqué à tort (doc " + esc(d.doc) + ") : « " + esc(d.t||"") + " »" : "Indice repéré (doc " + esc(d.doc) + ")";
     else if(e.type==="verdict") t = "Doc " + esc(d.doc) + " « " + esc(DOCS[d.doc-1]||"") + " » : verdict " + esc(d.v) + " " + (d.ok ? "✔" : "✘") ;
     else if(e.type==="fin") t = "<b>Fin</b> · " + fmtDur(d.duree);
     return `<li><span class="t">${fmtT(e.t||e.ts)}</span> ${t}</li>`;

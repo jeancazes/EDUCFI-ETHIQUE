@@ -30,9 +30,11 @@
   .doc{background:#f6f7f9;color:#1a1d23;border-radius:12px;padding:16px;margin:12px 0;position:relative;font-size:.97rem;overflow:hidden}
   .doc::before{content:"SIMULATION PÉDAGOGIQUE";position:absolute;right:-30px;top:10px;transform:rotate(25deg);background:#c0392b;color:#fff;font-size:.62rem;font-weight:800;padding:2px 36px;letter-spacing:.06em}
   .doc .hdr{font-size:.8rem;color:#586072;border-bottom:1px solid #d3d8e0;margin-bottom:8px;padding-bottom:6px}
-  .doc button.clue{all:unset;cursor:pointer;border-bottom:2px dotted #8d96a8;padding:0 1px}
-  .doc button.clue:hover,.doc button.clue:focus-visible{background:#ffe9a8;outline:2px solid #e0a800}
-  .doc button.clue.found{background:#ffd9a8;border-bottom:2px solid #d9480f}
+  .doc .seg{cursor:pointer;border-radius:3px}
+  .doc .seg:hover,.doc .seg:focus-visible{background:#e8edf5;outline:none}
+  .doc .seg.found{background:#ffd9a8;box-shadow:0 0 0 1px #d9480f}
+  .doc .seg.nope{background:#e3e6eb;animation:nope .5s}
+  @keyframes nope{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
   .verdicts{display:grid;gap:8px;margin-top:10px}
   .fb{margin-top:12px;border-radius:10px;padding:12px}
   .fb.ok{background:#12352a;border-left:4px solid var(--ok)}
@@ -107,7 +109,20 @@ const DOCS = [
   expl:"C'est un recrutement de <b>mule financière</b>. Tu risques de perdre ton argent, mais aussi des poursuites pénales, <b>même si tu es mineur(e) ou si tu ne savais pas</b>. Ne réponds pas. Parle-en à un adulte de confiance et signale-le (plateforme PHAROS, 17Cyber)."},
 ];
 const VLAB = {A:"Arnaque (illégal)", P:"Légal mais piégeux", R:"Rien d'anormal"};
-const S = {done:{}, found:{}, tries:0};
+const S = {done:{}, found:{}, faux:{}, tries:0};
+function segmente(root){
+  // découpe tous les passages en segments cliquables identiques (indices ou non)
+  const SPLIT = /(?<=[.!?;:,»])\s+/;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n => {
+    if (n.parentElement.closest(".seg") || !n.nodeValue.trim()) return;
+    if (n.parentElement.closest("label") && n.parentElement.tagName==="LABEL") {}
+    const parts = n.nodeValue.split(SPLIT); const frag = document.createDocumentFragment();
+    parts.forEach((t, i) => { if (!t.trim()) { frag.append(t); return; } const s = document.createElement("span"); s.className = "seg"; s.tabIndex = 0; s.setAttribute("role", "button"); s.textContent = t; frag.append(s); if (i < parts.length - 1) frag.append(" "); });
+    n.replaceWith(frag);
+  });
+}
 const $ = (s)=>document.querySelector(s); const app = $("#app");
 
 function code(){
@@ -140,7 +155,7 @@ function open(id){
   app.innerHTML = `
   <p><button class="btn" id="back">← Retour</button></p>
   <div class="panel"><h2 style="margin-top:0">Document ${d.id} : ${d.title}</h2>
-    <p class="small">${d.clues.length?"Clique sur les passages suspects pour les marquer.":"Lis attentivement ce document."}</p>
+    <p class="small">Lis attentivement, puis touche (ou clique sur) les passages qui te paraissent suspects pour les marquer. Rien n'est souligné : à toi de repérer. Tu peux te tromper, mais chaque erreur est comptée.</p>
     <div class="doc" id="doc">${d.doc}</div>
     <div class="small" id="cnt"></div>
     <div id="notes"></div>
@@ -153,14 +168,29 @@ function open(id){
     <div id="fb"></div></div>`;
   $("#back").addEventListener("click",home);
   const upd = () => {
-    $("#cnt").textContent = d.clues.length ? `Indices trouvés : ${found()} / ${d.clues.length}` : "";
+    $("#cnt").textContent = `Passages suspects repérés : ${found()}` + (S.faux[id] ? ` · marqués à tort : ${S.faux[id]}` : "");
     $("#notes").innerHTML = Object.keys(S.found[id]).map(k=>`<div class="fb hint">🔎 ${d.txt[k]}</div>`).join("");
   };
-  app.querySelectorAll(".clue").forEach(b=>b.addEventListener("click",()=>{ b.classList.add("found"); if(!S.found[id][b.dataset.c]) window.Suivi && Suivi.ev("indice",{doc:id,c:b.dataset.c}); S.found[id][b.dataset.c]=1; upd(); }));
+  const docEl = $("#doc");
+  docEl.querySelectorAll("button.clue").forEach(b => { const s = document.createElement("span"); s.className = "seg clue"; s.dataset.c = b.dataset.c; s.tabIndex = 0; s.setAttribute("role", "button"); s.innerHTML = b.innerHTML; b.replaceWith(s); });
+  segmente(docEl);
+  const mark = (b) => {
+    if (b.classList.contains("found")) return;
+    const c = b.dataset.c;
+    if (c && d.clues.includes(c)) {
+      b.classList.add("found"); if (!S.found[id][c]) window.Suivi && Suivi.ev("indice",{doc:id,c,ok:true}); S.found[id][c]=1;
+    } else {
+      S.faux[id] = (S.faux[id]||0) + 1; window.Suivi && Suivi.ev("indice",{doc:id,c:null,ok:false,t:b.textContent.slice(0,60)});
+      b.classList.add("nope"); setTimeout(()=>b.classList.remove("nope"), 600);
+      $("#fb").innerHTML = '<div class="fb hint">Ce passage n\'est pas vraiment un indice suspect. Cherche ailleurs (ou peut-être qu\'il n\'y a rien à trouver).</div>';
+    }
+    upd();
+  };
+  docEl.querySelectorAll(".seg").forEach(b => { b.addEventListener("click", () => mark(b)); b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); mark(b); } }); });
   app.querySelectorAll("#vd .btn").forEach(b=>b.addEventListener("click",()=>{
     if (found() < d.min){ $("#fb").innerHTML = `<div class="fb hint">Cherche encore : il y a au moins ${d.min} indices à repérer avant de te prononcer.</div>`; return; }
     S.tries++;
-    window.Suivi && Suivi.ev("verdict",{doc:d.id,v:b.dataset.v,ok:b.dataset.v===d.v,nbIndices:found()});
+    window.Suivi && Suivi.ev("verdict",{doc:d.id,v:b.dataset.v,ok:b.dataset.v===d.v,nbIndices:found(), faux:S.faux[id]||0});
     if (b.dataset.v===d.v){
       S.done[d.id]=1; code();
       const all = Object.keys(S.done).length===DOCS.length;
@@ -174,10 +204,10 @@ function open(id){
     }
   }));
   upd();
-  app.querySelectorAll(".clue").forEach(b=>{ if (S.found[id][b.dataset.c]) b.classList.add("found"); });
+  docEl.querySelectorAll(".seg.clue").forEach(b=>{ if (S.found[id][b.dataset.c]) b.classList.add("found"); });
 }
 function end(){
-  window.Suivi && Suivi.finish({tries:S.tries, docs:DOCS.length});
+  window.Suivi && Suivi.finish({tries:S.tries, docs:DOCS.length, faux:Object.values(S.faux).reduce((s,x)=>s+x,0)});
   app.innerHTML = `
   <div class="panel"><h2 style="margin-top:0">🔓 La porte s'ouvre : SIGNALER</h2>
     <p>Bravo. Retenir : <b>on ne peut pas toujours éviter le piège, mais on peut le signaler</b>. Chaque signalement protège d'autres personnes.</p>
@@ -197,7 +227,7 @@ function end(){
       <li>Est-ce à chacun de « faire attention » tout seul, ou faut-il aussi des règles pour que les entreprises soient obligées d'être claires ? Lesquelles ?</li>
       <li>Les deux documents « légaux mais piégeux » devraient-ils être interdits ? Qui peut le demander, concrètement ?</li>
     </ul>
-    <p class="small">Tu as résolu le jeu en ${S.tries} verdict(s). Numéros et plateformes cités : informations publiques à vérifier avant diffusion si elles évoluent.</p>
+    <p class="small">Tu as résolu le jeu en ${S.tries} verdict(s) et ${Object.values(S.faux).reduce((s,x)=>s+x,0)} passage(s) marqué(s) à tort. Numéros et plateformes cités : informations publiques à vérifier avant diffusion si elles évoluent.</p>
     <button class="btn" id="again">Rejouer</button></div>`;
   $("#again").addEventListener("click",()=>{ S.done={}; S.found={}; S.tries=0; window.Suivi && Suivi.begin("arnaque"); home(); });
 }
