@@ -18,7 +18,7 @@ Idéal : créer un compte FTP **limité au dossier** `educfi` pour que GitHub n'
 | `FTP_HOST` | `ftp.lelaboratoirefabuleux.com` | serveur FTP |
 | `FTP_USER` | `u123456789.educfi` | utilisateur FTP |
 | `FTP_PASSWORD` | (mot de passe du compte FTP) | connexion |
-| `REMOTE_PATH` | `/public_html/educfi/` ou `./` | dossier cible, **avec `/` final** ; `./` si le compte FTP est déjà limité au dossier |
+| `REMOTE_PATH` | `/public_html/EducfiEthique/` (actuel) ou `./` | dossier cible, **avec `/` final** ; `./` si le compte FTP est déjà limité au dossier |
 | `TEACHER_PASSWORD` | un mot de passe long, **différent** du FTP | accès à `/prof/` (seul son hash SHA-256 est envoyé au serveur) |
 
 Le mot de passe FTP n'est jamais écrit dans le dépôt : il reste dans les secrets GitHub.
@@ -26,16 +26,16 @@ Le mot de passe FTP n'est jamais écrit dans le dépôt : il reste dans les secr
 ## 3. Premier déploiement
 1. Pousser le dépôt sur GitHub (branche `main`).
 2. Onglet **Actions** → « Déploiement (serveur perso) » → *Run workflow* (ou simple push).
-3. Vérifier : `https://lelaboratoirefabuleux.com/educfi/` (catalogue), puis `/educfi/prof/`.
+3. Vérifier : `https://lelaboratoirefabuleux.com/EducfiEthique/` (catalogue), puis `/EducfiEthique/prof/`.
 
 ## 4. Vérifications après déploiement
-- `https://…/educfi/api/config.php` doit renvoyer **403** (jamais le code).
-- `https://…/educfi/api/data/` doit renvoyer **403/404**.
+- `https://…/EducfiEthique/api/config.php` doit renvoyer **403** (jamais le code).
+- `https://…/EducfiEthique/api/data/` doit renvoyer **403/404**.
 - Jouer à un jeu avec le code classe `TEST-1`, puis voir l'élève dans `/prof/`. Supprimer la classe `TEST-1` ensuite.
 
 Si l'un des deux premiers points répond 200 : le serveur n'applique pas les `.htaccess`. Ajouter (Nginx) :
 ```nginx
-location ~ ^/educfi/api/(data/|config\.php|lib\.php) { deny all; }
+location ~ ^/EducfiEthique/api/(data/|config\.php|lib\.php) { deny all; }
 ```
 
 ## Si le déploiement échoue

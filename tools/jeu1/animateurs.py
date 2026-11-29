@@ -7,7 +7,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from pdfcommon import INK, GREY, LIGHT, hx, wrap  # noqa: F401  (enregistre aussi les polices)
 
-URL = sys.argv[2] if len(sys.argv) > 2 else "https://lelaboratoirefabuleux.com/educfi/"
+URL = sys.argv[2] if len(sys.argv) > 2 else "https://lelaboratoirefabuleux.com/EducfiEthique/"
 OUT = sys.argv[1] if len(sys.argv) > 1 else "animateurs.pdf"
 W, H = A4
 M = 12 * mm
