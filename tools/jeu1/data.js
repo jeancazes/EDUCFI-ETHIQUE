@@ -45,18 +45,18 @@ const PARAM = {
 };
 
 const PROFILS = [
-  { id:"ines", solde:1000, nom:"Inès", age:21, titre:"Alternante en commerce", famille:false, revenu:1000, logement:{type:"heberge", loyer:0}, charges:930, epargne:2000, plafond:1, niveau:2, items:["telephone"], credits:[], variable:false,
+  { id:"ines", solde:500, nom:"Inès", age:21, titre:"Alternante en commerce", famille:false, revenu:1000, logement:{type:"heberge", loyer:0}, charges:930, epargne:2000, plafond:1, niveau:2, items:["telephone"], credits:[], variable:false,
     texte:"Hébergée chez ses parents. Revenu d'alternance, peu de marge." },
-  { id:"samia", solde:1650, nom:"Samia", age:26, titre:"Aide-soignante, CDI", famille:false, revenu:1650, logement:{type:"locataire", loyer:520}, charges:1200, epargne:3300, plafond:3, niveau:3, items:["telephone","tenue"], credits:[], variable:false,
+  { id:"samia", solde:850, nom:"Samia", age:26, titre:"Aide-soignante, CDI", famille:false, revenu:1650, logement:{type:"locataire", loyer:520}, charges:1200, epargne:3300, plafond:3, niveau:3, items:["telephone","tenue"], credits:[], variable:false,
     texte:"Locataire d'un studio. Salaire stable mais serré." },
-  { id:"karim", solde:1400, nom:"Karim", age:34, titre:"Livreur indépendant", famille:false, revenu:1400, logement:{type:"coloc", loyer:350}, charges:1150, epargne:2800, plafond:2, niveau:2, items:["telephone","vehicule"], credits:[], variable:true,
+  { id:"karim", solde:700, nom:"Karim", age:34, titre:"Livreur indépendant", famille:false, revenu:1400, logement:{type:"coloc", loyer:350}, charges:1150, epargne:2800, plafond:2, niveau:2, items:["telephone","vehicule"], credits:[], variable:true,
     texte:"En colocation. Revenu variable : on lance un dé à chaque case Salaire (1-2 : 1 000 € ; 3-4 : 1 400 € ; 5-6 : 1 800 €)." },
-  { id:"durand", solde:2500, nom:"Famille Durand", age:40, titre:"2 adultes, 2 enfants", famille:true, revenu:2500, logement:{type:"hlm", loyer:480}, charges:1980, epargne:5000, plafond:3, niveau:3, items:["telephone","vehicule"],
+  { id:"durand", solde:1250, nom:"Famille Durand", age:40, titre:"2 adultes, 2 enfants", famille:true, revenu:2500, logement:{type:"hlm", loyer:480}, charges:1980, epargne:5000, plafond:3, niveau:3, items:["telephone","vehicule"],
     credits:[{ nom:"Crédit auto en cours", P:1500, mens:150, n:10, k:0, interets:0 }], variable:false,
     texte:"Logement social. Un crédit auto est déjà en cours (10 mensualités restantes)." },
-  { id:"nadia", solde:3000, nom:"Nadia et Tom", age:35, titre:"Couple, 1 enfant", famille:true, revenu:3000, logement:{type:"locataire", loyer:750}, charges:2050, epargne:6000, plafond:5, niveau:4, items:["telephone","vehicule","ordinateur"], credits:[], variable:false,
+  { id:"nadia", solde:1500, nom:"Nadia et Tom", age:35, titre:"Couple, 1 enfant", famille:true, revenu:3000, logement:{type:"locataire", loyer:750}, charges:2050, epargne:6000, plafond:5, niveau:4, items:["telephone","vehicule","ordinateur"], credits:[], variable:false,
     texte:"Locataires d'un T2. Un peu d'épargne, mais les enfants coûtent." },
-  { id:"lefevre", solde:4500, nom:"Famille Lefèvre", age:42, titre:"Cadres, 1 enfant", famille:true, revenu:4500, logement:{type:"locataire", loyer:1000}, charges:2600, epargne:18000, plafond:10, niveau:6, items:["telephone","vehicule","ordinateur","tenue"], credits:[], variable:false,
+  { id:"lefevre", solde:2250, nom:"Famille Lefèvre", age:42, titre:"Cadres, 1 enfant", famille:true, revenu:4500, logement:{type:"locataire", loyer:1000}, charges:2600, epargne:18000, plafond:10, niveau:6, items:["telephone","vehicule","ordinateur","tenue"], credits:[], variable:false,
     texte:"Locataires en ville, bons revenus et épargne : acheter est possible." }
 ];
 
