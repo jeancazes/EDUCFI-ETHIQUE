@@ -1,6 +1,6 @@
 from pdfcommon import *
 from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import A3, landscape
+from reportlab.lib.pagesizes import A3, A4, landscape
 
 CASES = DATA["CASES"]
 S = 282 * mm; C = 40 * mm; W = (S - 2 * C) / 9
@@ -118,6 +118,63 @@ def centre(c):
     c.setFillColor(GREY); c.setFont("FI", 6.2)
     c.drawCentredString(ix + iw / 2, ty, "Taux du jeu ≈ 2 à 3 × les taux réels. Crédit amortissable : 12 %/an, mensualités arrondies aux 5 € supérieurs. À chaque Départ : 1/3 des impôts et taxes + mini-bilan.")
 
+def draw_board(c):
+    centre(c)
+    for i, cs in enumerate(CASES):
+        if i == 0: x, y, w, h, rot = X0 + S - C, Y0, C, C, 0
+        elif 1 <= i <= 9: x, y, w, h, rot = X0 + S - C - i * W, Y0, W, C, 0
+        elif i == 10: x, y, w, h, rot = X0, Y0, C, C, 0
+        elif 11 <= i <= 19: k = i - 10; x, y, w, h, rot = X0, Y0 + C + (k - 1) * W, C, W, -90
+        elif i == 20: x, y, w, h, rot = X0, Y0 + S - C, C, C, 0
+        elif 21 <= i <= 29: k = i - 20; x, y, w, h, rot = X0 + C + (k - 1) * W, Y0 + S - C, W, C, 180
+        elif i == 30: x, y, w, h, rot = X0 + S - C, Y0 + S - C, C, C, 0
+        else: k = i - 30; x, y, w, h, rot = X0 + S - C, Y0 + S - C - k * W, C, W, 90
+        square(c, i, cs, x, y, w, h, rot)
+    c.setFillColor(GREY); c.setFont("FI", 7)
+    c.drawString(X0 + S - C - 9 * W, Y0 - 4 * mm, "◀ sens du tour")
+
+def build_a4(path):
+    """Plateau en 4 feuilles A4 portrait (2 x 2) : chaque feuille porte un quart de 190 x 190 mm."""
+    Q = 190 * mm; Sh = S / 2; K = Q / Sh
+    PWa, PHa = A4; qx0, qy0 = 10 * mm, PHa - 10 * mm - Q
+    c = canvas.Canvas(path, pagesize=A4)
+    c.setTitle("Plateau en 4 feuilles A4 – Mêmes aléas, pas les mêmes vies"); c.setAuthor("EDUCFI critique")
+    noms = {(0, 1): ("A", "haut gauche"), (1, 1): ("B", "haut droite"), (0, 0): ("C", "bas gauche"), (1, 0): ("D", "bas droite")}
+    for (qx, qy) in [(0, 1), (1, 1), (0, 0), (1, 0)]:
+        L, nom = noms[(qx, qy)]
+        c.saveState()
+        p = c.beginPath(); p.rect(qx0, qy0, Q, Q); c.clipPath(p, stroke=0, fill=0)
+        c.translate(qx0 - K * (X0 + qx * Sh), qy0 - K * (Y0 + qy * Sh)); c.scale(K, K)
+        draw_board(c)
+        c.restoreState()
+        # traits de coupe (aux 4 coins du quart)
+        c.setStrokeColor(hx("#868E96")); c.setLineWidth(0.4)
+        for (x, y) in [(qx0, qy0), (qx0 + Q, qy0), (qx0, qy0 + Q), (qx0 + Q, qy0 + Q)]:
+            dx = -1 if x == qx0 else 1; dy = -1 if y == qy0 else 1
+            c.line(x, y, x + dx * 5 * mm, y); c.line(x, y, x, y + dy * 5 * mm)
+        # repère de la feuille + assemblage
+        c.setFillColor(INK); c.setFont("FB", 22); c.drawString(qx0, qy0 - 14 * mm, f"Feuille {L}")
+        c.setFont("F", 9); c.setFillColor(GREY); c.drawString(qx0 + 38 * mm, qy0 - 14 * mm, f"({nom} du plateau)")
+        gx, gy, gs = PWa - 10 * mm - 34 * mm, qy0 - 6 * mm - 34 * mm, 17 * mm
+        for (ax, ay), lab in [((0, 1), "A"), ((1, 1), "B"), ((0, 0), "C"), ((1, 0), "D")]:
+            cur = (ax, ay) == (qx, qy)
+            c.setFillColor(hx("#FFD43B") if cur else hx("#F1F3F5")); c.setStrokeColor(hx("#868E96")); c.setLineWidth(0.6)
+            c.rect(gx + ax * gs, gy + ay * gs, gs, gs, fill=1, stroke=1)
+            c.setFillColor(INK); c.setFont("FB", 12); c.drawCentredString(gx + ax * gs + gs / 2, gy + ay * gs + gs / 2 - 2 * mm, lab)
+        yy = qy0 - 22 * mm
+        for t in ["1. Imprime en A4 portrait, taille réelle (100 %, pas « ajuster à la page »).",
+                  "2. Découpe chaque feuille exactement sur les traits des coins (carré de 19 cm).",
+                  "3. Dispose A B / C D comme sur le schéma, bords contre bords, sans chevauchement.",
+                  "4. Colle au dos sur un carton (plateau final : 38 × 38 cm) ou fixe au ruban adhésif.",
+                  "Les cases à cheval sur deux feuilles se lisent une fois assemblées."]:
+            c.setFillColor(INK); c.setFont("F", 8.6); c.drawString(qx0, yy, t); yy -= 5.6 * mm
+        # légende des cubes
+        yy -= 3 * mm; c.setFillColor(INK); c.setFont("FB", 9); c.drawString(qx0, yy, "Les cubes"); yy -= 6 * mm
+        for name, lab in [("rouge", "Découvert (100 €)"), ("orange", "Revolving (100 €)"), ("noir", "Impayé (100 €)"), ("bleu", "Compte à rebours d'un crédit"), ("vert", "Mois équilibré")]:
+            cube(c, qx0, yy - 3 * mm, 4 * mm, CUBE[name]); c.setFillColor(INK); c.setFont("F", 7.6); c.drawString(qx0 + 6 * mm, yy - 2.2 * mm, lab); yy -= 6.4 * mm
+        c.showPage()
+    c.save()
+
 def build(path):
     c = canvas.Canvas(path, pagesize=landscape(A3))
     c.setTitle("Plateau – Mêmes aléas, pas les mêmes vies"); c.setAuthor("EDUCFI critique")
@@ -145,3 +202,4 @@ def build(path):
 
 if __name__ == "__main__":
     import sys; build(sys.argv[1] if len(sys.argv) > 1 else "plateau.pdf")
+    if len(sys.argv) > 2: build_a4(sys.argv[2])
