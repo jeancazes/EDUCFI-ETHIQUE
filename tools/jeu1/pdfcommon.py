@@ -14,7 +14,7 @@ pdfmetrics.registerFont(TTFont("FBI", FD + "DejaVuSans-BoldOblique.ttf"))
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 registerFontFamily("F", normal="F", bold="FB", italic="FI", boldItalic="FBI")
 
-COL = dict(fm="#1F3A5F", tentation="#D6336C", alea="#E8590C", viepro="#2F9E44", banque="#7048E8", logement="#8D5524",
+COL = dict(fm="#1F3A5F", loyer="#1F3A5F", charges="#1F3A5F", salaire="#1F3A5F", tentation="#D6336C", alea="#E8590C", viepro="#2F9E44", banque="#7048E8", logement="#8D5524",
            assurance="#0C8599", epargne="#66A80F", impots="#495057", depart="#C92A2A", banquier="#7048E8", conges="#1098AD", soldes="#F08C00")
 CUBE = dict(rouge="#E03131", orange="#F08C00", noir="#212529", bleu="#1C7ED6", vert="#2F9E44")
 INK = HexColor("#212529"); GREY = HexColor("#868E96"); LIGHT = HexColor("#F1F3F5")

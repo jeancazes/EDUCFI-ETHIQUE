@@ -35,21 +35,24 @@ def page(c, pr):
     para(c, pr["texte"], M + 90 * mm, top - 5 * mm, 70 * mm, "FI", 6.6, 8, hx("#DEE2E6"), "l") if False else None
     y = top - 26 * mm
     # Bloc 1 : chaque fin de mois
-    h1 = 64 * mm; w1 = 100 * mm
-    titled(c, M, y, w1, h1, "MON BUDGET CHAQUE FIN DE MOIS", "#1F3A5F")
+    h1 = 73 * mm; w1 = 100 * mm
+    titled(c, M, y, w1, h1, "MON BUDGET D'UN MOIS (cases 2, 6 et 8)", "#1F3A5F")
     rows = [("Revenu", (f"{pr['revenu']}" + (" (variable : dé)" if pr['variable'] else "")) + " €", "+"),
             (f"Logement ({LOG[pr['logement']['type']]})", f"{pr['logement']['loyer']} €", "−"),
             ("Charges courantes", f"{pr['charges']} €", "−"),
             ("Mensualités de crédit", (f"{sum(cr['mens'] for cr in pr['credits'])} €" if pr['credits'] else "0 €"), "−"),
             ("Abonnements et véhicule achetés", "____ €", "−"), ("Assurance (25 € si souscrite)", "____ €", "−"),
-            ("Aléas durables (cartes à cubes bleus)", "____ €", "±"), ("Agios et pénalités du mois", "____ €", "−")]
+            ("Aléas durables (cartes à cubes bleus)", "____ €", "±"), ("Agios et pénalités (case 8)", "____ €", "−"),
+            ("Manque noté (réglé au salaire)", "____ €", "·")]
     yy = y - 11 * mm
     for lab, val, sg in rows:
         c.setFillColor(INK); c.setFont("F", 7.4); c.drawString(M + 3 * mm, yy, f"{sg}  {lab}"); c.setFont("FB", 7.4); c.drawRightString(M + w1 - 3 * mm, yy, val); yy -= 5.4 * mm
         c.setStrokeColor(hx("#DEE2E6")); c.setLineWidth(0.3); c.line(M + 3 * mm, yy + 3.6 * mm, M + w1 - 3 * mm, yy + 3.6 * mm)
     c.setFont("FB", 8); c.setFillColor(hx("#1F3A5F")); c.drawString(M + 3 * mm, yy - 1 * mm, "= Reste à vivre du mois :"); c.drawRightString(M + w1 - 3 * mm, yy - 1 * mm, "________ €")
     reste = pr["revenu"] - pr["logement"]["loyer"] - pr["charges"] - sum(cr["mens"] for cr in pr["credits"])
-    c.setFont("FI", 6.2); c.setFillColor(GREY); c.drawString(M + 3 * mm, yy - 6 * mm, f"Au départ : environ {reste} € par mois, avant achats, assurance et aléas.")
+    c.setFont("FI", 6.2); c.setFillColor(GREY); c.drawString(M + 3 * mm, yy - 5 * mm, f"Au départ : environ {reste} € par mois, avant achats, assurance et aléas.")
+    tiers = round(pr["impots"] / 3 / 10) * 10
+    c.setFont("FB", 6.4); c.setFillColor(hx("#C92A2A")); c.drawString(M + 3 * mm, yy - 9.6 * mm, f"À chaque DÉPART : impôts et taxes {tiers} € (+ 80 € si proprio)")
     # Bloc 2 : niveau de vie + statut
     x2 = M + w1 + 4 * mm; w2 = WW - w1 - 4 * mm
     titled(c, x2, y, w2, h1, "NIVEAU DE VIE ET STATUT PRO", "#7048E8")
@@ -92,7 +95,7 @@ def page(c, pr):
         c.drawString(x + 2.5 * mm, y3 - 10.5 * mm, "Objet : " + (cr["nom"] if cr else "________________"))
         c.drawString(x + 2.5 * mm, y3 - 15 * mm, "Montant : " + (f"{cr['P']} €" if cr else "______ €") + "   Mensualité : " + (f"{cr['mens']} €" if cr else "____ €"))
         c.drawString(x + 2.5 * mm, y3 - 19.5 * mm, "Durée : " + (f"{cr['n']} mois (reste {cr['n'] - cr['k']})" if cr else "____ mois"))
-        para(c, "1 cube bleu sur le mois en cours ; avance-le d'1 à chaque fin de mois.", x + 2.5 * mm, y3 - 21.5 * mm, wc - 5 * mm, "FI", 5.6, 6.6, GREY)
+        para(c, "1 cube bleu sur le mois en cours ; avance-le d'1 à chaque case Salaire.", x + 2.5 * mm, y3 - 21.5 * mm, wc - 5 * mm, "FI", 5.6, 6.6, GREY)
         s2 = 4.2 * mm
         for j in range(36):
             r, k = j // 12, j % 12
@@ -117,29 +120,30 @@ def page(c, pr):
     c.setFillColor(INK); c.setFont("FB", 6.6); c.drawString(M + 9 * mm, ly - 10.4 * mm, "Assurance : 25 €/mois, franchise 50 €")
     c.setFont("FI", 5.4); c.setFillColor(GREY); c.drawString(M + 9 * mm, ly - 13.6 * mm, "Coche à la case Assurance (tu peux aussi décocher).")
     xm = M + wl + 4 * mm; wm = WW - wl - 4 * mm
-    titled(c, xm, y4, wm, 46 * mm, "MON ARGENT", "#2F9E44")
-    hb = 30 * mm; wb = (wm - 9 * mm) / 3
+    titled(c, xm, y4, wm, 33 * mm, "MON ARGENT", "#2F9E44")
+    hb = 17 * mm; wb = (wm - 9 * mm) / 3
     for i, (lab, val) in enumerate([("BILLETS", f"{pr['solde']} € au départ"), ("ÉPARGNE", f"{pr['epargne']} € au départ"), ("COÛT DE L'ARGENT", "agios, pénalités, frais")]):
         bx = xm + 3 * mm + i * (wb + 1.5 * mm)
         rrect(c, bx, y4 - 11 * mm - hb, wb, hb, 1.6 * mm, fill=None, stroke=hx("#2F9E44"), lw=0.8, dash=(2, 1.5))
         c.setFillColor(hx("#2F9E44")); c.setFont("FB", 6.6); c.drawCentredString(bx + wb / 2, y4 - 15 * mm, lab)
         c.setFillColor(GREY); c.setFont("FI", 5.8); c.drawCentredString(bx + wb / 2, y4 - 19.5 * mm, val)
-    y5 = y4 - 50 * mm; h5 = y5 - M
+    y5 = y4 - 36 * mm; h5 = y5 - M
     titled(c, xm, y5, wm, h5, f"MOIS ÉQUILIBRÉS ET BILAN – score d'ouverture : {ouv}", "#E8590C")
-    c.setFillColor(INK); c.setFont("F", 5.8); c.drawString(xm + 3 * mm, y5 - 10.2 * mm, "Fin de mois sans nouveau cube de dette ni nouveau crédit : pose un cube vert.")
+    c.setFillColor(INK); c.setFont("F", 5.8); c.drawString(xm + 3 * mm, y5 - 10.2 * mm, "Mois sans hausse de dette (cubes) ni nouveau crédit : cube vert.")
     mm_ = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
     for i in range(12):
         cx = xm + 6 * mm + i * ((wm - 12 * mm) / 11)
         c.setStrokeColor(hx("#2F9E44")); c.setLineWidth(0.8); c.setFillColor(white); c.circle(cx, y5 - 16 * mm, 2.9 * mm, fill=1, stroke=1)
         c.setFillColor(GREY); c.setFont("F", 5.2); c.drawCentredString(cx, y5 - 15.4 * mm, mm_[i])
-    c.setFillColor(INK); c.setFont("FB", 6.6); yb = y5 - 24 * mm
-    lines = ["BILAN FINAL (retour à la case Départ)",
-             "Patrimoine net = billets + épargne + bien − dettes (cubes × 100 + crédits restants) : ______ €",
-             "Niveau de vie : ____    Mois équilibrés : ____    Coût de l'argent : ______ €",
-             "SCORE = patrimoine ÷ 500 + niveau + mois équilibrés (−5 si dossier de surendettement) : ______",
+    c.setFillColor(INK); c.setFont("FB", 6.6); yb = y5 - 23 * mm
+    lines = ["BILANS : à chaque passage par DÉPART (impôts payés d'abord)",
+             "1er passage : patrimoine ______ €   niveau ____   coût de l'argent ______ €",
+             "2e passage : patrimoine ______ €   niveau ____   coût de l'argent ______ €",
+             "ARRIVÉE (3e passage) : patrimoine ______ €  niveau ____  mois équilibrés ____  coût ______ €",
+             "SCORE = patrimoine ÷ 500 + niveau + mois équilibrés (−5 si dossier) : ______",
              "PROGRESSION = score final − score d'ouverture : ______"]
     for i, t in enumerate(lines):
-        c.setFont("FB" if i in (0, 4) else "F", 6.2); c.drawString(xm + 3 * mm, yb, t); yb -= 4.2 * mm
+        c.setFont("FB" if i in (0, 5) else "F", 6.0); c.drawString(xm + 3 * mm, yb, t); yb -= 4.2 * mm
     c.showPage()
 
 def build(path):

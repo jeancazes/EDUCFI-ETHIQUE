@@ -41,10 +41,10 @@ def footer(c, d):
 def build(path):
     doc = SimpleDocTemplate(path, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=18 * mm, title="Règles – Mêmes aléas, pas les mêmes vies", author="EDUCFI critique")
     S = []
-    S += [Paragraph("Mêmes aléas, pas les mêmes vies", H1), Paragraph("Jeu de plateau en circuit sur le budget et la dette · 4e · 3 à 6 joueurs · 40 à 50 min", SM), Spacer(1, 6)]
+    S += [Paragraph("Mêmes aléas, pas les mêmes vies", H1), Paragraph("Jeu de plateau en circuit sur le budget et la dette · 4e · 3 à 6 joueurs · 45 min à 1 h", SM), Spacer(1, 6)]
     S += [Paragraph("Le principe", H2)] + bl([
         "Chaque joueur incarne <b>une famille différente</b> (revenus, charges, épargne, plafond de découvert).",
-        "Un tour de plateau = <b>une année</b> : 40 cases, dont <b>12 « Fin de mois »</b>. Tout le monde passe exactement 12 fins de mois.",
+        "Le plateau a 4 côtés de 10 cases : <b>un côté = un mois</b>. Un tour de plateau = 4 mois ; la partie dure <b>3 tours = 12 mois</b>. Dans chaque côté : case 2 = loyer et crédits, case 6 = charges, case 8 = salaire et bilan du mois.",
         "<b>Les aléas sont les mêmes pour tous. Les vies ne le sont pas</b> : une panne coûte pareil, mais pas avec le même matelas.",
         "On équilibre son budget, on résiste (ou pas) aux <b>tentations</b>, et on découvre le coût du <b>découvert</b>, du <b>revolving</b> et du <b>crédit</b>. Acheter un logement n'est qu'une option parmi d'autres.",
         "<b>Il n'y a pas de gagnant.</b> À la fin, on compare des scores et on se demande pourquoi."])
@@ -56,36 +56,34 @@ def build(path):
     S += [Paragraph("Mise en place", H2)] + bl([
         "Chaque joueur tire (ou choisit) un profil et prend sa <b>carte de compte</b>, ses billets et son épargne de départ (l'épargne se range en billets de 500 € à côté).",
         "Place un cube vert sur ton niveau de vie de départ. Coche tes objets de départ. Tous les pions sont sur DÉPART.",
-        "Mélange les 4 pioches. Note ton <b>score d'ouverture</b> (en haut de la carte de compte)."])
+        "Mélange les 4 pioches. Note ton <b>score d'ouverture</b> (en haut de la carte de compte). Repère ton <b>tiers d'impôts et taxes</b> (sur ta carte)."])
     S += [Paragraph("Un tour de jeu", H2)] + bl([
-        "Lance le dé et avance. Chaque case « Fin de mois » <b>franchie ou atteinte</b> déclenche une fin de mois (5 étapes, voir plus loin).",
-        "Applique la case où tu t'arrêtes. Une case « Fin de mois » sur laquelle tu t'arrêtes n'a pas d'autre effet.",
-        "Quand tu atteins ou dépasses DÉPART, ton année est finie : tu fais ton bilan. Les autres finissent leur tour de plateau.",
-        "Un tour de plateau dure en moyenne 11 à 12 lancers : <b>un lancer ≈ un mois</b>."])
+        "Lance le dé et avance. Chaque case « Loyer », « Charges » ou « Salaire » <b>franchie ou atteinte</b> se joue (voir « Un mois, 3 cases »). Applique ensuite la case où tu t'arrêtes.",
+        "Chaque passage par <b>DÉPART</b> : tu paies <b>1/3 de tes impôts et taxes</b> (montant sur ta carte) et tu fais un <b>mini-bilan</b>. Tu passes 3 fois : le 3e passage est l'arrivée, avec ton bilan final.",
+        "Une partie dure en moyenne 34 lancers par joueur (≈ 3 par mois). Tout le monde joue exactement 12 mois."])
     S += [PageBreak()]
     S += [Paragraph("Les cases", H2)]
     cases = [["Case", "Effet"],
-        ["Fin de mois (×12)", "Déclenche les 5 étapes de la fin de mois (agios, revenu, dépenses, cubes, bilan)."],
-        ["Tentation (×8)", "Pioche une carte : tu peux l'acheter (comptant, crédit conso, revolving) ou passer. Elle donne du niveau de vie, parfois un statut pro. Les abonnements te coûtent chaque fin de mois jusqu'à ce que tu les rendes."],
-        ["Aléa (×6)", "Pioche et applique. Certaines cartes ne concernent que ceux qui ont un véhicule, des enfants, un logement… Si tu es assuré, un aléa assurable ne te coûte que la franchise (50 €)."],
-        ["Vie pro et famille (×3)", "Temps libre (RTT, mi-temps) = niveau de vie en plus ; heures supp' = argent en plus mais niveau en moins ; opportunités qui exigent un objet (téléphone, tenue, ordinateur, véhicule, diplôme)."],
-        ["Guichet banque (×2)", "Pioche une carte Banque : frais, offre de réserve d'argent, intérêts de l'épargne, regroupement de crédits…"],
+        ["Loyer et crédits (case 2 de chaque côté)", "Paye ton logement et tes mensualités de crédit avec tes billets. Il manque de l'argent ? Note le manque sur ta carte (« à régler au salaire »)."],
+        ["Charges (case 6)", "Paye charges courantes, abonnements et véhicules, assurance, cartes durables. Même règle pour les manques."],
+        ["Salaire et bilan (case 8)", "Reçois ton revenu, règle les manques puis les agios, passe aux cubes si besoin, fais avancer les crédits, cube vert si mois équilibré."],
+        ["Tentation (×6)", "Pioche une carte : tu peux l'acheter (comptant, crédit conso, revolving) ou passer, <b>sauf si ton niveau de vie est inférieur à 2</b> : tu ne peux plus résister, tu choisis seulement comment payer. Elle donne du niveau de vie, parfois un statut pro. Les abonnements te coûtent chaque mois (case Charges) jusqu'à ce que tu les rendes."],
+        ["Aléa (×4)", "Pioche et applique. Certaines cartes ne concernent que ceux qui ont un véhicule, des enfants, un logement… Si tu es assuré, un aléa assurable ne te coûte que la franchise (50 €)."],
+        ["Vie pro et famille (×6)", "Temps libre (RTT, mi-temps) = niveau de vie en plus ; heures supp' = argent en plus mais niveau en moins ; opportunités qui exigent un objet (téléphone, tenue, ordinateur, véhicule, diplôme)."],
+        ["Guichet banque (×3)", "Pioche une carte Banque : frais, offre de réserve d'argent, intérêts de l'épargne, regroupement de crédits…"],
         ["Logement (×2)", "Tu peux changer de logement (voir plus loin)."],
         ["Assurance (×1)", "Souscris ou résilie l'assurance : 25 €/mois, franchise 50 €."],
-        ["Épargne (×1)", "Mets de côté autant de billets que tu veux (ils sortent de ton compte courant)."],
-        ["Impôts (×1)", "Selon ton revenu mensuel : jusqu'à 1 500 € : 0 € · jusqu'à 2 500 € : 150 € · jusqu'à 3 500 € : 400 € · au-delà : 900 €. Propriétaire : +250 € de taxe foncière."],
-        ["Départ", "Début et fin de l'année. Bilan d'ouverture, puis bilan final."],
+        ["Épargne (×2)", "Mets de côté autant de billets que tu veux (ils sortent de ton compte courant)."],
+        ["Départ", "Début de partie : bilan d'ouverture. À chaque passage : 1/3 des impôts et taxes (30 € à 500 € selon le profil ; propriétaire : + taxe foncière) et mini-bilan. 3e passage : arrivée."],
         ["Convocation à la banque", "Si tu as 4 cubes de dette ou plus (rouge, orange, noir) : entretien, paye 30 €."],
-        ["Congés", "Niveau de vie +1, sauf si tu as au moins un cube noir (difficile de souffler avec des impayés)."],
-        ["Soldes", "Pioche 2 Tentations : tu peux en acheter une avec −20 %."]]
+        ["Congés", "Niveau de vie +1 à chaque fois, sauf si tu as au moins un cube noir (difficile de souffler avec des impayés)."],
+        ["Soldes", "Pioche 2 Tentations : tu peux en acheter une avec −20 % (obligatoire si ton niveau de vie est inférieur à 2)."]]
     S += [tbl(cases, [38 * mm, 136 * mm])]
-    S += [Paragraph("La fin de mois : 5 étapes", H2)]
+    S += [Paragraph("Un mois, 3 cases", H2)]
     S += bl([
-        "<b>1. Agios et pénalités.</b> 5 € par cube rouge, 4 € par cube orange, 15 € par cube noir. (On les compte sur les cubes présents <i>avant</i> de rembourser.)",
-        "<b>2. Revenu.</b> Reçois ton revenu, avec les bonus ou pertes des cartes durables. Karim lance un dé : 1-2 → 1 000 € · 3-4 → 1 400 € · 5-6 → 1 800 €.",
-        "<b>3. Dépenses.</b> Logement + charges courantes + abonnements et véhicules achetés + assurance + mensualités de crédit + cartes durables + agios.",
-        "<b>4. Paiement.</b> Paye avec tes billets, puis avec ton épargne. S'il manque encore de l'argent : cubes rouges (découvert) par tranches de 100 € (la banque te rend la monnaie), dans la limite de ton plafond. Au-delà : <b>cubes noirs = impayés</b>, et 10 € de frais par cube noir créé (80 € maximum par mois).",
-        "<b>5. Bilan.</b> Fais avancer d'un cran chaque crédit (le dernier cran le termine). Retire les cartes durables arrivées au bout. Si tu n'as pas pris de nouveau cube de dette ni de nouveau crédit depuis la dernière fin de mois : <b>mois équilibré</b> (cube vert). Enfin, tu peux rembourser des cubes avec tes billets (100 € = 1 cube, noirs d'abord)."])
+        "<b>Case 2 · Loyer et crédits.</b> Logement + mensualités de crédit. Paye avec tes billets. Ce qui manque est <b>noté sur ta carte</b> (« à régler au salaire ») : pas encore de cube.",
+        "<b>Case 6 · Charges.</b> Charges courantes + abonnements et véhicules + assurance + cartes durables. Même règle : les billets d'abord, le manque est noté.",
+        "<b>Case 8 · Salaire et bilan.</b> (1) Reçois ton revenu, avec les bonus ou pertes des cartes durables (Karim lance un dé : 1-2 → 1 000 € · 3-4 → 1 400 € · 5-6 → 1 800 €). (2) Règle les manques notés avec tes billets, puis ton épargne. (3) Paye les agios et pénalités : 5 € par cube rouge, 4 € par cube orange, 15 € par cube noir <i>présents depuis le début du mois</i>. (4) S'il manque encore de l'argent : cubes rouges (découvert) par tranches de 100 € (la banque rend la monnaie) dans la limite de ton plafond ; au-delà : <b>cubes noirs = impayés</b> (+10 € de frais par cube noir créé, 80 € maximum par mois). (5) Bilan : avance d'un cran chaque crédit, retire les cartes durables arrivées au bout, rembourse si tu veux des cubes (100 € chacun, noirs d'abord). <b>Mois équilibré</b> (cube vert) : ta dette (cubes) n'a pas augmenté depuis la case 2 et tu n'as eu ni nouveau crédit ni impayé."])
     S += [Paragraph("Dossier de surendettement : dès 5 cubes noirs, tu es en dossier de surendettement : −5 points au score et plus aucun crédit ni revolving possible.", SM)]
     S += [PageBreak()]
     S += [Paragraph("Les trois façons de s'endetter", H2)]
@@ -97,12 +95,12 @@ def build(path):
         "Coût : <b>4 € par cube et par mois</b> ; <b>pas de date de fin</b> ; tu rembourses quand tu veux, par 100 €."])
     S += [Paragraph("3. Le crédit amortissable (cubes bleus)", H3)] + bl([
         "Pour un achat d'au moins 300 € (durée 12, 24 ou 36 mois). Tu empruntes le prix arrondi à la centaine supérieure et tu reçois la monnaie.",
-        "Tu paies la <b>mensualité</b> (tableau ci-dessous) à chaque fin de mois, jusqu'à la fin de la durée. Pose 1 cube bleu sur ta carte et avance-le chaque fin de mois.",
+        "Tu paies la <b>mensualité</b> (tableau ci-dessous) à chaque case Loyer et crédits, jusqu'à la fin de la durée. Pose 1 cube bleu sur ta carte et avance-le à chaque case Salaire.",
         "<b>Le banquier refuse</b> si tu as au moins un impayé, si tu es en dossier, ou si tes mensualités après ce crédit dépassent <b>35 % de ton revenu</b> (taux d'endettement)."])
     bar = [["Montant emprunté", "12 mois", "24 mois", "36 mois", "Coût total (36 mois)"]]
     for r in DATA["bareme"]: bar.append([eur(r["P"]), eur(r["m12"]) + "/mois", eur(r["m24"]) + "/mois", eur(r["m36"]) + "/mois", eur(r["m36"] * 36 - r["P"])])
     S += [Spacer(1, 3), tbl(bar, [38 * mm, 28 * mm, 28 * mm, 28 * mm, 40 * mm], size=7.4)]
-    S += [Paragraph("Taux du jeu : crédit amortissable 12 %/an (mensualités arrondies aux 5 € supérieurs) ; découvert et revolving ≈ 2,5 à 3 × le réel, pour que l'effet se voie en un an de jeu. L'ordre est conservé : le crédit amortissable coûte moins cher que le découvert ou le revolving.", SM)]
+    S += [Paragraph("Taux du jeu : crédit amortissable 12 %/an (mensualités arrondies aux 5 € supérieurs) ; découvert et revolving ≈ 2,5 à 3 × le réel, pour que l'effet se voie en une année de jeu. L'ordre est conservé : le crédit amortissable coûte moins cher que le découvert ou le revolving.", SM)]
     S += [Paragraph("Regroupement de crédits (carte Banque)", H3)] + bl(["Transforme tes cubes rouges, oranges et noirs (au moins 3) en un seul crédit sur 36 mois avec 10 % de frais. La mensualité devient régulière… mais le coût total augmente."])
     S += [Paragraph("Logement : une option parmi d'autres", H2)]
     S += [tbl([["Choix", "Coût par mois", "Niveau de vie", "Conditions"],
@@ -111,14 +109,14 @@ def build(path):
         ["Locataire (T2)", "750 €", "0", "Déménagement 100 €"],
         ["Logement social", "450 €", "0", "Revenu ≤ 2 800 € et dé de 5 ou 6 (liste d'attente) ; déménagement 100 €"],
         ["Propriétaire (T2 à 100 000 €)", f"{DATA['immo']['mens']} € de prêt + 150 € de charges", "+1", "Apport 10 000 € + notaire 7 000 € ; prêt 90 000 € sur 20 ans à 3,8 % ; mensualités ≤ 35 % du revenu ; pas d'impayé"]], [38 * mm, 42 * mm, 24 * mm, 70 * mm], size=7.4)]
-    S += [Paragraph(f"Le bien vaut 100 000 € à la fin du jeu. Capital restant dû au bilan : 90 000 € au départ, {eur(DATA['immo']['restant'][6])} après 6 mois, {eur(DATA['immo']['restant'][12])} après 12 mois. Les 17 000 € payés à l'achat (dont 7 000 € de frais de notaire) ne sont pas dans la valeur du bien : acheter n'est pas forcément gagnant sur un an. Sur 20 ans ?", SM)]
+    S += [Paragraph(f"Le bien vaut 100 000 € à la fin du jeu. Capital restant dû au bilan : 90 000 € au départ, {eur(DATA['immo']['restant'][4])} après 4 mois, {eur(DATA['immo']['restant'][8])} après 8 mois, {eur(DATA['immo']['restant'][12])} après 12 mois. Les 17 000 € payés à l'achat (dont 7 000 € de frais de notaire) ne sont pas dans la valeur du bien : acheter n'est pas forcément gagnant sur un an. Sur 20 ans ?", SM)]
     S += [PageBreak()]
     S += [Paragraph("Niveau de vie et statut pro", H2)] + bl([
         "<b>Niveau de vie</b> (0 à 12) : monte avec les achats (carte Tentation), le temps libre (RTT, mi-temps, congés), baisse avec les heures supp', la fatigue, la colocation ou l'hébergement. Il compte dans le score.",
         "<b>Statut pro</b> : un téléphone, un véhicule, un ordinateur, une tenue, un diplôme. Certaines cartes Vie pro n'ont d'effet que si tu possèdes l'objet : le travail ou la promotion peuvent être pour celui qui a déjà dépensé.",
-        "Un abonnement (streaming, sport, repas) se paie chaque fin de mois. Tu peux le rendre quand tu veux : la facture s'arrête, le niveau de vie gagné reste. Est-ce réaliste ? À discuter au débrief."])
+        "Un abonnement (streaming, sport, repas) se paie à la case Charges. Tu peux le rendre quand tu veux : la facture s'arrête, le niveau de vie gagné reste. Est-ce réaliste ? À discuter au débrief."])
     S += [Paragraph("Fin de partie et score", H2)] + bl([
-        "Dès que tous les joueurs sont revenus sur DÉPART, chacun remplit son bilan.",
+        "Quand tu atteins ou dépasses DÉPART pour la 3e fois, tu paies le dernier tiers d'impôts et tu remplis ton bilan final. Les autres finissent leur tour.",
         "<b>Patrimoine net</b> = billets + épargne + valeur du bien − (cubes de dette × 100) − crédits restants (capital restant ≈ montant × mois restants ÷ durée).",
         "<b>Score</b> = patrimoine ÷ 500 + niveau de vie + mois équilibrés (−5 si dossier de surendettement).",
         "<b>Progression</b> = score final − score d'ouverture. Compare les progressions, pas les totaux : les points de départ sont très inégaux.",
@@ -131,7 +129,7 @@ def build(path):
         "Un score plus haut veut-il dire une vie meilleure ? Comparer niveau de vie, temps libre et dettes.",
         "Qu'est-ce qui aurait changé avec 500 € d'épargne ? Avec une aide qu'on réclame ? Avec une règle collective différente ?"])
     S += [Paragraph("Variantes", H2)] + bl([
-        "<b>Version courte (30 min)</b> : s'arrêter après la 6e fin de mois (mi-année).",
+        "<b>Version courte (30 min)</b> : 2 tours de plateau seulement (8 mois), impôts par moitié.",
         "<b>Version coopérative</b> : tous les joueurs partagent une même cagnotte de solidarité (10 % de chaque revenu) pour aider ceux qui passent en impayé.",
         "<b>Version règle commune</b> : après une première partie, la classe propose une règle (plafonner les agios, aide au logement…) et rejoue pour voir l'effet."])
     S += [Paragraph("Note pour l'enseignant : équilibrage", H2)]

@@ -27,8 +27,8 @@
       if (t.pro && p.items.has(t.pro)) return "skip";
       if (liquide(p) - prix >= 200) return "cash";
       const n = prix >= 1500 ? 36 : 24;
-      if (prix >= 500 && E.consoPossible(p, prix, n) && (u === 2 || G.r() < 0.5)) return "conso" + n;
-      if (prix <= 400 && G.r() < 0.4) return "revolving";
+      if (prix >= 500 && E.consoPossible(p, prix, n) && (u === 2 || G.r() < 0.35)) return "conso" + n;
+      if (prix <= 400 && G.r() < 0.25) return "revolving";
       return "skip";
     },
     assurance: p => p.billets + p.epargne > 150,

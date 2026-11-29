@@ -38,15 +38,26 @@ def header(c, title, sub):
 def recto(c):
     header(c, "Jeu 1 · Mêmes aléas, pas les mêmes vies", "Fiche élève A4 – mon bilan de famille (à remplir après la partie)")
     y = PH - M - 24 * mm
-    c.setFillColor(INK); c.setFont("FB", 9.5); c.drawString(M, y, "1. Ma famille et mon bilan"); y -= 4 * mm
+    c.setFillColor(INK); c.setFont("FB", 9.5); c.drawString(M, y, "1. Ma famille et mon bilan final"); y -= 4 * mm
     rows = [("Ma famille (profil)", ""), ("Score d'ouverture (début)", ""), ("Patrimoine net (billets + épargne + bien − dettes)", "€"),
             ("Niveau de vie (0 à 12)", ""), ("Mois équilibrés (sur 12)", ""), ("Coût de l'argent (agios, intérêts, pénalités)", "€"),
             ("Score final", ""), ("Progression = score final − score d'ouverture", "")]
     for lab, u in rows:
-        c.setStrokeColor(hx("#ADB5BD")); c.setLineWidth(0.5); c.rect(M, y - 7.2 * mm, WW, 7.2 * mm, fill=0, stroke=1)
-        c.setFillColor(INK); c.setFont("F", 8.4); c.drawString(M + 3 * mm, y - 5 * mm, lab)
-        c.line(M + 112 * mm, y, M + 112 * mm, y - 7.2 * mm); c.setFont("F", 8); c.setFillColor(GREY); c.drawRightString(M + WW - 3 * mm, y - 5 * mm, u)
-        y -= 7.2 * mm
+        c.setStrokeColor(hx("#ADB5BD")); c.setLineWidth(0.5); c.rect(M, y - 6.6 * mm, WW, 6.6 * mm, fill=0, stroke=1)
+        c.setFillColor(INK); c.setFont("F", 8.4); c.drawString(M + 3 * mm, y - 4.6 * mm, lab)
+        c.line(M + 112 * mm, y, M + 112 * mm, y - 6.6 * mm); c.setFont("F", 8); c.setFillColor(GREY); c.drawRightString(M + WW - 3 * mm, y - 4.6 * mm, u)
+        y -= 6.6 * mm
+    y -= 5 * mm
+    c.setFillColor(INK); c.setFont("FB", 9.5); c.drawString(M, y, "1 bis. Mes trois passages par le Départ"); y -= 3 * mm
+    heads = ["Passage", "Impôts payés", "Patrimoine net", "Niveau de vie", "Coût de l'argent (cumulé)"]; cw = [30 * mm, 30 * mm, 38 * mm, 32 * mm, WW - 130 * mm]
+    x = M; c.setFillColor(NAVY); c.rect(M, y - 6 * mm, WW, 6 * mm, fill=1, stroke=0); c.setFillColor(white); c.setFont("FB", 7.2)
+    for h, w in zip(heads, cw): c.drawString(x + 2 * mm, y - 4 * mm, h); x += w
+    y -= 6 * mm
+    for lab in ["1er (mois 4)", "2e (mois 8)", "3e (arrivée)"]:
+        c.setStrokeColor(hx("#ADB5BD")); c.setLineWidth(0.4); c.rect(M, y - 6.4 * mm, WW, 6.4 * mm, fill=0, stroke=1); x = M
+        c.setFillColor(INK); c.setFont("F", 7.6); c.drawString(M + 2 * mm, y - 4.4 * mm, lab)
+        for w in cw[:-1]: x += w; c.line(x, y, x, y - 6.4 * mm)
+        y -= 6.4 * mm
     y -= 5 * mm
     c.setFillColor(INK); c.setFont("FB", 9.5); c.drawString(M, y, "2. Les familles de la table"); y -= 3 * mm
     heads = ["Famille", "Score d'ouverture", "Progression", "Coût de l'argent", "Dette finale"]; cw = [58 * mm, 31 * mm, 31 * mm, 31 * mm, WW - 151 * mm]
@@ -55,9 +66,9 @@ def recto(c):
     for h, w in zip(heads, cw): c.drawString(x + 2 * mm, y - 4.4 * mm, h); x += w
     y -= 6.5 * mm
     for i in range(6):
-        c.setStrokeColor(hx("#ADB5BD")); c.setLineWidth(0.4); c.rect(M, y - 7 * mm, WW, 7 * mm, fill=0, stroke=1); x = M
-        for w in cw[:-1]: x += w; c.line(x, y, x, y - 7 * mm)
-        y -= 7 * mm
+        c.setStrokeColor(hx("#ADB5BD")); c.setLineWidth(0.4); c.rect(M, y - 6 * mm, WW, 6 * mm, fill=0, stroke=1); x = M
+        for w in cw[:-1]: x += w; c.line(x, y, x, y - 6 * mm)
+        y -= 6 * mm
     y -= 5 * mm
     c.setFillColor(INK); c.setFont("FB", 9.5); c.drawString(M, y, "3. Mes trois décisions les plus importantes"); y -= 3 * mm
     c.setFont("F", 7.6); c.setFillColor(GREY); c.drawString(M, y - 3 * mm, "Pour chacune : ce que j'ai décidé, ce que ça a coûté, et si c'était un choix libre ou une obligation (L / O).")
@@ -67,7 +78,7 @@ def recto(c):
         lines(c, M + 5 * mm, y - 0.8 * mm, WW - 22 * mm, 2, 6 * mm)
         c.setStrokeColor(INK); c.setLineWidth(0.7); c.rect(M + WW - 12 * mm, y - 6.5 * mm, 12 * mm, 9 * mm, fill=0, stroke=1)
         c.setFont("F", 6); c.setFillColor(GREY); c.drawCentredString(M + WW - 6 * mm, y + 3.5 * mm, "L ou O")
-        y -= 15 * mm
+        y -= 13.5 * mm
     c.setFillColor(INK); c.setFont("FB", 9.5); c.drawString(M, y, "4. Mon cube le plus coûteux"); y -= 5 * mm
     c.setFont("F", 8); c.drawString(M, y, "Cube rouge (découvert)  /  orange (revolving)  /  noir (impayé)  /  bleu (crédit) :  ______________________")
     y -= 7 * mm; c.drawString(M, y, "Il m'a coûté en tout environ : __________ €  de frais et d'intérêts.")
@@ -102,11 +113,12 @@ def corrige(c):
     c.setFont("FB", 9.5); c.drawString(M, y, "Pistes pour le débrief (à faire émerger, pas à imposer)"); y -= 5 * mm
     pistes = [
      "Même aléa, effets inégaux : le coût d'une panne dépend du matelas (épargne, plafond de découvert), pas seulement de son montant. Les cartes avec « ? » donnent des pistes : non-recours aux aides, charge de la preuve en cas de fraude, pression sociale.",
+     "Niveau de vie < 2 : le joueur ne peut plus refuser une Tentation ; une vie pauvre en temps libre rend plus vulnérable à l'envie d'acheter. Qui est protégé de cette pression ?",
      "Choix et obligations : le statut pro (téléphone, véhicule, tenue, ordinateur) ouvre des opportunités ; celui qui n'a pas dépensé n'a pas la promotion. Une obligation déguisée en choix ?",
      "Coût de l'argent : le découvert et le revolving sont faciles à obtenir mais coûteux et sans fin ; le crédit amortissable est moins cher mais soumis au taux d'endettement : l'accès au crédit « bon marché » est inégal.",
      "Logement : acheter n'est qu'un choix parmi d'autres, avec 17 000 € de mise de départ et 7 000 € de frais de notaire ; sur un an le bilan est souvent défavorable, sur 20 ans ? Seule une famille du jeu peut acheter.",
      "Score : il additionne patrimoine, niveau de vie et mois équilibrés. Les poids sont des choix : modifier la formule change le classement. Une vie « réussie » se mesure-t-elle ainsi ?",
-     "Repères d'équilibrage (1 000 parties simulées, joueurs « moyens ») : les profils Inès, Samia et Karim finissent souvent endettés ; Karim (revenu variable) en dossier de surendettement dans environ 40 % des parties ; les familles Nadia et Tom et Lefèvre rarement. Détails : règles, dernière page."]
+     "Repères d'équilibrage (1 000 parties simulées, 3 tours, joueurs « moyens ») : les profils Inès, Samia et Karim finissent souvent endettés ; Karim (revenu variable) en dossier de surendettement dans environ 40 % des parties ; les familles Nadia et Tom et Lefèvre rarement. Détails : règles, dernière page."]
     for p in pistes: y = para(c, "• " + p, M + 2 * mm, y, WW - 4 * mm, "F", 8.2, 10.2, INK) - 2.2 * mm
     c.showPage()
 

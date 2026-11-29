@@ -29,8 +29,8 @@ def effects(card, deck):
     if card.get("niveau"): L.append((f"Niveau de vie {card['niveau']:+d}".replace("-", "−"), "#7048E8", 9))
     if card.get("durable"):
         d = card["durable"]; sg = "+" if d["montant"] > 0 else "−"
-        L.append((f"{sg}{eur(abs(d['montant']))} à chaque fin de mois", "#C92A2A" if d["montant"] > 0 else "#2B8A3E", 8))
-        L.append((f"pendant {d['mois']} mois : pose {d['mois']} cubes bleus, retires-en un à chaque fin de mois", "#495057", 6.2))
+        L.append((f"{sg}{eur(abs(d['montant']))} chaque mois (case Charges)", "#C92A2A" if d["montant"] > 0 else "#2B8A3E", 8))
+        L.append((f"pendant {d['mois']} mois : pose {d['mois']} cubes bleus, retires-en un à chaque case Salaire", "#495057", 6.2))
     if card.get("revenu"):
         r = card["revenu"]; sg = "+" if r["montant"] > 0 else "−"
         dur = "définitif" if r["mois"] >= 99 else f"pendant {r['mois']} mois (cubes bleus)"
@@ -61,7 +61,7 @@ def face(c, x, y, deck, card, idx):
         if card["prix"] == 0: badges.append(("Résiliable : rends la carte", "#495057"))
         for t, cc in badges:
             rrect(c, x + 5 * mm, yy - 4.5 * mm, CW - 10 * mm, 5.6 * mm, 1.6 * mm, fill=hx(cc)); c.setFillColor(white); c.setFont("FB", 7); c.drawCentredString(x + CW / 2, yy - 2.6 * mm, t); yy -= 7.4 * mm
-        pay = ("Payer : comptant" + (" · crédit 12/24/36 mois" if card["prix"] >= 300 else "") + " · revolving") if card["prix"] > 0 else "Abonnement : tu le paies dès la prochaine fin de mois."
+        pay = ("Payer : comptant" + (" · crédit 12/24/36 mois" if card["prix"] >= 300 else "") + " · revolving") if card["prix"] > 0 else "Abonnement : tu le paies dès la prochaine case Charges."
         para(c, pay, x + 4 * mm, y + 9 * mm, CW - 8 * mm, "FI", 6.2, 7.4, INK, "c")
     else:
         yb = para(c, card["titre"], x + 4.5 * mm, ty, tw, "FB", 9.2, 11, INK, "c")

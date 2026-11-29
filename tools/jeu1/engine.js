@@ -16,7 +16,7 @@
     return { profil, nom: profil.nom, bot, pos: 0, billets: profil.solde, epargne: profil.epargne, rouge: 0, orange: 0, noir: 0, plafond: profil.plafond,
       niveau: profil.niveau, items: new Set(profil.items), mensuels: [], credits: clone(profil.credits), immo: null,
       logement: Object.assign({}, profil.logement), revenuBonus: [], durables: [], assurance: false, moisEq: 0, coutArgent: 0, dossier: false,
-      newDebt: false, incidentMois: 0, fini: false, moisFaits: 0, achats: [], refus: 0, histo: [] };
+      newDebt: false, incidentMois: 0, fini: false, moisFaits: 0, achats: [], refus: 0, histo: [], bilans: [], forces: 0, cubesDebut: 0, agioBase: 0, moisRec: {}, manque: 0 };
   }
 
   function G_new(profils, bots, seed) {
@@ -45,7 +45,7 @@
       const n = Math.ceil(r / P.cube);
       const room = Math.max(0, p.plafond - p.rouge);
       const rouge = Math.min(n, room), noir = n - rouge;
-      p.rouge += rouge; p.noir += noir; p.newDebt = true;
+      p.rouge += rouge; p.noir += noir; if (noir) p.newDebt = true;
       p.billets += n * P.cube - r;
       G.log(p, `${label || "Paiement"} : ${rouge ? rouge + " cube(s) rouge " : ""}${noir ? noir + " cube(s) NOIR (impayé) " : ""}`.trim());
       if (noir && !noFees) {
@@ -60,22 +60,31 @@
     return p.logement.loyer;
   }
 
-  function processFM(p, G) {
+  // Un mois = 3 cases : loyer/crédits (2), charges (6), salaire + bilan (8)
+  function phaseLoyer(p, G, m) {
     p.incidentMois = 0;
-    const agios = p.rouge * P.agioRouge + p.orange * P.interetOrange + p.noir * P.penaliteNoir;
-    p.coutArgent += agios;
-    const R = revenu(p, G);
-    p.billets += R;
-    let D_ = agios + chargesLogement(p) + p.profil.charges + p.mensuels.reduce((s, x) => s + x.montant, 0)
-      + (p.assurance ? P.assurancePrime : 0) + p.durables.reduce((s, x) => s + x.montant, 0)
-      + p.credits.reduce((s, c) => s + c.mens, 0);
+    p.cubesDebut = p.rouge + p.orange + p.noir;
+    p.agioBase = p.rouge * P.agioRouge + p.orange * P.interetOrange + p.noir * P.penaliteNoir;
+    const lg = chargesLogement(p), cr = p.credits.reduce((s, c) => s + c.mens, 0);
     p.credits.forEach(c => { p.coutArgent += Math.max(0, (c.mens * c.n - c.P) / c.n); });
     if (p.immo) p.coutArgent += Math.max(0, (D.mensualite(P.immo.pret, P.immo.mois, P.immo.taux) * P.immo.mois - P.immo.pret) / P.immo.mois);
-    p.lastFM = { mois: G.moisNom ? G.moisNom : null, revenu: R, agios, logement: chargesLogement(p), charges: p.profil.charges, mensuels: p.mensuels.reduce((s, x) => s + x.montant, 0),
-      assurance: p.assurance ? P.assurancePrime : 0, durables: p.durables.reduce((s, x) => s + x.montant, 0), credits: p.credits.reduce((s, c) => s + c.mens, 0), total: D_ };
-    pay(p, G, D_, "Fin de mois", false);
+    p.moisRec = { mois: D.MOIS[m], logement: lg, credits: cr };
+    devoir(p, lg + cr);
+  }
+  // avant le salaire : on paie avec les billets ; ce qui manque est noté « à régler au salaire »
+  function devoir(p, montant) { const t = Math.min(p.billets, montant); p.billets -= t; p.manque += montant - t; }
+  function phaseCharges(p, G, m) {
+    const ch = p.profil.charges, me = p.mensuels.reduce((s, x) => s + x.montant, 0), as = p.assurance ? P.assurancePrime : 0, du = p.durables.reduce((s, x) => s + x.montant, 0);
+    Object.assign(p.moisRec, { charges: ch, mensuels: me, assurance: as, durables: du });
+    devoir(p, ch + me + as + du);
+  }
+  function phaseSalaire(p, G, m) {
+    const R = revenu(p, G); p.billets += R;
+    const agios = p.agioBase; p.coutArgent += agios;
+    Object.assign(p.moisRec, { revenu: R, agios, manque: p.manque });
+    const du = p.manque + agios; p.manque = 0;
+    pay(p, G, du, "Dépenses du mois et agios", false);
     p.bot.finDeMois && p.bot.finDeMois(p, G);
-    // remboursement volontaire : noir, rouge, orange
     const reserve = p.bot.reserve ?? 200;
     const rep = p.bot.rembourse !== false;
     while (rep && p.billets >= P.cube + reserve && (p.noir || p.rouge || p.orange)) {
@@ -87,11 +96,31 @@
     if (p.immo) p.immo.k++;
     p.revenuBonus.forEach(x => { if (x.mois < 99) x.mois--; }); p.revenuBonus = p.revenuBonus.filter(x => x.mois > 0);
     p.durables.forEach(x => x.mois--); p.durables = p.durables.filter(x => x.mois > 0);
-    if (!p.newDebt) p.moisEq++;
-    p.histo.push({ eq: !p.newDebt, dette: p.rouge + p.orange + p.noir });
+    equilibre(p);
+    p.moisFaits++;
+  }
+  // mois équilibré : la dette (cubes) n'a pas augmenté sur le mois et aucun nouveau crédit / impayé
+  function equilibre(p) {
+    const fin = p.rouge + p.orange + p.noir;
+    const eq = !p.newDebt && fin <= p.cubesDebut;
+    if (eq) p.moisEq++;
+    p.histo.push({ eq, dette: fin });
     p.newDebt = false;
     if (p.noir >= 5) p.dossier = true;
-    p.moisFaits++;
+  }
+  function processCase(p, G, c, idx) {
+    const m = D.moisDeCase(idx);
+    if (c.t === "loyer") phaseLoyer(p, G, m); else if (c.t === "charges") phaseCharges(p, G, m); else if (c.t === "salaire") phaseSalaire(p, G, m);
+  }
+  // impôts et taxes : 1/3 de l'annuel à chaque passage par le Départ (le 3e à l'arrivée)
+  function impotsTiers(p) {
+    let a = p.profil.impots; if (p.logement.type === "proprio") a += P.taxeFonciere;
+    return Math.round(a / 3 / 10) * 10;
+  }
+  function passeDepart(p, G, idx) {
+    const imp = impotsTiers(p); p.dernierImpot = imp;
+    pay(p, G, imp, "Impôts et taxes");
+    const b = bilan(p); b.tour = Math.round(idx / 40); b.impot = imp; p.bilans.push(b);
   }
 
   // --- conditions des cartes ---
@@ -140,6 +169,8 @@
         const Pp = ceil100(prix), mens = D.mensualite(Pp, n);
         p.credits.push({ nom: t.nom, P: Pp, mens, n, k: 0 }); p.billets += Pp - prix; p.newDebt = true;
         G.log(p, `${t.nom} à crédit : ${mens} €/mois pendant ${n} mois.`);
+      } else if (mode === "decouvert") {
+        pay(p, G, prix, t.nom);
       } else if (mode === "revolving") {
         const cubes = Math.ceil(prix / P.cube);
         if (p.orange + cubes > P.plafondRevolving || p.dossier) { p.refus++; return false; }
@@ -154,13 +185,28 @@
     return true;
   }
 
+  // niveau de vie < 2 : on ne peut pas refuser l'achat compulsif (on choisit seulement comment payer)
+  function peutRefuser(p) { return p.niveau >= P.niveauResist; }
+  function modeForce(p, prix) {
+    if (prix <= 0 || p.billets + p.epargne >= prix) return "cash";
+    if (consoPossible(p, prix, 36)) return "conso36";
+    if (!p.dossier && p.orange + Math.ceil(prix / P.cube) <= P.plafondRevolving) return "revolving";
+    return "decouvert";
+  }
+  function tenter(p, G, t, prix) {
+    let mode = p.bot.tentation(p, G, t, prix);
+    if (mode === "skip" && !peutRefuser(p)) { p.forces++; mode = modeForce(p, prix); G.log(p, `${t.nom} : impossible de résister (niveau de vie < ${P.niveauResist}).`); }
+    if (!acheter(p, G, t, prix, mode) && !peutRefuser(p)) acheter(p, G, t, prix, modeForce(p, prix));
+  }
+
   // --- cases ---
   function landing(p, G, c) {
     switch (c.t) {
-      case "tentation": { const t = G.decks.tentation.draw(); const mode = p.bot.tentation(p, G, t, t.prix); acheter(p, G, t, t.prix, mode); break; }
+      case "tentation": { const t = G.decks.tentation.draw(); tenter(p, G, t, t.prix); break; }
       case "soldes": {
-        const a = G.decks.tentation.draw(), b = G.decks.tentation.draw();
-        for (const t of [a, b]) { const prix = Math.round(t.prix * 0.8 / 10) * 10; const mode = p.bot.tentation(p, G, t, prix); if (mode !== "skip" && acheter(p, G, t, prix, mode)) break; }
+        const a = G.decks.tentation.draw(), b = G.decks.tentation.draw(); let done = false;
+        for (const t of [a, b]) { const prix = Math.round(t.prix * 0.8 / 10) * 10; const mode = p.bot.tentation(p, G, t, prix); if (mode !== "skip" && acheter(p, G, t, prix, mode)) { done = true; break; } }
+        if (!done && p.niveau < P.niveauResist) { const t = a.prix <= b.prix ? a : b; const prix = Math.round(t.prix * 0.8 / 10) * 10; p.forces++; acheter(p, G, t, prix, modeForce(p, prix)); }
         break; }
       case "alea": applyEffet(p, G, G.decks.alea.draw()); break;
       case "viepro": applyEffet(p, G, G.decks.viepro.draw()); break;
@@ -185,10 +231,6 @@
       case "conges": { if (p.noir === 0) p.niveau = Math.min(P.niveauMax, p.niveau + 1); break; }
       case "assurance": { p.assurance = p.bot.assurance(p); break; }
       case "epargne": { const v = p.bot.epargne(p); if (v > 0 && v <= p.billets) { p.billets -= v; p.epargne += v; } break; }
-      case "impots": {
-        const rb = revenuBase(p); let imp = 0; for (const [mx, v] of P.impots) { if (rb <= mx) { imp = v; break; } }
-        if (p.logement.type === "proprio") imp += 250;
-        pay(p, G, imp, "Impôts et taxes"); break; }
       case "logement": { const ch = p.bot.logement(p, G); changeLogement(p, G, ch); break; }
     }
   }
@@ -217,13 +259,14 @@
     const from = p.pos;
     for (let i = 1; i <= d; i++) {
       const idx = from + i;
-      if (idx >= 40) { p.pos = 40; p.fini = true; return; }
-      const c = D.CASES[idx];
-      if (c.t === "fm") processFM(p, G);
+      const c = D.CASES[idx % 40];
+      if (idx % 40 === 0) { passeDepart(p, G, idx); if (idx >= P.casesTotal) { p.pos = P.casesTotal; p.fini = true; return; } }
+      else if (idx >= P.casesTotal) { p.pos = P.casesTotal; p.fini = true; return; }
+      processCase(p, G, c, idx);
     }
     p.pos = from + d;
-    const c = D.CASES[p.pos];
-    if (c.t !== "fm") landing(p, G, c);
+    const c = D.CASES[p.pos % 40];
+    if (!["loyer", "charges", "salaire", "depart"].includes(c.t)) landing(p, G, c);
   }
 
   function bilan(p) {
@@ -243,10 +286,10 @@
 
   function play(G) {
     let guard = 0;
-    while (G.players.some(p => !p.fini) && guard++ < 1000) for (const p of G.players) if (!p.fini) { tour(G, p); }
+    while (G.players.some(p => !p.fini) && guard++ < 2000) for (const p of G.players) if (!p.fini) { tour(G, p); }
     return G.players.map(p => Object.assign({ nom: p.nom, ouverture: ouverture(p.profil) }, bilan(p)));
   }
 
-  const API = { rng, G_new, tour, processFM, landing, bilan, ouverture, play, changeLogement, consoPossible, consoMens, acheter, revenu, revenuBase, chargesLogement, conditionOk, applyEffet, pay, ceil100 };
+  const API = { rng, G_new, tour, processCase, passeDepart, impotsTiers, peutRefuser, modeForce, tenter, landing, bilan, ouverture, play, changeLogement, consoPossible, consoMens, acheter, revenu, revenuBase, chargesLogement, conditionOk, applyEffet, pay, ceil100 };
   if (typeof module !== "undefined") module.exports = API; else root.JEU1_ENGINE = API;
 })(typeof window !== "undefined" ? window : globalThis);

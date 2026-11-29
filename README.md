@@ -47,3 +47,5 @@ CC BY-NC-SA 4.0 — voir [LICENSE.md](LICENSE.md).
 - Sources : `tools/jeu1/` (`data.js` = données uniques ; `engine.js`/`bots.js` = moteur ; `*.py` = PDF ; `build_sim.py` = simulateur web).
 - Régénérer : `python3 plateau.py|cartes.py|compte.py|billets.py|regles.py|fiche.py <sortie.pdf>`, `node sim_test.js 1000` (équilibrage), `python3 build_sim.py ../../public/jeux/plateau/index.html`.
 - Après modification de `data.js`, ré-exporter `data.json`.
+
+- Règle courante : 4 côtés de 10 cases = 4 mois par tour ; 3 tours ; cases 2 (loyer/crédits), 6 (charges), 8 (salaire + bilan) ; 1/3 des impôts à chaque Départ ; niveau de vie < 2 = achat de Tentation obligatoire.

@@ -1,10 +1,11 @@
 (function () {
 const D = window.JEU1_DATA, E = window.JEU1_ENGINE, B = window.JEU1_BOTS, P = D.PARAM;
 const $ = (s, r) => (r || document).querySelector(s);
+const neg = n => n > 0 ? "−" + eur(n) : eur(0);
 const eur = n => Math.round(n).toLocaleString("fr-FR").replace(/ /g, " ") + " €";
-const COL = { fm: "#1F3A5F", tentation: "#D6336C", alea: "#E8590C", viepro: "#2F9E44", banque: "#7048E8", logement: "#8D5524", assurance: "#0C8599", epargne: "#66A80F", impots: "#495057", depart: "#C92A2A", banquier: "#7048E8", conges: "#1098AD", soldes: "#F08C00" };
-const ICO = { fm: "€", tentation: "★", alea: "⚡", viepro: "☺", banque: "€", logement: "⌂", assurance: "☂", epargne: "♥", impots: "§", depart: "⚑", banquier: "€", conges: "☀", soldes: "%" };
-const LAB = { fm: "Fin de mois", tentation: "Tentation", alea: "Aléa", viepro: "Vie pro", banque: "Banque", logement: "Logement", assurance: "Assurance", epargne: "Épargne", impots: "Impôts", depart: "Départ", banquier: "Banquier", conges: "Congés", soldes: "Soldes" };
+const COL = { fm: "#1F3A5F", loyer: "#1F3A5F", charges: "#1F3A5F", salaire: "#1F3A5F", tentation: "#D6336C", alea: "#E8590C", viepro: "#2F9E44", banque: "#7048E8", logement: "#8D5524", assurance: "#0C8599", epargne: "#66A80F", impots: "#495057", depart: "#C92A2A", banquier: "#7048E8", conges: "#1098AD", soldes: "#F08C00" };
+const ICO = { fm: "€", loyer: "⌂", charges: "€", salaire: "€", tentation: "★", alea: "⚡", viepro: "☺", banque: "€", logement: "⌂", assurance: "☂", epargne: "♥", impots: "§", depart: "⚑", banquier: "€", conges: "☀", soldes: "%" };
+const LAB = { fm: "Fin de mois", loyer: "Loyer", charges: "Charges", salaire: "Salaire", tentation: "Tentation", alea: "Aléa", viepro: "Vie pro", banque: "Banque", logement: "Logement", assurance: "Assurance", epargne: "Épargne", impots: "Impôts", depart: "Départ", banquier: "Banquier", conges: "Congés", soldes: "Soldes" };
 const PCOL = ["#e03131", "#1c7ed6", "#2f9e44", "#f08c00", "#7048e8", "#0c8599"];
 const TAGS = { telephone: "téléphone", vehicule: "véhicule", ordinateur: "ordinateur", tenue: "tenue", diplome: "diplôme" };
 const LOGT = { heberge: "Hébergé", coloc: "Colocation", locataire: "Locataire T2", hlm: "Logement social", proprio: "Propriétaire" };
@@ -26,7 +27,7 @@ function setup() {
 function renderSetup() {
   const app = $("#app");
   app.innerHTML = `<div class="panel setup" style="grid-column:1/-1"><h3>Nouvelle partie</h3>
-  <p class="hint">Un tour de plateau = une année (12 fins de mois). Il n'y a pas de gagnant : on compare des progressions.</p>
+  <p class="hint">4 côtés = 4 mois ; la partie dure 3 tours de plateau (12 mois). Il n'y a pas de gagnant : on compare des progressions.</p>
   <div id="lines"></div><div class="btns"><button id="add">+ joueur</button><button id="rm">− joueur</button><button class="primary" id="go">Commencer</button></div></div>`;
   const draw = () => {
     $("#lines").innerHTML = setupCfg.map((c, i) => `<div class="line"><span class="tk" style="background:${PCOL[i]}">${i + 1}</span>
@@ -52,9 +53,9 @@ function boardHTML() {
   const pos = i => i === 0 ? [11, 11] : i <= 9 ? [11, 11 - i] : i === 10 ? [11, 1] : i <= 19 ? [11 - (i - 10), 1] : i === 20 ? [1, 1] : i <= 29 ? [1, 1 + (i - 20)] : i === 30 ? [1, 11] : [1 + (i - 30), 11];
   D.CASES.forEach((c, i) => {
     const [r, col] = pos(i);
-    const here = G.players.map((p, k) => p.pos % 40 === i || (p.fini && i === 0) ? k : -1).filter(k => k >= 0);
-    const label = c.t === "fm" ? c.mois.slice(0, 4) + "." : LAB[c.t];
-    cells.push(`<div class="sq" style="grid-row:${r};grid-column:${col}" title="${LAB[c.t]}${c.mois ? " – " + c.mois : ""}"><b style="background:${COL[c.t]}">${c.t === "fm" ? "FIN MOIS" : ""}</b><span class="n"><i style="color:${COL[c.t]}">${ICO[c.t]}</i><br>${label}</span><div class="tokens">${here.map(k => `<div class="tk" style="background:${PCOL[k]}">${k + 1}</div>`).join("")}</div></div>`);
+    const here = G.players.map((p, k) => p.pos % 40 === i ? k : -1).filter(k => k >= 0);
+    const label = LAB[c.t];
+    cells.push(`<div class="sq" style="grid-row:${r};grid-column:${col}" title="${LAB[c.t]}"><b style="background:${COL[c.t]}">${["loyer","charges","salaire"].includes(c.t) ? "MOIS" : ""}</b><span class="n"><i style="color:${COL[c.t]}">${ICO[c.t]}</i><br>${label}</span><div class="tokens">${here.map(k => `<div class="tk" style="background:${PCOL[k]}">${k + 1}</div>`).join("")}</div></div>`);
   });
   const p = G.players[current];
   cells.push(`<div class="centre"><h2>Mêmes aléas,<br>pas les mêmes vies</h2><div id="status" class="hint"></div><div class="btns"><button class="primary" id="roll" disabled>🎲 Lancer le dé</button></div><div id="dice" style="font-size:34px">&nbsp;</div></div>`);
@@ -73,7 +74,9 @@ function accountHTML(p) {
   <div class="row"><span>Niveau de vie</span><b>${p.niveau} / 12</b></div>
   <div class="row"><span>Logement</span><b>${LOGT[p.logement.type]}${p.assurance ? " · assuré" : ""}</b></div>
   <div class="row"><span>Objets</span><span>${[...p.items].map(t => TAGS[t]).join(", ") || "–"}</span></div>
-  <div class="row"><span>Mois (● équilibré)</span><span>${eqs || "–"}</span></div>
+  <div class="row"><span>Mois (● équilibré, 12 au total)</span><span>${eqs || "–"}</span></div>
+  <div class="row"><span>Manque noté (à régler au salaire)</span><b>${eur(p.manque)}</b></div>
+  <div class="row"><span>Impôts et taxes à chaque Départ</span><b>${eur(E.impotsTiers(p))}</b></div>
   <div class="row"><span>Coût de l'argent</span><b>${eur(p.coutArgent)}</b></div>
   ${p.dossier ? `<div class="warn"><b>Dossier de surendettement</b></div>` : ""}</div>`;
 }
@@ -82,7 +85,7 @@ function render() {
   const p = G.players[current];
   app.innerHTML = `<div><div id="boardwrap">${boardHTML()}</div></div><div><div id="acc">${accountHTML(p)}</div><details class="panel"><summary>Tous les comptes</summary>${G.players.map(accountHTML).join("")}</details><div class="panel"><h3>Journal</h3><div class="log" id="log"></div></div></div>`;
   const lg = $("#log"); lg.innerHTML = G.logs.slice(-40).reverse().map(l => `<div><b>${l.p}</b> ${l.msg}</div>`).join("");
-  const st = $("#status"); if (st) st.textContent = G.players.every(x => x.fini) ? "Partie terminée" : `Au tour de ${p.nom}${p.bot.human ? " (toi)" : ""}`;
+  const st = $("#status"); if (st) st.textContent = G.players.every(x => x.fini) ? "Partie terminée" : `Au tour de ${p.nom}${p.bot.human ? " (toi)" : ""} · tour ${Math.min(3, Math.floor(p.pos / 40) + 1)}/3 · ${D.MOIS[Math.min(11, D.moisDeCase(p.pos))]}`;
 }
 function modal(html) { return new Promise(res => { const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="box">${html}</div>`; document.body.appendChild(m); m.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { const v = b.dataset.v; m.remove(); res(v); }); m._res = res; m.querySelectorAll("[data-fn]").forEach(b => b.onclick = () => { const v = window.__modalFn[b.dataset.fn](m); if (v !== undefined) { m.remove(); res(v); } }); }); }
 window.__modalFn = {};
@@ -101,7 +104,7 @@ async function humanTentation(p, deckName, cards, soldes) {
   const bot = p.bot;
   let idx = 0;
   if (soldes && cards.length > 1) {
-    const v = await modal(`<h3>Soldes : choisis une carte (−20 %)</h3>${cards.map((c, i) => cardHTML("tentation", c, { prix: Math.round(c.prix * .8 / 10) * 10 }) + `<div class="btns"><button data-v="${i}">Prendre celle-ci</button></div>`).join("")}<div class="btns"><button data-v="-1">Aucune</button></div>`);
+    const v = await modal(`<h3>Soldes : choisis une carte (−20 %)</h3>${cards.map((c, i) => cardHTML("tentation", c, { prix: Math.round(c.prix * .8 / 10) * 10 }) + `<div class="btns"><button data-v="${i}">Prendre celle-ci</button></div>`).join("")}${E.peutRefuser(p) ? `<div class="btns"><button data-v="-1">Aucune</button></div>` : '<p class="warn">Niveau de vie < 2 : tu dois en acheter une.</p>'}`);
     if (+v < 0) { bot._c = {}; return; } idx = +v;
   }
   const t = cards[idx], prix = soldes ? Math.round(t.prix * .8 / 10) * 10 : t.prix;
@@ -111,7 +114,9 @@ async function humanTentation(p, deckName, cards, soldes) {
     [12, 24, 36].forEach(n => { if (E.consoPossible(p, prix, n)) { const m = D.mensualite(E.ceil100(prix), n); opts.push(["conso" + n, `Crédit ${n} mois : ${m} €/mois (coût ${eur(m * n - E.ceil100(prix))})`]); } });
     const cubes = Math.ceil(prix / P.cube); if (!p.dossier && p.orange + cubes <= P.plafondRevolving) opts.push(["revolving", `Revolving : ${cubes} cube(s) orange (${cubes * P.interetOrange} €/mois)`]);
   }
-  const html = `<h3>${soldes ? "Soldes" : "Tentation"}</h3>${cardHTML("tentation", t, { prix })}<div class="btns">${opts.map(([k, l]) => `<button data-v="${k}">${l}</button>`).join("")}<button data-v="skip">Passer</button></div>
+  const forced = !E.peutRefuser(p);
+  if (forced && prix > 0 && !opts.some(o => o[0] === "cash")) opts.push(["decouvert", "Payer quand même (découvert, puis impayés si besoin)"]);
+  const html = `<h3>${soldes ? "Soldes" : "Tentation"}</h3>${cardHTML("tentation", t, { prix })}${forced ? `<p class="warn"><b>Niveau de vie ${p.niveau} (< ${P.niveauResist}) : tu ne peux pas résister.</b> Choisis seulement comment payer.</p>` : ""}<div class="btns">${opts.map(([k, l]) => `<button data-v="${k}">${l}</button>`).join("")}${forced ? "" : `<button data-v="skip">Passer</button>`}</div>
     ${E.consoPossible(p, Math.max(prix, 300), 12) ? "" : '<p class="hint">Crédit amortissable refusé : impayé, dossier, ou taux d\'endettement > 35 %.</p>'}`;
   const v = await modal(html);
   bot._c = { id: t.id, mode: v };
@@ -124,25 +129,37 @@ async function humanTurn(p) {
   const d = Math.floor(G.r() * 6) + 1; $("#dice").textContent = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][d];
   const from = p.pos;
   for (let i = 1; i <= d; i++) {
-    const idx = from + i;
-    if (idx >= 40) { p.pos = 40; p.fini = true; render(); return; }
-    if (D.CASES[idx].t === "fm") {
-      const m = D.CASES[idx].mois; E.processFM(p, G); G.log(p, `Fin de mois ${m}.`);
-      const f = p.lastFM;
-      await modal(`<h3>Fin de mois – ${m}</h3><table><tr><td>Revenu</td><td class="ok">+${eur(f.revenu)}</td></tr><tr><td>Logement</td><td>−${eur(f.logement)}</td></tr><tr><td>Charges courantes</td><td>−${eur(f.charges)}</td></tr><tr><td>Abonnements, véhicules</td><td>−${eur(f.mensuels)}</td></tr><tr><td>Assurance</td><td>−${eur(f.assurance)}</td></tr><tr><td>Mensualités de crédit</td><td>−${eur(f.credits)}</td></tr><tr><td>Agios et pénalités</td><td class="warn">−${eur(f.agios)}</td></tr></table>
-        <p>Billets ${eur(p.billets)} · épargne ${eur(p.epargne)} · cubes rouge ${p.rouge}, orange ${p.orange}, noir ${p.noir}.</p>
-        <p class="${p.histo[p.histo.length - 1].eq ? "ok" : "warn"}"><b>${p.histo[p.histo.length - 1].eq ? "Mois équilibré ● (aucune nouvelle dette)" : "Mois non équilibré ○ (nouvelle dette ou nouveau crédit)"}</b></p><div class="btns"><button data-v="ok">OK</button></div>`);
-      while (p.billets >= P.cube && (p.noir || p.rouge || p.orange)) {
-        const which = p.noir ? "noir" : p.rouge ? "rouge" : "orange";
-        const v = await modal(`<h3>Rembourser un cube ?</h3><p>Il te reste ${eur(p.billets)}. Un cube ${which} = 100 € de dette${which === "rouge" ? " (5 € d'agios par mois)" : which === "orange" ? " (4 € d'intérêts par mois)" : " (15 € de pénalités par mois)"}.</p><div class="btns"><button data-v="y">Rembourser 1 cube ${which}</button><button data-v="n">Garder mon argent</button></div>`);
-        if (v !== "y") break; if (p.noir) p.noir--; else if (p.rouge) p.rouge--; else p.orange--; p.billets -= P.cube;
-      }
-      render();
+    const idx = from + i, c = D.CASES[idx % 40];
+    if (idx % 40 === 0) {
+      E.passeDepart(p, G, idx); const b = p.bilans[p.bilans.length - 1], last = idx >= P.casesTotal;
+      await modal(`<h3>${last ? "Arrivée : bilan final" : "Passage par le Départ (tour " + (idx / 40) + "/3)"}</h3><table><tr><td>Impôts et taxes (1/3)</td><td class="warn">−${eur(p.dernierImpot)}</td></tr><tr><td>Patrimoine net</td><td>${eur(b.patrimoine)}</td></tr><tr><td>Niveau de vie</td><td>${b.niveau} / 12</td></tr><tr><td>Mois équilibrés</td><td>${b.moisEq}</td></tr><tr><td>Coût de l'argent</td><td>${eur(b.cout)}</td></tr><tr><td><b>Score</b></td><td><b>${b.score}</b></td></tr></table><div class="btns"><button data-v="ok">OK</button></div>`);
+      if (last) { p.pos = P.casesTotal; p.fini = true; render(); return; }
+      render(); continue;
     }
+    if (["loyer", "charges", "salaire"].includes(c.t)) { await humanCase(p, c, idx); render(); }
   }
   p.pos = from + d; render();
-  const c = D.CASES[p.pos];
-  await humanLanding(p, c);
+  const c = D.CASES[p.pos % 40];
+  if (!["loyer", "charges", "salaire", "depart"].includes(c.t)) await humanLanding(p, c);
+}
+
+async function humanCase(p, c, idx) {
+  E.processCase(p, G, c, idx); const f = p.moisRec, m = f.mois;
+  if (c.t === "loyer") {
+    await modal(`<h3>${m} · Case 2 : loyer et crédits</h3><table><tr><td>Logement</td><td>${neg(f.logement)}</td></tr><tr><td>Mensualités de crédit</td><td>${neg(f.credits)}</td></tr></table><p>Billets restants : <b>${eur(p.billets)}</b>.${p.manque ? ` <span class="warn">Manque noté : ${eur(p.manque)} (réglé au salaire).</span>` : ""}</p><div class="btns"><button data-v="ok">OK</button></div>`);
+  } else if (c.t === "charges") {
+    await modal(`<h3>${m} · Case 6 : charges</h3><table><tr><td>Charges courantes</td><td>${neg(f.charges)}</td></tr><tr><td>Abonnements, véhicules</td><td>${neg(f.mensuels)}</td></tr><tr><td>Assurance</td><td>${neg(f.assurance)}</td></tr><tr><td>Cartes durables</td><td>${f.durables < 0 ? "+" + eur(-f.durables) : neg(f.durables)}</td></tr></table><p>Billets restants : <b>${eur(p.billets)}</b>.${p.manque ? ` <span class="warn">Manque noté : ${eur(p.manque)} (réglé au salaire).</span>` : ""}</p><div class="btns"><button data-v="ok">OK</button></div>`);
+  } else {
+    const h = p.histo[p.histo.length - 1];
+    await modal(`<h3>${m} · Case 8 : salaire et bilan</h3><table><tr><td>Revenu</td><td class="ok">+${eur(f.revenu)}</td></tr><tr><td>Manques réglés</td><td>${neg(f.manque)}</td></tr><tr><td>Agios et pénalités</td><td class="warn">${neg(f.agios)}</td></tr></table>
+      <p>Billets ${eur(p.billets)} · épargne ${eur(p.epargne)} · cubes rouge ${p.rouge}, orange ${p.orange}, noir ${p.noir}.</p>
+      <p class="${h.eq ? "ok" : "warn"}"><b>${h.eq ? "Mois équilibré ● (dette en baisse ou stable, pas de nouveau crédit)" : "Mois non équilibré ○ (dette en hausse, nouveau crédit ou impayé)"}</b></p><div class="btns"><button data-v="ok">OK</button></div>`);
+    while (p.billets >= P.cube && (p.noir || p.rouge || p.orange)) {
+      const which = p.noir ? "noir" : p.rouge ? "rouge" : "orange";
+      const v = await modal(`<h3>Rembourser un cube ?</h3><p>Il te reste ${eur(p.billets)}. Un cube ${which} = 100 € de dette${which === "rouge" ? " (5 € d'agios par mois)" : which === "orange" ? " (4 € d'intérêts par mois)" : " (15 € de pénalités par mois)"}.</p><div class="btns"><button data-v="y">Rembourser 1 cube ${which}</button><button data-v="n">Garder mon argent</button></div>`);
+      if (v !== "y") break; if (p.noir) p.noir--; else if (p.rouge) p.rouge--; else p.orange--; p.billets -= P.cube;
+    }
+  }
 }
 
 async function humanLanding(p, c) {
@@ -164,10 +181,9 @@ async function humanLanding(p, c) {
     if (p.logement.type !== "proprio" && p.billets + p.epargne >= P.immo.apport + P.immo.notaire) opts.push(["proprio", `Acheter un T2 : ${eur(P.immo.apport + P.immo.notaire)} d'apport et de frais, prêt ${eur(P.immo.pret)}`]);
     const v = await modal(`<h3>Logement</h3><p>Actuellement : <b>${LOGT[p.logement.type]}</b>. Acheter n'est qu'une option.</p><div class="btns" style="flex-direction:column">${opts.map(([k, l]) => `<button data-v="${k}">${l}</button>`).join("")}</div>`); bot._c = { logement: v };
   }
-  else if (t === "impots") await modal(`<h3>Impôts et taxes</h3><p>Selon ton revenu mensuel.</p><div class="btns"><button data-v="ok">Payer</button></div>`);
   else if (t === "conges") await modal(`<h3>Congés</h3><p>${p.noir ? "Avec des impayés, difficile de souffler : pas de niveau de vie en plus." : "Niveau de vie +1."}</p><div class="btns"><button data-v="ok">OK</button></div>`);
   else if (t === "banquier") await modal(`<h3>Convocation à la banque</h3><p>${p.rouge + p.orange + p.noir >= 4 ? "Tu as 4 cubes de dette ou plus : entretien, 30 € de frais." : "Tout va bien : rien à payer."}</p><div class="btns"><button data-v="ok">OK</button></div>`);
-  if (t !== "fm") E.landing(p, G, c);
+  E.landing(p, G, c);
   bot._c = {};
 }
 
@@ -190,9 +206,10 @@ async function next() {
 function showBilan() {
   const rows = G.players.map(p => { const b = E.bilan(p); return { n: p.nom, ouv: E.ouverture(p.profil), ...b }; });
   const app = $("#app");
-  app.innerHTML = `<div class="panel" style="grid-column:1/-1"><h3>Bilan de l'année – pas de gagnant, des écarts à expliquer</h3>
+  app.innerHTML = `<div class="panel" style="grid-column:1/-1"><h3>Bilan des 12 mois – pas de gagnant, des écarts à expliquer</h3>
   <table><tr><th>Famille</th><th>Ouverture</th><th>Patrimoine net</th><th>Niveau de vie</th><th>Mois équilibrés</th><th>Coût de l'argent</th><th>Score</th><th>Progression</th></tr>
   ${rows.map(r => `<tr><td>${r.n}${r.dossier ? " ⚠" : ""}</td><td>${r.ouv}</td><td>${eur(r.patrimoine)}</td><td>${r.niveau}</td><td>${r.moisEq}</td><td>${eur(r.cout)}</td><td><b>${r.score}</b></td><td><b>${(r.score - r.ouv).toFixed(1)}</b></td></tr>`).join("")}</table>
+  <h3>Trajectoire (score à chaque passage par le Départ)</h3><table><tr><th>Famille</th><th>Ouverture</th><th>Tour 1 (4 mois)</th><th>Tour 2 (8 mois)</th><th>Arrivée (12 mois)</th></tr>${G.players.map(p => `<tr><td>${p.nom}</td><td>${E.ouverture(p.profil)}</td>${[0, 1, 2].map(k => `<td>${p.bilans[k] ? p.bilans[k].score : "–"}</td>`).join("")}</tr>`).join("")}</table>
   <p class="hint">Score = patrimoine ÷ 500 + niveau de vie + mois équilibrés (−5 si dossier de surendettement). ⚠ = dossier de surendettement.</p>
   <h3>Pour réfléchir</h3><ul><li>Quel aléa a coûté le plus cher, à qui, et pourquoi pas pareil ?</li><li>Quels achats étaient des choix, lesquels des obligations ?</li><li>Quel est le crédit le moins cher ? Le plus facile à quitter ?</li><li>Un score plus haut veut-il dire une vie meilleure ?</li></ul>
   <div class="btns"><button class="primary" id="again">Rejouer</button></div></div>`;

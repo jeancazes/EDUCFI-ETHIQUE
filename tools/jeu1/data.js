@@ -1,20 +1,23 @@
 // Données du Jeu 1 « Mêmes aléas, pas les mêmes vies » — source unique (PDF, simulateur, tests)
 const MOIS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 
-// 40 cases : t = type
+// 40 cases = 4 côtés de 10 cases : chaque côté = 1 mois. Un tour de plateau = 4 mois ; la partie dure 3 tours (= 12 mois).
+// Dans chaque côté : case 2 = loyer/crédits, case 6 = charges, case 8 = salaire + bilan du mois.
 const CASES = (() => {
   const c = new Array(40).fill(null);
   const set = (i, t, extra) => c[i] = Object.assign({ t }, extra || {});
   set(0, "depart"); set(10, "banquier"); set(20, "conges"); set(30, "soldes");
-  [2,5,8,12,15,18,22,25,28,32,35,38].forEach((i, k) => set(i, "fm", { mois: MOIS[k], m: k }));
-  [1,6,11,17,21,26,34,39].forEach(i => set(i, "tentation"));
-  [3,9,16,23,33,36].forEach(i => set(i, "alea"));
-  [4,19,29].forEach(i => set(i, "viepro"));
-  [7,31].forEach(i => set(i, "banque"));
+  for (let s = 0; s < 4; s++) { set(10 * s + 2, "loyer", { cote: s }); set(10 * s + 6, "charges", { cote: s }); set(10 * s + 8, "salaire", { cote: s }); }
+  [1,5,11,17,21,27].forEach(i => set(i, "tentation"));
+  [3,19,29,35].forEach(i => set(i, "alea"));
+  [4,15,23,33,34,39].forEach(i => set(i, "viepro"));
+  [7,25,31].forEach(i => set(i, "banque"));
   [13,37].forEach(i => set(i, "logement"));
-  set(14, "assurance"); set(24, "epargne"); set(27, "impots");
+  set(14, "assurance"); set(9, "epargne"); set(24, "epargne");
   return c;
 })();
+// mois (0..11) correspondant à une case de la partie (0..119)
+const moisDeCase = i => Math.floor(i / 10);
 
 // Paramètres économiques (taux de jeu : découvert et revolving ≈ 2,5 à 3 × le réel pour que l'effet se voie en 1 an)
 const PARAM = {
@@ -33,7 +36,9 @@ const PARAM = {
   immo: { prix: 100000, apport: 10000, notaire: 7000, pret: 90000, taux: 0.038, mois: 240, charges: 150, taxeAnnuelle: 0 },
   loyerT2: 750, loyerColoc: 350, loyerHLM: 450, hlmRevenuMax: 2800,
   interetEpargne: 0.017,
-  impots: [[1500,0],[2500,150],[3500,400],[1e9,900]],
+  tours: 3, casesTotal: 120,   // 3 tours de plateau = 12 mois ; impôts et taxes : 1/3 à chaque passage par le Départ
+  niveauResist: 2,             // niveau de vie < 2 : on ne peut pas refuser une tentation
+  taxeFonciere: 250,           // par an, propriétaires
   niveauMax: 12,
   scoreDiv: 500,
   malusDossier: 5
@@ -44,8 +49,8 @@ const PROFILS = [
     texte:"Hébergée chez ses parents. Revenu d'alternance, peu de marge." },
   { id:"samia", solde:150, nom:"Samia", age:26, titre:"Aide-soignante, CDI", famille:false, revenu:1650, logement:{type:"locataire", loyer:520}, charges:1050, epargne:300, plafond:3, niveau:3, items:["telephone","tenue"], credits:[], variable:false,
     texte:"Locataire d'un studio. Salaire stable mais serré." },
-  { id:"karim", solde:0, nom:"Karim", age:34, titre:"Livreur indépendant", famille:false, revenu:1400, logement:{type:"coloc", loyer:350}, charges:950, epargne:0, plafond:2, niveau:2, items:["telephone","vehicule"], credits:[], variable:true,
-    texte:"En colocation. Revenu variable : on lance un dé à chaque fin de mois (1-2 : 1 000 € ; 3-4 : 1 400 € ; 5-6 : 1 800 €)." },
+  { id:"karim", solde:0, nom:"Karim", age:34, titre:"Livreur indépendant", famille:false, revenu:1400, logement:{type:"coloc", loyer:350}, charges:920, epargne:0, plafond:2, niveau:2, items:["telephone","vehicule"], credits:[], variable:true,
+    texte:"En colocation. Revenu variable : on lance un dé à chaque case Salaire (1-2 : 1 000 € ; 3-4 : 1 400 € ; 5-6 : 1 800 €)." },
   { id:"durand", solde:200, nom:"Famille Durand", age:40, titre:"2 adultes, 2 enfants", famille:true, revenu:2500, logement:{type:"hlm", loyer:480}, charges:1750, epargne:400, plafond:3, niveau:3, items:["telephone","vehicule"],
     credits:[{ nom:"Crédit auto en cours", P:1500, mens:150, n:10, k:0, interets:0 }], variable:false,
     texte:"Logement social. Un crédit auto est déjà en cours (10 mensualités restantes)." },
@@ -90,7 +95,7 @@ const ALEAS = [
   { id:"a03", titre:"Amende de stationnement", texte:"Tu as oublié de payer.", cout:90 },
   { id:"a04", titre:"Panne de voiture", texte:"Si tu as un véhicule : garage.", si:{possede:"vehicule"}, cout:630, assurable:true, note:"Et sans voiture, comment on va travailler ?" },
   { id:"a05", titre:"Facture d'énergie rectificative", texte:"Régularisation annuelle.", cout:170 },
-  { id:"a06", titre:"Hausse du prix de l'énergie", texte:"Chaque fin de mois, +30 € pendant 6 mois.", durable:{nom:"Hausse énergie", montant:30, mois:6}, note:"Tous les ménages ne la ressentent pas pareil." },
+  { id:"a06", titre:"Hausse du prix de l'énergie", texte:"Chaque mois (case Charges), +30 € pendant 6 mois.", durable:{nom:"Hausse énergie", montant:30, mois:6}, note:"Tous les ménages ne la ressentent pas pareil." },
   { id:"a07", titre:"Loyer révisé", texte:"Si tu es locataire : +20 € par mois, 12 mois.", si:{logement:["locataire","hlm","coloc"]}, durable:{nom:"Loyer révisé", montant:20, mois:12} },
   { id:"a08", titre:"Cadeau de la famille", texte:"Un coup de pouce.", gain:100 },
   { id:"a09", titre:"Remboursement de mutuelle", texte:"Dossier traité.", gain:60 },
@@ -155,5 +160,9 @@ function capitalRestant(P, n, k, taux) { // approximation linéaire pour le cons
   return Math.round(P * Math.pow(1 + r, k) - m * (Math.pow(1 + r, k) - 1) / r);
 }
 
-const DATA = { MOIS, CASES, PARAM, PROFILS, TENTATIONS, ALEAS, VIEPRO, BANQUE, mensualite, capitalRestant };
+// Impôts et taxes annuels par profil (payés par tiers à chaque Départ)
+const IMPOTS = { ines: 30, samia: 150, karim: 60, durand: 300, nadia: 600, lefevre: 1500 };
+PROFILS.forEach(p => { p.impots = IMPOTS[p.id]; });
+
+const DATA = { MOIS, CASES, moisDeCase, PARAM, PROFILS, TENTATIONS, ALEAS, VIEPRO, BANQUE, mensualite, capitalRestant };
 if (typeof module !== "undefined") module.exports = DATA;

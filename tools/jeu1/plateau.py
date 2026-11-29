@@ -14,9 +14,16 @@ TXT = {
  "logement": ("LOGEMENT", "⌂", "Louer, coloc, HLM ou acheter ?"),
  "assurance": ("ASSURANCE", "☂", "Prime 25 €/mois. Franchise 50 €."),
  "epargne": ("ÉPARGNE", "♥", "Mets des billets de côté."),
- "impots": ("IMPÔTS", "§", "Selon ton revenu."),
 }
 
+MOIS = DATA["MOIS"]
+ABR = ["JANV.", "FÉVR.", "MARS", "AVRIL", "MAI", "JUIN", "JUIL.", "AOÛT", "SEPT.", "OCT.", "NOV.", "DÉC."]
+def cote_mois(side): return " · ".join(ABR[4 * tour + side] for tour in range(3))
+FMTXT = {
+ "loyer": ("1 · LOYER\nET CRÉDITS", "⌂", ["Paye ton logement et tes mensualités de crédit.", "Pas assez de billets ? Note le manque sur ta carte : il sera réglé au salaire."]),
+ "charges": ("2 · CHARGES", "€", ["Paye charges, abonnements, assurance et aléas durables.", "Pas assez ? Note le manque (réglé au salaire)."]),
+ "salaire": ("3 · SALAIRE\nET BILAN", "€", ["Reçois ton revenu. Règle les manques et les agios. Reste un manque : cubes rouges, puis noirs.", "Bilan : pas plus de dette ? Cube vert."]),
+}
 def square(c, i, cs, x, y, w, h, rot):
     t = cs["t"]; col = hx(COL[t])
     c.saveState()
@@ -32,7 +39,7 @@ def square(c, i, cs, x, y, w, h, rot):
         c.setFillColor(col); c.rect(-lw / 2, -lh / 2, lw, lh, fill=1, stroke=1)
         c.setFillColor(white)
         title = {"depart": "DÉPART", "banquier": "CONVOCATION\nÀ LA BANQUE", "conges": "CONGÉS", "soldes": "SOLDES !"}[t]
-        sub = {"depart": "1er janvier : bilan d'ouverture.\nTu repasses ici à la fin de ton année : bilan final.",
+        sub = {"depart": "Impôts et taxes : paie 1/3 (voir ta carte) à chaque passage, puis mini-bilan. 3e passage = arrivée : bilan final.",
                "banquier": "4 cubes de dette ou plus (rouge, orange, noir) : entretien, paye 30 €.",
                "conges": "Du temps pour toi : niveau de vie +1 (sauf si tu as un cube noir).",
                "soldes": "Pioche 2 Tentations : tu peux en acheter une à −20 %."}[t]
@@ -47,15 +54,15 @@ def square(c, i, cs, x, y, w, h, rot):
         band = 9.5 * mm
         c.setFillColor(col); c.rect(-lw / 2, top - band, lw, band, fill=1, stroke=0)
         c.setStrokeColor(INK); c.rect(-lw / 2, -lh / 2, lw, lh, fill=0, stroke=1)
-        if t == "fm":
-            c.setFillColor(white); c.setFont("FB", 5.2); c.drawCentredString(0, top - 4.2 * mm, "FIN DE MOIS")
-            c.setFont("F", 5); c.drawCentredString(0, top - 7.6 * mm, f"{cs['m'] + 1} / 12")
-            c.setFillColor(col); c.setFont("FB", 8.2); c.drawCentredString(0, top - band - 8 * mm, cs["mois"].upper() if len(cs["mois"]) < 8 else cs["mois"][:3].upper()+".")
-            c.setFillColor(INK); c.setFont("F", 4.6)
-            yy = top - band - 13 * mm
-            for ln in ["1 Agios", "2 Revenu", "3 Dépenses", "4 Cubes", "5 Dette ?"]:
-                c.drawString(-lw / 2 + 2.2 * mm, yy, ln); yy -= 3.6 * mm
-            c.setFillColor(col); c.setFont("FB", 12); c.drawString(lw / 2 - 5.5 * mm, -lh / 2 + 3 * mm, "€")
+        if t in FMTXT:
+            title, ico, parts = FMTXT[t]
+            c.setFillColor(white); yy = top - 4 * mm
+            for ln in title.split("\n"):
+                c.setFont("FB", 5.4); c.drawCentredString(0, yy, ln); yy -= 3.1 * mm
+            c.setFillColor(col); c.setFont("FB", 5.2); c.drawCentredString(0, top - band - 4.2 * mm, cote_mois(cs["cote"]))
+            c.setFillColor(INK); yy = top - band - 8 * mm
+            for ptxt in parts: yy = para(c, ptxt, -lw / 2 + 1.5 * mm, yy, lw - 3 * mm, "F", 4.5, 5.4, INK) - 1 * mm
+            c.setFillColor(col); c.setFont("FB", 12); c.drawString(lw / 2 - 5.5 * mm, -lh / 2 + 3 * mm, ico)
         else:
             title, ico, sub = TXT[t]
             c.setFillColor(white); yy = top - 4 * mm
@@ -73,7 +80,7 @@ def centre(c):
     c.setFillColor(INK); c.setFont("FB", 22); c.drawCentredString(ix + iw / 2, iy + iw - 20 * mm, "MÊMES ALÉAS,")
     c.drawCentredString(ix + iw / 2, iy + iw - 30 * mm, "PAS LES MÊMES VIES")
     c.setFont("FI", 8.5); c.setFillColor(GREY)
-    c.drawCentredString(ix + iw / 2, iy + iw - 37 * mm, "Un tour de plateau = une année. Équilibre ton budget, évite la dette qui coûte.")
+    c.drawCentredString(ix + iw / 2, iy + iw - 37 * mm, "4 côtés = 4 mois. La partie dure 3 tours de plateau = 1 année. Équilibre ton budget, évite la dette qui coûte.")
     # pioches
     decks = [("ALÉAS", "alea"), ("TENTATIONS", "tentation"), ("VIE PRO\nET FAMILLE", "viepro"), ("BANQUE", "banque")]
     dw, dh = 38 * mm, 52 * mm; gap = (iw - 4 * dw) / 5
@@ -83,17 +90,17 @@ def centre(c):
         c.setFillColor(hx(COL[t]))
         for n, ln in enumerate(lab.split("\n")): c.setFont("FB", 8.5); c.drawCentredString(x + dw / 2, y + dh / 2 + 4 * mm - n * 4 * mm, ln)
         c.setFillColor(GREY); c.setFont("F", 5.5); c.drawCentredString(x + dw / 2, y + 4 * mm, "pioche, face cachée")
-    # fin de mois
+    # un mois = 3 cases
     bx, by, bw, bh = ix + 8 * mm, iy + 8 * mm, iw / 2 - 12 * mm, 70 * mm
     rrect(c, bx, by, bw, bh, 2 * mm, fill=white, stroke=hx(COL["fm"]), lw=1.4)
-    c.setFillColor(hx(COL["fm"])); c.setFont("FB", 9); c.drawString(bx + 3 * mm, by + bh - 6 * mm, "FIN DE MOIS : 5 étapes")
-    steps = ["1. AGIOS : 5 € par cube rouge, 4 € par cube orange, 15 € par cube noir.",
-             "2. REVENU : reçois ton revenu (Karim : lance un dé).",
-             "3. DÉPENSES : logement + charges + abonnements + assurance + mensualités + agios. Paye avec billets, puis épargne.",
-             "4. S'IL MANQUE DE L'ARGENT : cubes rouges (découvert, tranches de 100 €, tu rends la monnaie). Au-delà du plafond : cubes NOIRS = impayés (+10 € de frais par cube, max 80 €).",
-             "5. BILAN : avance d'un cran chaque crédit. Pas de nouveau cube ni de nouveau crédit ce mois-ci ? Pose un cube vert : mois équilibré. Tu peux rembourser des cubes (100 €)."]
+    c.setFillColor(hx(COL["fm"])); c.setFont("FB", 9); c.drawString(bx + 3 * mm, by + bh - 6 * mm, "UN MOIS = UN CÔTÉ = 3 CASES")
+    steps = ["CASE 2 · LOYER ET CRÉDITS : paye logement + mensualités avec tes billets. Il manque ? Note le manque sur ta carte.",
+             "CASE 6 · CHARGES : charges courantes, abonnements, assurance, aléas durables. Même règle pour les manques.",
+             "CASE 8 · SALAIRE ET BILAN : reçois ton revenu (Karim : un dé). Règle les manques, puis les agios (5 € / cube rouge, 4 € / orange, 15 € / noir). Reste un manque ? Cubes rouges (tranches de 100 €, plafond de ta carte), au-delà cubes NOIRS = impayés (+10 € de frais par cube, max 80 €). Avance les crédits d'un cran.",
+             "MOIS ÉQUILIBRÉ : ta dette n'a pas augmenté sur le mois et aucun nouveau crédit ni impayé ? Pose un cube vert. Tu peux rembourser des cubes (100 €) avec tes billets.",
+             "NIVEAU DE VIE < 2 : tu ne peux plus refuser une Tentation (tu choisis seulement comment payer)."]
     y = by + bh - 10 * mm
-    for s in steps: y = para(c, s, bx + 3 * mm, y, bw - 6 * mm, "F", 6.2, 7.6, INK) - 1.2 * mm
+    for s in steps: y = para(c, s, bx + 3 * mm, y, bw - 6 * mm, "F", 5.8, 7.0, INK) - 1 * mm
     # score
     sx = ix + iw / 2 + 4 * mm; sw = iw / 2 - 12 * mm
     rrect(c, sx, by, sw, bh, 2 * mm, fill=white, stroke=hx(COL["viepro"]), lw=1.4)
@@ -108,7 +115,7 @@ def centre(c):
     # taux du jeu
     ty = by + bh + 6 * mm
     c.setFillColor(GREY); c.setFont("FI", 6.2)
-    c.drawCentredString(ix + iw / 2, ty, "Taux du jeu ≈ 2 à 3 × les taux réels pour que l'effet se voie en un an. Crédit amortissable : 12 %/an, mensualités arrondies aux 5 € supérieurs.")
+    c.drawCentredString(ix + iw / 2, ty, "Taux du jeu ≈ 2 à 3 × les taux réels. Crédit amortissable : 12 %/an, mensualités arrondies aux 5 € supérieurs. À chaque Départ : 1/3 des impôts et taxes + mini-bilan.")
 
 def build(path):
     c = canvas.Canvas(path, pagesize=landscape(A3))
