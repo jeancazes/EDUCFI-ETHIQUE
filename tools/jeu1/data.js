@@ -9,9 +9,9 @@ const CASES = (() => {
   set(0, "depart"); set(10, "banquier"); set(20, "conges"); set(30, "soldes");
   for (let s = 0; s < 4; s++) { set(10 * s + 2, "loyer", { cote: s }); set(10 * s + 6, "charges", { cote: s }); set(10 * s + 8, "salaire", { cote: s }); }
   [1,5,11,17,21,27].forEach(i => set(i, "tentation"));
-  [3,19,29,35].forEach(i => set(i, "alea"));
-  [4,15,23,33,34,39].forEach(i => set(i, "viepro"));
-  [7,25,31].forEach(i => set(i, "banque"));
+  [3,19,25,29,34,35,39].forEach(i => set(i, "alea"));
+  [4,15,23,33].forEach(i => set(i, "viepro"));
+  [7,31].forEach(i => set(i, "banque"));
   [13,37].forEach(i => set(i, "logement"));
   set(14, "assurance"); set(9, "epargne"); set(24, "epargne");
   return c;
@@ -45,18 +45,18 @@ const PARAM = {
 };
 
 const PROFILS = [
-  { id:"ines", solde:500, nom:"Inès", age:21, titre:"Alternante en commerce", famille:false, revenu:1000, logement:{type:"heberge", loyer:0}, charges:920, epargne:300, plafond:1, niveau:2, items:["telephone"], credits:[], variable:false,
+  { id:"ines", solde:425, nom:"Inès", age:21, titre:"Alternante en commerce", famille:false, revenu:850, logement:{type:"heberge", loyer:0}, charges:680, epargne:300, plafond:1, niveau:2, items:["telephone"], credits:[], variable:false,
     texte:"Hébergée chez ses parents. Revenu d'alternance, peu de marge." },
-  { id:"samia", solde:850, nom:"Samia", age:26, titre:"Aide-soignante, CDI", famille:false, revenu:1650, logement:{type:"locataire", loyer:520}, charges:1130, epargne:600, plafond:3, niveau:3, items:["telephone","tenue"], credits:[], variable:false,
+  { id:"samia", solde:750, nom:"Samia", age:26, titre:"Aide-soignante, CDI", famille:false, revenu:1500, logement:{type:"locataire", loyer:520}, charges:900, epargne:600, plafond:3, niveau:3, items:["telephone","tenue"], credits:[], variable:false,
     texte:"Locataire d'un studio. Salaire stable mais serré." },
-  { id:"karim", solde:700, nom:"Karim", age:34, titre:"Livreur indépendant", famille:false, revenu:1400, logement:{type:"coloc", loyer:350}, charges:1000, epargne:300, plafond:2, niveau:2, items:["telephone","vehicule"], credits:[], variable:true,
-    texte:"En colocation. Revenu variable : on lance un dé à chaque case Salaire (1-2 : 1 000 € ; 3-4 : 1 400 € ; 5-6 : 1 800 €)." },
-  { id:"durand", solde:1250, nom:"Famille Durand", age:40, titre:"2 adultes, 2 enfants", famille:true, revenu:2500, logement:{type:"hlm", loyer:480}, charges:1940, epargne:2500, plafond:3, niveau:3, items:["telephone","vehicule"],
+  { id:"karim", solde:650, nom:"Karim", age:34, titre:"Livreur indépendant", famille:false, revenu:1300, logement:{type:"coloc", loyer:350}, charges:840, epargne:300, plafond:2, niveau:2, items:["telephone","vehicule"], credits:[], variable:true,
+    texte:"En colocation. Revenu variable : on lance un dé à chaque case Salaire (1-2 : 1 000 € ; 3-4 : 1 300 € ; 5-6 : 1 600 €)." },
+  { id:"durand", solde:1200, nom:"Famille Durand", age:40, titre:"2 adultes, 2 enfants", famille:true, revenu:2400, logement:{type:"hlm", loyer:480}, charges:1740, epargne:2500, plafond:3, niveau:3, items:["telephone","vehicule"],
     credits:[{ nom:"Crédit auto en cours", P:1500, mens:150, n:10, k:0, interets:0 }], variable:false,
     texte:"Logement social. Un crédit auto est déjà en cours (10 mensualités restantes)." },
-  { id:"nadia", solde:1500, nom:"Nadia et Tom", age:35, titre:"Couple, 1 enfant", famille:true, revenu:3000, logement:{type:"locataire", loyer:750}, charges:2050, epargne:3000, plafond:5, niveau:4, items:["telephone","vehicule","ordinateur"], credits:[], variable:false,
+  { id:"nadia", solde:1450, nom:"Nadia et Tom", age:35, titre:"Couple, 1 enfant", famille:true, revenu:2900, logement:{type:"locataire", loyer:750}, charges:1900, epargne:3000, plafond:5, niveau:4, items:["telephone","vehicule","ordinateur"], credits:[], variable:false,
     texte:"Locataires d'un T2. Un peu d'épargne, mais les enfants coûtent." },
-  { id:"lefevre", solde:2250, nom:"Famille Lefèvre", age:42, titre:"Cadres, 1 enfant", famille:true, revenu:4500, logement:{type:"locataire", loyer:1000}, charges:2600, epargne:18000, plafond:10, niveau:6, items:["telephone","vehicule","ordinateur","tenue"], credits:[], variable:false,
+  { id:"lefevre", solde:2250, nom:"Famille Lefèvre", age:42, titre:"Cadres, 1 enfant", famille:true, revenu:4500, logement:{type:"locataire", loyer:1000}, charges:2400, epargne:18000, plafond:10, niveau:6, items:["telephone","vehicule","ordinateur","tenue"], credits:[], variable:false,
     texte:"Locataires en ville, bons revenus et épargne : acheter est possible." }
 ];
 
@@ -105,7 +105,7 @@ const ALEAS = [
   { id:"a13", titre:"Anniversaire d'un ami", texte:"Cadeau et sortie : +1 niveau de vie.", cout:50, niveau:1, note:"Dire non, c'est aussi un coût social." },
   { id:"a14", titre:"Contrôle technique et assurance", texte:"Si tu as un véhicule.", si:{possede:"vehicule"}, cout:420 },
   { id:"a15", titre:"Travaux imprévus", texte:"Si tu es propriétaire.", si:{logement:["proprio"]}, cout:1680, assurable:true },
-  { id:"a16", titre:"Aide au logement à réclamer", texte:"Si ton revenu est ≤ 2 000 € : tu touches 150 €.", si:{revenuMax:2000}, gain:150, note:"Encore faut-il connaître ses droits." },
+  { id:"a16", titre:"Aide au logement à réclamer", texte:"Si ton revenu est ≤ 2 000 € : tu touches 150 €, mais les démarches pèsent : niveau de vie −1.", si:{revenuMax:2000}, gain:150, niveau:-1, note:"Encore faut-il connaître ses droits… et avoir le temps." },
   { id:"a17", titre:"Trop-perçu remboursé", texte:"Une erreur en ta faveur.", gain:80 },
   { id:"a18", titre:"Portefeuille perdu", texte:"Refaire les papiers, carte bloquée.", cout:140 },
   { id:"a19", titre:"Faux conseiller bancaire", texte:"Tu valides un virement frauduleux.", cout:560, note:"Rembourse-t-on toujours ? Qui doit prouver quoi ?" },
@@ -113,7 +113,17 @@ const ALEAS = [
   { id:"a21", titre:"Panne du chauffe-eau", texte:"Si tu es propriétaire.", si:{logement:["proprio"]}, cout:840, assurable:true },
   { id:"a22", titre:"Vélo ou trottinette volé", texte:"Si tu as un véhicule : tu en rachètes un petit.", si:{possede:"vehicule"}, cout:170, assurable:true },
   { id:"a23", titre:"Héritage d'une grand-tante", texte:"Un coup de chance.", gain:1000, note:"Une chance qui ne tombe pas sur tout le monde." },
-  { id:"a24", titre:"Cadeaux de Noël des enfants", texte:"Si tu as des enfants.", si:{famille:true}, cout:280, note:"La pression sociale aussi coûte." }
+  { id:"a24", titre:"Cadeaux de Noël des enfants", texte:"Si tu as des enfants.", si:{famille:true}, cout:280, note:"La pression sociale aussi coûte." },
+  { id:"a25", titre:"Hausse du prix des courses", texte:"Chaque mois (case Charges), +30 € pendant 12 mois.", durable:{nom:"Hausse des courses", montant:30, mois:12}, note:"Les prix montent-ils au même rythme que les revenus ?" },
+  { id:"a26", titre:"Mutuelle plus chère", texte:"Chaque mois (case Charges), +25 € pendant 12 mois.", durable:{nom:"Mutuelle", montant:25, mois:12} },
+  { id:"a27", titre:"Client qui ne paie pas", texte:"Si ton revenu est variable : −400 €.", si:{variable:true}, cout:400, note:"Qui supporte le risque quand on est indépendant ?" },
+  { id:"a28", titre:"Séparation : frais de garde", texte:"Si tu as des enfants : +120 € par mois pendant 6 mois.", si:{famille:true}, durable:{nom:"Frais de garde", montant:120, mois:6} },
+  { id:"a29", titre:"Frais d'huissier", texte:"Une facture oubliée a été relancée : −220 €.", cout:220, note:"Une petite dette peut grossir vite." },
+  { id:"a30", titre:"Lunettes et dentiste mal remboursés", texte:"Le reste à charge.", cout:380, assurable:true },
+  { id:"a31", titre:"Hospitalisation : reste à charge", texte:"Forfaits et dépassements.", cout:260, assurable:true },
+  { id:"a32", titre:"Paperasse administrative", texte:"Dossier à refaire, pièces manquantes, attente : niveau de vie −1.", niveau:-1, note:"Le temps est aussi une ressource." },
+  { id:"a33", titre:"Prime d'activité à demander", texte:"Si ton revenu est ≤ 2 200 € : tu touches 200 €, mais le dossier est long : niveau de vie −1.", si:{revenuMax:2200}, gain:200, niveau:-1, note:"Beaucoup de personnes n'y recourent pas." },
+  { id:"a34", titre:"Loyer qui augmente", texte:"Si tu es locataire : +40 € par mois pendant 12 mois.", si:{logement:["locataire"]}, durable:{nom:"Loyer augmenté", montant:40, mois:12} }
 ];
 
 // Vie pro et famille : les cartes de temps, de travail, de statut
@@ -132,7 +142,9 @@ const VIEPRO = [
   { id:"v12", titre:"Télétravail", texte:"Moins de transports : tes charges baissent de 50 € par mois pendant 4 mois.", durable:{nom:"Télétravail", montant:-50, mois:4} },
   { id:"v13", titre:"Fatigue accumulée", texte:"Niveau de vie −1.", niveau:-1 },
   { id:"v14", titre:"Journée avec les enfants et les amis", texte:"Gratuit et précieux. Niveau +1.", niveau:1 },
-  { id:"v15", titre:"Congé parental ou temps libre", texte:"Niveau +1. Revenu −150 € pendant 3 mois.", niveau:1, revenu:{montant:-150, mois:3} }
+  { id:"v15", titre:"Congé parental ou temps libre", texte:"Niveau +1. Revenu −150 € pendant 3 mois.", niveau:1, revenu:{montant:-150, mois:3} },
+  { id:"v16", titre:"Contrat non renouvelé", texte:"Revenu −400 € pendant 3 mois. Niveau −1.", niveau:-1, revenu:{montant:-400, mois:3}, note:"Qui a de l'épargne pour attendre ?" },
+  { id:"v17", titre:"Temps partiel subi", texte:"Ton employeur réduit tes heures : revenu −500 € pendant 3 mois.", revenu:{montant:-500, mois:3}, note:"Du temps libre… qu'on n'a pas choisi." }
 ];
 
 // Guichet de la banque

@@ -118,7 +118,7 @@ def corrige(c):
      "Coût de l'argent : le découvert et le revolving sont faciles à obtenir mais coûteux et sans fin ; le crédit amortissable est moins cher mais soumis au taux d'endettement : l'accès au crédit « bon marché » est inégal.",
      "Logement : acheter n'est qu'un choix parmi d'autres, avec 17 000 € de mise de départ et 7 000 € de frais de notaire ; sur un an le bilan est souvent défavorable, sur 20 ans ? Seule une famille du jeu peut acheter.",
      "Score : il additionne patrimoine, niveau de vie et mois équilibrés. Les poids sont des choix : modifier la formule change le classement. Une vie « réussie » se mesure-t-elle ainsi ?",
-     "Repères d'équilibrage (1 000 parties simulées, 3 tours, joueurs « moyens ») : départ : un demi-salaire en billets + une épargne variable selon le profil (de 300 € à 18 000 €). Inès, Samia et Karim finissent parfois endettés : Karim (revenu variable) en dossier de surendettement dans environ 40 % des parties, comme Inès et Samia ; les autres familles rarement. Détails : règles, dernière page."]
+     "Repères d'équilibrage (1 000 parties simulées, 3 tours, joueurs « moyens ») : départ : un demi-salaire en billets + une épargne variable selon le profil (de 300 € à 18 000 €). Inès, Samia et Karim finissent endettés dans environ 4 parties sur 10 (dossier de surendettement : 35 à 40 %) ; Durand dans environ 1 partie sur 10 ; Nadia et Tom et Lefèvre presque jamais. Détails : règles, dernière page."]
     for p in pistes: y = para(c, "• " + p, M + 2 * mm, y, WW - 4 * mm, "F", 8.2, 10.2, INK) - 2.2 * mm
     c.showPage()
 

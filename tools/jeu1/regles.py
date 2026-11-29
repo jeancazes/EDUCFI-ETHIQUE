@@ -51,7 +51,7 @@ def build(path):
     S += [Paragraph("Matériel", H2)] + bl([
         "1 plateau A3 (Plateau_A3.pdf), 1 dé, 1 pion par joueur (pion_famille.scad à imprimer en 3D, ou un pion de jeu).",
         "6 cartes de compte (une par profil) à imprimer, idéalement plastifiées ; crayon effaçable.",
-        "4 pioches : <b>Tentations</b> (24), <b>Aléas</b> (24), <b>Vie pro et famille</b> (15), <b>Banque</b> (8).",
+        "4 pioches : <b>Tentations</b> (24), <b>Aléas</b> (34), <b>Vie pro et famille</b> (17), <b>Banque</b> (8).",
         "Billets factices (5, 10, 20, 50, 100, 500 €) et <b>cubes</b> : rouges (découvert), noirs (impayés), oranges (revolving), bleus (compte à rebours), verts (mois équilibrés, niveau de vie)."])
     S += [Paragraph("Mise en place", H2)] + bl([
         "Chaque joueur tire (ou choisit) un profil et prend sa <b>carte de compte</b>, ses billets (<b>un demi-salaire</b>) et son <b>épargne de départ</b>, variable selon le profil (de 300 € à 18 000 €), rangée en billets de 500 € à côté.",
@@ -68,9 +68,9 @@ def build(path):
         ["Charges (case 6)", "Paye charges courantes, abonnements et véhicules, assurance, cartes durables. Même règle pour les manques."],
         ["Salaire et bilan (case 8)", "Reçois ton revenu, règle les manques puis les agios, passe aux cubes si besoin, fais avancer les crédits, cube vert si mois équilibré."],
         ["Tentation (×6)", "Pioche une carte : tu peux l'acheter (comptant, crédit conso, revolving) ou passer, <b>sauf si ton niveau de vie est inférieur à 2</b> : tu ne peux plus résister, tu choisis seulement comment payer. Elle donne du niveau de vie, parfois un statut pro. Les abonnements te coûtent chaque mois (case Charges) jusqu'à ce que tu les rendes."],
-        ["Aléa (×4)", "Pioche et applique. Certaines cartes ne concernent que ceux qui ont un véhicule, des enfants, un logement… Si tu es assuré, un aléa assurable ne te coûte que la franchise (50 €)."],
-        ["Vie pro et famille (×6)", "Temps libre (RTT, mi-temps) = niveau de vie en plus ; heures supp' = argent en plus mais niveau en moins ; opportunités qui exigent un objet (téléphone, tenue, ordinateur, véhicule, diplôme)."],
-        ["Guichet banque (×3)", "Pioche une carte Banque : frais, offre de réserve d'argent, intérêts de l'épargne, regroupement de crédits…"],
+        ["Aléa (×7)", "Pioche et applique. Certaines cartes ne concernent que ceux qui ont un véhicule, des enfants, un logement… Si tu es assuré, un aléa assurable ne te coûte que la franchise (50 €)."],
+        ["Vie pro et famille (×4)", "Temps libre (RTT, mi-temps) = niveau de vie en plus ; heures supp' = argent en plus mais niveau en moins ; opportunités qui exigent un objet (téléphone, tenue, ordinateur, véhicule, diplôme)."],
+        ["Guichet banque (×2)", "Pioche une carte Banque : frais, offre de réserve d'argent, intérêts de l'épargne, regroupement de crédits…"],
         ["Logement (×2)", "Tu peux changer de logement (voir plus loin)."],
         ["Assurance (×1)", "Souscris ou résilie l'assurance : 25 €/mois, franchise 50 €."],
         ["Épargne (×2)", "Mets de côté autant de billets que tu veux (ils sortent de ton compte courant). L'épargne n'est jamais dépensée automatiquement : pour l'utiliser, tu choisis de la retirer."],
@@ -83,7 +83,7 @@ def build(path):
     S += bl([
         "<b>Case 2 · Loyer et crédits.</b> Logement + mensualités de crédit. Paye avec tes billets. Ce qui manque est <b>noté sur ta carte</b> (« à régler au salaire ») : pas encore de cube.",
         "<b>Case 6 · Charges.</b> Charges courantes + abonnements et véhicules + assurance + cartes durables. Même règle : les billets d'abord, le manque est noté.",
-        "<b>Case 8 · Salaire et bilan.</b> (1) Reçois ton revenu, avec les bonus ou pertes des cartes durables (Karim lance un dé : 1-2 → 1 000 € · 3-4 → 1 400 € · 5-6 → 1 800 €). (2) Règle les manques notés avec tes billets ; tu peux d'abord retirer de l'épargne si tu le décides. (3) Paye les agios et pénalités : 5 € par cube rouge, 4 € par cube orange, 15 € par cube noir <i>présents depuis le début du mois</i>. (4) S'il manque encore de l'argent : cubes rouges (découvert) par tranches de 100 € (la banque rend la monnaie) dans la limite de ton plafond ; au-delà : <b>cubes noirs = impayés</b> (+10 € de frais par cube noir créé, 80 € maximum par mois). (5) Bilan : avance d'un cran chaque crédit, retire les cartes durables arrivées au bout, rembourse si tu veux des cubes (100 € chacun, noirs d'abord). <b>Mois équilibré</b> (cube vert) : ta dette (cubes) n'a pas augmenté depuis la case 2 et tu n'as eu ni nouveau crédit ni impayé."])
+        "<b>Case 8 · Salaire et bilan.</b> (1) Reçois ton revenu, avec les bonus ou pertes des cartes durables (Karim lance un dé : 1-2 → 1 000 € · 3-4 → 1 300 € · 5-6 → 1 600 €). (2) Règle les manques notés avec tes billets ; tu peux d'abord retirer de l'épargne si tu le décides. (3) Paye les agios et pénalités : 5 € par cube rouge, 4 € par cube orange, 15 € par cube noir <i>présents depuis le début du mois</i>. (4) S'il manque encore de l'argent : cubes rouges (découvert) par tranches de 100 € (la banque rend la monnaie) dans la limite de ton plafond ; au-delà : <b>cubes noirs = impayés</b> (+10 € de frais par cube noir créé, 80 € maximum par mois). (5) Bilan : avance d'un cran chaque crédit, retire les cartes durables arrivées au bout, rembourse si tu veux des cubes (100 € chacun, noirs d'abord). <b>Mois équilibré</b> (cube vert) : ta dette (cubes) n'a pas augmenté depuis la case 2 et tu n'as eu ni nouveau crédit ni impayé."])
     S += [Paragraph("L'épargne : un choix, pas un automatisme. À tout moment de ton tour (avant le dé, avant de payer un achat, au salaire), tu peux retirer de l'épargne vers tes billets. Si tu ne le fais pas, ce qui manque part en découvert (cubes rouges) : à toi de comparer.", SM)]
     S += [Paragraph("Dossier de surendettement : dès 5 cubes noirs, tu es en dossier de surendettement : −5 points au score et plus aucun crédit ni revolving possible.", SM)]
     S += [PageBreak()]

@@ -30,7 +30,7 @@
   // --- paiements ---
   function revenu(p, G) {
     let base = p.profil.revenu;
-    if (p.profil.variable) { const d = Math.floor(G.r() * 6) + 1; base = d <= 2 ? 1000 : d <= 4 ? 1400 : 1800; }
+    if (p.profil.variable) { const d = Math.floor(G.r() * 6) + 1; base = d <= 2 ? 1000 : d <= 4 ? 1300 : 1600; }
     return base + p.revenuBonus.reduce((s, x) => s + x.montant, 0);
   }
   function revenuBase(p) { return p.profil.revenu + p.revenuBonus.filter(x => x.mois >= 99).reduce((s, x) => s + x.montant, 0); }
@@ -134,6 +134,7 @@
     if (si.possedeTous && !si.possedeTous.every(t => p.items.has(t))) return false;
     if (si.logement && !si.logement.includes(p.logement.type)) return false;
     if (si.famille && !p.profil.famille) return false;
+    if (si.variable && !p.profil.variable) return false;
     if (si.revenuMax && revenuBase(p) > si.revenuMax) return false;
     return true;
   }
