@@ -52,6 +52,7 @@
   #chat{position:fixed;inset:0;background:rgba(5,10,20,.8);display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
   #chat .box{background:#0a1220;border:2px solid #34507a;border-radius:18px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:14px}
   .msg{background:#1f3556;border-radius:14px 14px 14px 4px;padding:8px 12px;margin:8px 0;font-size:.93rem}
+  .msg.me{background:#2d4a1f;border-radius:14px 14px 4px 14px;margin-left:30px}
   .msg small{display:block;color:var(--accent);font-weight:700}
   .recap li{margin:2px 0}
   footer{color:var(--muted);font-size:.78rem;padding:20px 0}
@@ -100,6 +101,7 @@ function hud(){
   $("#hudStress").textContent = "●".repeat(Math.min(5,S.stress)) + "○".repeat(5-Math.min(5,S.stress));
 }
 const CHAT = [
+  {id:"m0", st:0, who:"Camille", own:true, t:"Quelle galère, je vais encore pas pouvoir payer mon loyer ce mois-ci !! 😩", seen:null},
   {id:"m1", st:1, who:"Sofia", t:"Si tu vas voir ta banque : demande s'il existe une « offre clientèle fragile ». Ma tante l'a eue, les commissions passent de 8 € à 4 € par opération. Mais ils la proposent pas d'eux-mêmes…", seen:"fragile"},
   {id:"m2", st:2, who:"Inès", t:"Moi j'ai pris Zéta, 100 % en ligne. Carte à autorisation systématique : s'il n'y a pas d'argent, le paiement est refusé, mais aucun frais. Par contre, zéro marge.", seen:"carte"},
   {id:"m3", st:3, who:"Léa", t:"Camille, viens au café samedi ! Je te raconte mon histoire de compte refusé et comment j'ai changé de banque 😅", seen:null},
@@ -119,7 +121,7 @@ function ding(){
   } catch (e) {}
 }
 function hudChat(){
-  const n = chatAvail().filter(m => !S.read[m.id]).length; const e = $("#chatN"); e.hidden = !n; e.textContent = n;
+  const n = chatAvail().filter(m => !m.own && !S.read[m.id]).length; const e = $("#chatN"); e.hidden = !n; e.textContent = n;
   $("#chatBtn").classList.toggle("ring", n > 0);
   $("#chatBtn").setAttribute("aria-label", n ? "Nouveau message dans le groupe de discussion (" + n + ")" : "Ouvrir le groupe de discussion");
   if (n > dingN) ding(); dingN = n;
@@ -127,7 +129,7 @@ function hudChat(){
 function openChat(){
   const list = chatAvail();
   $("#chat .box").innerHTML = `<div class="t" style="color:var(--muted)">Groupe « Les copines » · Sofia, Inès, Léa, toi</div>` +
-    (list.length ? list.map(m => `<div class="msg"><small>${m.who}</small>${m.t}</div>`).join("") : `<p class="note">Aucun message pour l'instant.</p>`) +
+    (list.length ? list.map(m => `<div class="msg${m.own?" me":""}"><small>${m.own?"Toi (Camille)":m.who}</small>${m.t}</div>`).join("") : `<p class="note">Aucun message pour l'instant.</p>`) +
     `<p style="text-align:right"><button class="primary" id="chatX">Fermer</button></p>`;
   list.forEach(m => { S.read[m.id] = true; if (m.seen) S.seen[m.seen] = (m.who==="Inès" ? "SMS d'Inès" : "SMS de " + m.who); if (window.Suivi) Suivi.ev("chat", {id:m.id}); });
   $("#chat").style.display = "flex"; hudChat(); $("#chatX").focus();
