@@ -122,7 +122,7 @@ def page(c, pr):
     xm = M + wl + 4 * mm; wm = WW - wl - 4 * mm
     titled(c, xm, y4, wm, 33 * mm, "MON ARGENT", "#2F9E44")
     hb = 17 * mm; wb = (wm - 9 * mm) / 3
-    for i, (lab, val) in enumerate([("BILLETS", f"{pr['solde']} € au départ"), ("ÉPARGNE", f"{pr['epargne']} € au départ"), ("COÛT DE L'ARGENT", "agios, pénalités, frais")]):
+    for i, (lab, val) in enumerate([("BILLETS", f"{pr['solde']} € au départ (1 salaire)"), ("ÉPARGNE", f"{pr['epargne']} € (retrait volontaire)"), ("COÛT DE L'ARGENT", "agios, pénalités, frais")]):
         bx = xm + 3 * mm + i * (wb + 1.5 * mm)
         rrect(c, bx, y4 - 11 * mm - hb, wb, hb, 1.6 * mm, fill=None, stroke=hx("#2F9E44"), lw=0.8, dash=(2, 1.5))
         c.setFillColor(hx("#2F9E44")); c.setFont("FB", 6.6); c.drawCentredString(bx + wb / 2, y4 - 15 * mm, lab)

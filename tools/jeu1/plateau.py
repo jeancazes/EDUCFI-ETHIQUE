@@ -13,7 +13,7 @@ TXT = {
  "banque": ("GUICHET", "€", "Pioche une carte Banque."),
  "logement": ("LOGEMENT", "⌂", "Louer, coloc, HLM ou acheter ?"),
  "assurance": ("ASSURANCE", "☂", "Prime 25 €/mois. Franchise 50 €."),
- "epargne": ("ÉPARGNE", "♥", "Mets des billets de côté."),
+ "epargne": ("ÉPARGNE", "♥", "Mets de côté. Retrait : quand tu veux."),
 }
 
 MOIS = DATA["MOIS"]
@@ -98,7 +98,8 @@ def centre(c):
              "CASE 6 · CHARGES : charges courantes, abonnements, assurance, aléas durables. Même règle pour les manques.",
              "CASE 8 · SALAIRE ET BILAN : reçois ton revenu (Karim : un dé). Règle les manques, puis les agios (5 € / cube rouge, 4 € / orange, 15 € / noir). Reste un manque ? Cubes rouges (tranches de 100 €, plafond de ta carte), au-delà cubes NOIRS = impayés (+10 € de frais par cube, max 80 €). Avance les crédits d'un cran.",
              "MOIS ÉQUILIBRÉ : ta dette n'a pas augmenté sur le mois et aucun nouveau crédit ni impayé ? Pose un cube vert. Tu peux rembourser des cubes (100 €) avec tes billets.",
-             "NIVEAU DE VIE < 2 : tu ne peux plus refuser une Tentation (tu choisis seulement comment payer)."]
+             "NIVEAU DE VIE < 2 : tu ne peux plus refuser une Tentation (tu choisis seulement comment payer).",
+             "ÉPARGNE : jamais dépensée toute seule. Tu choisis de la retirer (sinon : découvert)."]
     y = by + bh - 10 * mm
     for s in steps: y = para(c, s, bx + 3 * mm, y, bw - 6 * mm, "F", 5.8, 7.0, INK) - 1 * mm
     # score

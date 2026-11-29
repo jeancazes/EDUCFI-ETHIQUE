@@ -14,7 +14,7 @@ let G = null, current = 0, busy = false, setupCfg = null;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 function humanBot() {
-  return { nom: "humain", human: true, rembourse: false, reserve: 0, usesSavings: true, _c: {},
+  return { nom: "humain", human: true, rembourse: false, reserve: 0, usesSavings: false, _c: {},
     tentation(p, G, t, prix) { const c = this._c; return c.id === t.id ? c.mode : "skip"; },
     assurance(p) { return this._c.assurance ?? p.assurance; }, epargne(p) { return this._c.epargne || 0; },
     logement(p) { return this._c.logement || "stay"; }, wantRevolving() { return this._c.rev || 0; }, regroupe() { return !!this._c.regroupe; } };
@@ -58,7 +58,7 @@ function boardHTML() {
     cells.push(`<div class="sq" style="grid-row:${r};grid-column:${col}" title="${LAB[c.t]}"><b style="background:${COL[c.t]}">${["loyer","charges","salaire"].includes(c.t) ? "MOIS" : ""}</b><span class="n"><i style="color:${COL[c.t]}">${ICO[c.t]}</i><br>${label}</span><div class="tokens">${here.map(k => `<div class="tk" style="background:${PCOL[k]}">${k + 1}</div>`).join("")}</div></div>`);
   });
   const p = G.players[current];
-  cells.push(`<div class="centre"><h2>Mêmes aléas,<br>pas les mêmes vies</h2><div id="status" class="hint"></div><div class="btns"><button class="primary" id="roll" disabled>🎲 Lancer le dé</button></div><div id="dice" style="font-size:34px">&nbsp;</div></div>`);
+  cells.push(`<div class="centre"><h2>Mêmes aléas,<br>pas les mêmes vies</h2><div id="status" class="hint"></div><div class="btns"><button class="primary" id="roll" disabled>🎲 Lancer le dé</button><button id="retrait" disabled>Retirer de l'épargne</button></div><div id="dice" style="font-size:34px">&nbsp;</div></div>`);
   return `<div class="board">${cells.join("")}</div>`;
 }
 function cubesHTML(n, color, max) { let s = ""; for (let i = 0; i < n; i++) s += `<span class="cube" style="background:${color}"></span>`; return `<span class="cubes">${s || "<span class='hint'>–</span>"}</span>`; }
@@ -109,13 +109,14 @@ async function humanTentation(p, deckName, cards, soldes) {
   }
   const t = cards[idx], prix = soldes ? Math.round(t.prix * .8 / 10) * 10 : t.prix;
   const opts = [];
-  if (prix === 0 || p.billets + p.epargne >= prix) opts.push(["cash", prix ? "Payer comptant" : "Prendre l'abonnement"]);
+  if (prix === 0 || p.billets >= prix) opts.push(["cash", prix ? "Payer comptant (billets)" : "Prendre l'abonnement"]);
+  else if (p.billets + p.epargne >= prix) opts.push(["epargne", `Payer en retirant ${eur(prix - p.billets)} de l'épargne`]);
   if (prix > 0) {
     [12, 24, 36].forEach(n => { if (E.consoPossible(p, prix, n)) { const m = D.mensualite(E.ceil100(prix), n); opts.push(["conso" + n, `Crédit ${n} mois : ${m} €/mois (coût ${eur(m * n - E.ceil100(prix))})`]); } });
     const cubes = Math.ceil(prix / P.cube); if (!p.dossier && p.orange + cubes <= P.plafondRevolving) opts.push(["revolving", `Revolving : ${cubes} cube(s) orange (${cubes * P.interetOrange} €/mois)`]);
   }
   const forced = !E.peutRefuser(p);
-  if (forced && prix > 0 && !opts.some(o => o[0] === "cash")) opts.push(["decouvert", "Payer quand même (découvert, puis impayés si besoin)"]);
+  if (forced && prix > 0 && !opts.some(o => o[0] === "cash" || o[0] === "epargne")) opts.push(["decouvert", "Payer quand même (découvert, puis impayés si besoin)"]);
   const html = `<h3>${soldes ? "Soldes" : "Tentation"}</h3>${cardHTML("tentation", t, { prix })}${forced ? `<p class="warn"><b>Niveau de vie ${p.niveau} (< ${P.niveauResist}) : tu ne peux pas résister.</b> Choisis seulement comment payer.</p>` : ""}<div class="btns">${opts.map(([k, l]) => `<button data-v="${k}">${l}</button>`).join("")}${forced ? "" : `<button data-v="skip">Passer</button>`}</div>
     ${E.consoPossible(p, Math.max(prix, 300), 12) ? "" : '<p class="hint">Crédit amortissable refusé : impayé, dossier, ou taux d\'endettement > 35 %.</p>'}`;
   const v = await modal(html);
@@ -125,7 +126,13 @@ async function humanTentation(p, deckName, cards, soldes) {
 async function humanTurn(p) {
   const bot = p.bot; bot._c = {};
   $("#roll").disabled = false;
-  await new Promise(r => $("#roll").onclick = r); $("#roll").disabled = true;
+  const rb = $("#retrait"); rb.disabled = p.epargne <= 0;
+  rb.onclick = async () => {
+    const opts = [100, 200, 500, 1000, 2000].filter(x => x < p.epargne);
+    const v = await modal(`<h3>Retirer de l'épargne</h3><p>Épargne : ${eur(p.epargne)} · billets : ${eur(p.billets)}. L'épargne ne se dépense que si tu la retires.</p><div class="btns">${opts.map(x => `<button data-v="${x}">${eur(x)}</button>`).join("")}<button data-v="${p.epargne}">Tout (${eur(p.epargne)})</button><button data-v="0">Annuler</button></div>`);
+    E.retirer(p, +v); $("#acc").innerHTML = accountHTML(p); rb.disabled = p.epargne <= 0;
+  };
+  await new Promise(r => $("#roll").onclick = r); $("#roll").disabled = true; rb.disabled = true;
   const d = Math.floor(G.r() * 6) + 1; $("#dice").textContent = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][d];
   const from = p.pos;
   for (let i = 1; i <= d; i++) {
@@ -144,6 +151,13 @@ async function humanTurn(p) {
 }
 
 async function humanCase(p, c, idx) {
+  if (c.t === "salaire" && p.epargne > 0) {
+    const besoin = p.manque + p.agioBase - (p.billets + E.revenuBase(p));
+    if (besoin > 0) {
+      const v = await modal(`<h3>Avant le salaire : il va manquer de l'argent</h3><p>À régler : manques ${eur(p.manque)} + agios ${eur(p.agioBase)} ; billets ${eur(p.billets)} + salaire ≈ ${eur(E.revenuBase(p))}. Sinon : découvert (cubes rouges).</p><div class="btns"><button data-v="${Math.min(p.epargne, Math.ceil(besoin / 100) * 100)}">Retirer ${eur(Math.min(p.epargne, Math.ceil(besoin / 100) * 100))} de l'épargne</button><button data-v="0">Ne rien retirer (découvert)</button></div>`);
+      E.retirer(p, +v);
+    }
+  }
   E.processCase(p, G, c, idx); const f = p.moisRec, m = f.mois;
   if (c.t === "loyer") {
     await modal(`<h3>${m} · Case 2 : loyer et crédits</h3><table><tr><td>Logement</td><td>${neg(f.logement)}</td></tr><tr><td>Mensualités de crédit</td><td>${neg(f.credits)}</td></tr></table><p>Billets restants : <b>${eur(p.billets)}</b>.${p.manque ? ` <span class="warn">Manque noté : ${eur(p.manque)} (réglé au salaire).</span>` : ""}</p><div class="btns"><button data-v="ok">OK</button></div>`);

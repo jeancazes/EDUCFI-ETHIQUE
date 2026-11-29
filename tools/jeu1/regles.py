@@ -54,7 +54,7 @@ def build(path):
         "4 pioches : <b>Tentations</b> (24), <b>Aléas</b> (24), <b>Vie pro et famille</b> (15), <b>Banque</b> (8).",
         "Billets factices (5, 10, 20, 50, 100, 500 €) et <b>cubes</b> : rouges (découvert), noirs (impayés), oranges (revolving), bleus (compte à rebours), verts (mois équilibrés, niveau de vie)."])
     S += [Paragraph("Mise en place", H2)] + bl([
-        "Chaque joueur tire (ou choisit) un profil et prend sa <b>carte de compte</b>, ses billets et son épargne de départ (l'épargne se range en billets de 500 € à côté).",
+        "Chaque joueur tire (ou choisit) un profil et prend sa <b>carte de compte</b>, ses billets (<b>1 salaire</b>) et son épargne de départ (<b>2 salaires</b>, rangés en billets de 500 € à côté).",
         "Place un cube vert sur ton niveau de vie de départ. Coche tes objets de départ. Tous les pions sont sur DÉPART.",
         "Mélange les 4 pioches. Note ton <b>score d'ouverture</b> (en haut de la carte de compte). Repère ton <b>tiers d'impôts et taxes</b> (sur ta carte)."])
     S += [Paragraph("Un tour de jeu", H2)] + bl([
@@ -73,7 +73,7 @@ def build(path):
         ["Guichet banque (×3)", "Pioche une carte Banque : frais, offre de réserve d'argent, intérêts de l'épargne, regroupement de crédits…"],
         ["Logement (×2)", "Tu peux changer de logement (voir plus loin)."],
         ["Assurance (×1)", "Souscris ou résilie l'assurance : 25 €/mois, franchise 50 €."],
-        ["Épargne (×2)", "Mets de côté autant de billets que tu veux (ils sortent de ton compte courant)."],
+        ["Épargne (×2)", "Mets de côté autant de billets que tu veux (ils sortent de ton compte courant). L'épargne n'est jamais dépensée automatiquement : pour l'utiliser, tu choisis de la retirer."],
         ["Départ", "Début de partie : bilan d'ouverture. À chaque passage : 1/3 des impôts et taxes (30 € à 500 € selon le profil ; propriétaire : + taxe foncière) et mini-bilan. 3e passage : arrivée."],
         ["Convocation à la banque", "Si tu as 4 cubes de dette ou plus (rouge, orange, noir) : entretien, paye 30 €."],
         ["Congés", "Niveau de vie +1 à chaque fois, sauf si tu as au moins un cube noir (difficile de souffler avec des impayés)."],
@@ -83,7 +83,8 @@ def build(path):
     S += bl([
         "<b>Case 2 · Loyer et crédits.</b> Logement + mensualités de crédit. Paye avec tes billets. Ce qui manque est <b>noté sur ta carte</b> (« à régler au salaire ») : pas encore de cube.",
         "<b>Case 6 · Charges.</b> Charges courantes + abonnements et véhicules + assurance + cartes durables. Même règle : les billets d'abord, le manque est noté.",
-        "<b>Case 8 · Salaire et bilan.</b> (1) Reçois ton revenu, avec les bonus ou pertes des cartes durables (Karim lance un dé : 1-2 → 1 000 € · 3-4 → 1 400 € · 5-6 → 1 800 €). (2) Règle les manques notés avec tes billets, puis ton épargne. (3) Paye les agios et pénalités : 5 € par cube rouge, 4 € par cube orange, 15 € par cube noir <i>présents depuis le début du mois</i>. (4) S'il manque encore de l'argent : cubes rouges (découvert) par tranches de 100 € (la banque rend la monnaie) dans la limite de ton plafond ; au-delà : <b>cubes noirs = impayés</b> (+10 € de frais par cube noir créé, 80 € maximum par mois). (5) Bilan : avance d'un cran chaque crédit, retire les cartes durables arrivées au bout, rembourse si tu veux des cubes (100 € chacun, noirs d'abord). <b>Mois équilibré</b> (cube vert) : ta dette (cubes) n'a pas augmenté depuis la case 2 et tu n'as eu ni nouveau crédit ni impayé."])
+        "<b>Case 8 · Salaire et bilan.</b> (1) Reçois ton revenu, avec les bonus ou pertes des cartes durables (Karim lance un dé : 1-2 → 1 000 € · 3-4 → 1 400 € · 5-6 → 1 800 €). (2) Règle les manques notés avec tes billets ; tu peux d'abord retirer de l'épargne si tu le décides. (3) Paye les agios et pénalités : 5 € par cube rouge, 4 € par cube orange, 15 € par cube noir <i>présents depuis le début du mois</i>. (4) S'il manque encore de l'argent : cubes rouges (découvert) par tranches de 100 € (la banque rend la monnaie) dans la limite de ton plafond ; au-delà : <b>cubes noirs = impayés</b> (+10 € de frais par cube noir créé, 80 € maximum par mois). (5) Bilan : avance d'un cran chaque crédit, retire les cartes durables arrivées au bout, rembourse si tu veux des cubes (100 € chacun, noirs d'abord). <b>Mois équilibré</b> (cube vert) : ta dette (cubes) n'a pas augmenté depuis la case 2 et tu n'as eu ni nouveau crédit ni impayé."])
+    S += [Paragraph("L'épargne : un choix, pas un automatisme. À tout moment de ton tour (avant le dé, avant de payer un achat, au salaire), tu peux retirer de l'épargne vers tes billets. Si tu ne le fais pas, ce qui manque part en découvert (cubes rouges) : à toi de comparer.", SM)]
     S += [Paragraph("Dossier de surendettement : dès 5 cubes noirs, tu es en dossier de surendettement : −5 points au score et plus aucun crédit ni revolving possible.", SM)]
     S += [PageBreak()]
     S += [Paragraph("Les trois façons de s'endetter", H2)]

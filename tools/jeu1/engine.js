@@ -35,6 +35,10 @@
   }
   function revenuBase(p) { return p.profil.revenu + p.revenuBonus.filter(x => x.mois >= 99).reduce((s, x) => s + x.montant, 0); }
 
+  // L'épargne ne se dépense que par retrait volontaire (le joueur humain retire avant de jouer ; les automates « retirent » en payant)
+  const dispo = p => p.billets + (p.bot.usesSavings !== false ? p.epargne : 0);
+  function retirer(p, m) { m = Math.max(0, Math.min(m, p.epargne)); p.epargne -= m; p.billets += m; return m; }
+
   // règle : on paie avec les billets, puis l'épargne, puis le découvert par tranches de 100 € (on reçoit la monnaie), puis impayé (cube noir)
   function pay(p, G, amount, label, noFees) {
     if (amount <= 0) return;
@@ -161,7 +165,11 @@
     if (mode === "skip") return false;
     if (t.prix > 0 || prix > 0) {
       if (mode === "cash") {
+        if (dispo(p) < prix) return false;
+        pay(p, G, prix, t.nom);
+      } else if (mode === "epargne") {
         if (p.billets + p.epargne < prix) return false;
+        if (p.billets < prix) retirer(p, prix - p.billets);
         pay(p, G, prix, t.nom);
       } else if (mode.startsWith("conso")) {
         const n = +mode.slice(5);
@@ -188,7 +196,7 @@
   // niveau de vie < 2 : on ne peut pas refuser l'achat compulsif (on choisit seulement comment payer)
   function peutRefuser(p) { return p.niveau >= P.niveauResist; }
   function modeForce(p, prix) {
-    if (prix <= 0 || p.billets + p.epargne >= prix) return "cash";
+    if (prix <= 0 || dispo(p) >= prix) return "cash";
     if (consoPossible(p, prix, 36)) return "conso36";
     if (!p.dossier && p.orange + Math.ceil(prix / P.cube) <= P.plafondRevolving) return "revolving";
     return "decouvert";
@@ -240,6 +248,7 @@
     const old = p.logement.type;
     if (ch === "proprio") {
       if (old === "proprio" || p.billets + p.epargne < P.immo.apport + P.immo.notaire) return;
+      if (p.billets < P.immo.apport + P.immo.notaire) retirer(p, P.immo.apport + P.immo.notaire - p.billets);
       const mens = D.mensualite(P.immo.pret, P.immo.mois, P.immo.taux);
       const exist = p.credits.reduce((s, c) => s + c.mens, 0);
       if (p.noir > 0 || p.dossier || exist + mens + P.immo.charges > P.tauxEndettementMax * revenuBase(p) * 1.0) { p.refus++; return; }
@@ -290,6 +299,6 @@
     return G.players.map(p => Object.assign({ nom: p.nom, ouverture: ouverture(p.profil) }, bilan(p)));
   }
 
-  const API = { rng, G_new, tour, processCase, passeDepart, impotsTiers, peutRefuser, modeForce, tenter, landing, bilan, ouverture, play, changeLogement, consoPossible, consoMens, acheter, revenu, revenuBase, chargesLogement, conditionOk, applyEffet, pay, ceil100 };
+  const API = { rng, G_new, tour, processCase, passeDepart, impotsTiers, peutRefuser, modeForce, tenter, landing, bilan, ouverture, play, changeLogement, consoPossible, consoMens, acheter, revenu, revenuBase, chargesLogement, conditionOk, applyEffet, pay, ceil100, dispo, retirer };
   if (typeof module !== "undefined") module.exports = API; else root.JEU1_ENGINE = API;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -80,18 +80,18 @@ const PARAM = {
 };
 
 const PROFILS = [
-  { id:"ines", solde:100, nom:"Inès", age:21, titre:"Alternante en commerce", famille:false, revenu:1000, logement:{type:"heberge", loyer:0}, charges:800, epargne:200, plafond:1, niveau:2, items:["telephone"], credits:[], variable:false,
+  { id:"ines", solde:1000, nom:"Inès", age:21, titre:"Alternante en commerce", famille:false, revenu:1000, logement:{type:"heberge", loyer:0}, charges:930, epargne:2000, plafond:1, niveau:2, items:["telephone"], credits:[], variable:false,
     texte:"Hébergée chez ses parents. Revenu d'alternance, peu de marge." },
-  { id:"samia", solde:150, nom:"Samia", age:26, titre:"Aide-soignante, CDI", famille:false, revenu:1650, logement:{type:"locataire", loyer:520}, charges:1050, epargne:300, plafond:3, niveau:3, items:["telephone","tenue"], credits:[], variable:false,
+  { id:"samia", solde:1650, nom:"Samia", age:26, titre:"Aide-soignante, CDI", famille:false, revenu:1650, logement:{type:"locataire", loyer:520}, charges:1200, epargne:3300, plafond:3, niveau:3, items:["telephone","tenue"], credits:[], variable:false,
     texte:"Locataire d'un studio. Salaire stable mais serré." },
-  { id:"karim", solde:0, nom:"Karim", age:34, titre:"Livreur indépendant", famille:false, revenu:1400, logement:{type:"coloc", loyer:350}, charges:920, epargne:0, plafond:2, niveau:2, items:["telephone","vehicule"], credits:[], variable:true,
+  { id:"karim", solde:1400, nom:"Karim", age:34, titre:"Livreur indépendant", famille:false, revenu:1400, logement:{type:"coloc", loyer:350}, charges:1150, epargne:2800, plafond:2, niveau:2, items:["telephone","vehicule"], credits:[], variable:true,
     texte:"En colocation. Revenu variable : on lance un dé à chaque case Salaire (1-2 : 1 000 € ; 3-4 : 1 400 € ; 5-6 : 1 800 €)." },
-  { id:"durand", solde:200, nom:"Famille Durand", age:40, titre:"2 adultes, 2 enfants", famille:true, revenu:2500, logement:{type:"hlm", loyer:480}, charges:1750, epargne:400, plafond:3, niveau:3, items:["telephone","vehicule"],
+  { id:"durand", solde:2500, nom:"Famille Durand", age:40, titre:"2 adultes, 2 enfants", famille:true, revenu:2500, logement:{type:"hlm", loyer:480}, charges:1980, epargne:5000, plafond:3, niveau:3, items:["telephone","vehicule"],
     credits:[{ nom:"Crédit auto en cours", P:1500, mens:150, n:10, k:0, interets:0 }], variable:false,
     texte:"Logement social. Un crédit auto est déjà en cours (10 mensualités restantes)." },
-  { id:"nadia", solde:400, nom:"Nadia et Tom", age:35, titre:"Couple, 1 enfant", famille:true, revenu:3000, logement:{type:"locataire", loyer:750}, charges:1900, epargne:2000, plafond:5, niveau:4, items:["telephone","vehicule","ordinateur"], credits:[], variable:false,
+  { id:"nadia", solde:3000, nom:"Nadia et Tom", age:35, titre:"Couple, 1 enfant", famille:true, revenu:3000, logement:{type:"locataire", loyer:750}, charges:2050, epargne:6000, plafond:5, niveau:4, items:["telephone","vehicule","ordinateur"], credits:[], variable:false,
     texte:"Locataires d'un T2. Un peu d'épargne, mais les enfants coûtent." },
-  { id:"lefevre", solde:1500, nom:"Famille Lefèvre", age:42, titre:"Cadres, 1 enfant", famille:true, revenu:4500, logement:{type:"locataire", loyer:1000}, charges:2600, epargne:18000, plafond:10, niveau:6, items:["telephone","vehicule","ordinateur","tenue"], credits:[], variable:false,
+  { id:"lefevre", solde:4500, nom:"Famille Lefèvre", age:42, titre:"Cadres, 1 enfant", famille:true, revenu:4500, logement:{type:"locataire", loyer:1000}, charges:2600, epargne:18000, plafond:10, niveau:6, items:["telephone","vehicule","ordinateur","tenue"], credits:[], variable:false,
     texte:"Locataires en ville, bons revenus et épargne : acheter est possible." }
 ];
 
@@ -239,6 +239,10 @@ window.JEU1_DATA = DATA;
   }
   function revenuBase(p) { return p.profil.revenu + p.revenuBonus.filter(x => x.mois >= 99).reduce((s, x) => s + x.montant, 0); }
 
+  // L'épargne ne se dépense que par retrait volontaire (le joueur humain retire avant de jouer ; les automates « retirent » en payant)
+  const dispo = p => p.billets + (p.bot.usesSavings !== false ? p.epargne : 0);
+  function retirer(p, m) { m = Math.max(0, Math.min(m, p.epargne)); p.epargne -= m; p.billets += m; return m; }
+
   // règle : on paie avec les billets, puis l'épargne, puis le découvert par tranches de 100 € (on reçoit la monnaie), puis impayé (cube noir)
   function pay(p, G, amount, label, noFees) {
     if (amount <= 0) return;
@@ -365,7 +369,11 @@ window.JEU1_DATA = DATA;
     if (mode === "skip") return false;
     if (t.prix > 0 || prix > 0) {
       if (mode === "cash") {
+        if (dispo(p) < prix) return false;
+        pay(p, G, prix, t.nom);
+      } else if (mode === "epargne") {
         if (p.billets + p.epargne < prix) return false;
+        if (p.billets < prix) retirer(p, prix - p.billets);
         pay(p, G, prix, t.nom);
       } else if (mode.startsWith("conso")) {
         const n = +mode.slice(5);
@@ -392,7 +400,7 @@ window.JEU1_DATA = DATA;
   // niveau de vie < 2 : on ne peut pas refuser l'achat compulsif (on choisit seulement comment payer)
   function peutRefuser(p) { return p.niveau >= P.niveauResist; }
   function modeForce(p, prix) {
-    if (prix <= 0 || p.billets + p.epargne >= prix) return "cash";
+    if (prix <= 0 || dispo(p) >= prix) return "cash";
     if (consoPossible(p, prix, 36)) return "conso36";
     if (!p.dossier && p.orange + Math.ceil(prix / P.cube) <= P.plafondRevolving) return "revolving";
     return "decouvert";
@@ -444,6 +452,7 @@ window.JEU1_DATA = DATA;
     const old = p.logement.type;
     if (ch === "proprio") {
       if (old === "proprio" || p.billets + p.epargne < P.immo.apport + P.immo.notaire) return;
+      if (p.billets < P.immo.apport + P.immo.notaire) retirer(p, P.immo.apport + P.immo.notaire - p.billets);
       const mens = D.mensualite(P.immo.pret, P.immo.mois, P.immo.taux);
       const exist = p.credits.reduce((s, c) => s + c.mens, 0);
       if (p.noir > 0 || p.dossier || exist + mens + P.immo.charges > P.tauxEndettementMax * revenuBase(p) * 1.0) { p.refus++; return; }
@@ -494,7 +503,7 @@ window.JEU1_DATA = DATA;
     return G.players.map(p => Object.assign({ nom: p.nom, ouverture: ouverture(p.profil) }, bilan(p)));
   }
 
-  const API = { rng, G_new, tour, processCase, passeDepart, impotsTiers, peutRefuser, modeForce, tenter, landing, bilan, ouverture, play, changeLogement, consoPossible, consoMens, acheter, revenu, revenuBase, chargesLogement, conditionOk, applyEffet, pay, ceil100 };
+  const API = { rng, G_new, tour, processCase, passeDepart, impotsTiers, peutRefuser, modeForce, tenter, landing, bilan, ouverture, play, changeLogement, consoPossible, consoMens, acheter, revenu, revenuBase, chargesLogement, conditionOk, applyEffet, pay, ceil100, dispo, retirer };
   if (typeof module !== "undefined") module.exports = API; else root.JEU1_ENGINE = API;
 })(typeof window !== "undefined" ? window : globalThis);
 })();
@@ -569,7 +578,7 @@ let G = null, current = 0, busy = false, setupCfg = null;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 function humanBot() {
-  return { nom: "humain", human: true, rembourse: false, reserve: 0, usesSavings: true, _c: {},
+  return { nom: "humain", human: true, rembourse: false, reserve: 0, usesSavings: false, _c: {},
     tentation(p, G, t, prix) { const c = this._c; return c.id === t.id ? c.mode : "skip"; },
     assurance(p) { return this._c.assurance ?? p.assurance; }, epargne(p) { return this._c.epargne || 0; },
     logement(p) { return this._c.logement || "stay"; }, wantRevolving() { return this._c.rev || 0; }, regroupe() { return !!this._c.regroupe; } };
@@ -613,7 +622,7 @@ function boardHTML() {
     cells.push(`<div class="sq" style="grid-row:${r};grid-column:${col}" title="${LAB[c.t]}"><b style="background:${COL[c.t]}">${["loyer","charges","salaire"].includes(c.t) ? "MOIS" : ""}</b><span class="n"><i style="color:${COL[c.t]}">${ICO[c.t]}</i><br>${label}</span><div class="tokens">${here.map(k => `<div class="tk" style="background:${PCOL[k]}">${k + 1}</div>`).join("")}</div></div>`);
   });
   const p = G.players[current];
-  cells.push(`<div class="centre"><h2>Mêmes aléas,<br>pas les mêmes vies</h2><div id="status" class="hint"></div><div class="btns"><button class="primary" id="roll" disabled>🎲 Lancer le dé</button></div><div id="dice" style="font-size:34px">&nbsp;</div></div>`);
+  cells.push(`<div class="centre"><h2>Mêmes aléas,<br>pas les mêmes vies</h2><div id="status" class="hint"></div><div class="btns"><button class="primary" id="roll" disabled>🎲 Lancer le dé</button><button id="retrait" disabled>Retirer de l'épargne</button></div><div id="dice" style="font-size:34px">&nbsp;</div></div>`);
   return `<div class="board">${cells.join("")}</div>`;
 }
 function cubesHTML(n, color, max) { let s = ""; for (let i = 0; i < n; i++) s += `<span class="cube" style="background:${color}"></span>`; return `<span class="cubes">${s || "<span class='hint'>–</span>"}</span>`; }
@@ -664,13 +673,14 @@ async function humanTentation(p, deckName, cards, soldes) {
   }
   const t = cards[idx], prix = soldes ? Math.round(t.prix * .8 / 10) * 10 : t.prix;
   const opts = [];
-  if (prix === 0 || p.billets + p.epargne >= prix) opts.push(["cash", prix ? "Payer comptant" : "Prendre l'abonnement"]);
+  if (prix === 0 || p.billets >= prix) opts.push(["cash", prix ? "Payer comptant (billets)" : "Prendre l'abonnement"]);
+  else if (p.billets + p.epargne >= prix) opts.push(["epargne", `Payer en retirant ${eur(prix - p.billets)} de l'épargne`]);
   if (prix > 0) {
     [12, 24, 36].forEach(n => { if (E.consoPossible(p, prix, n)) { const m = D.mensualite(E.ceil100(prix), n); opts.push(["conso" + n, `Crédit ${n} mois : ${m} €/mois (coût ${eur(m * n - E.ceil100(prix))})`]); } });
     const cubes = Math.ceil(prix / P.cube); if (!p.dossier && p.orange + cubes <= P.plafondRevolving) opts.push(["revolving", `Revolving : ${cubes} cube(s) orange (${cubes * P.interetOrange} €/mois)`]);
   }
   const forced = !E.peutRefuser(p);
-  if (forced && prix > 0 && !opts.some(o => o[0] === "cash")) opts.push(["decouvert", "Payer quand même (découvert, puis impayés si besoin)"]);
+  if (forced && prix > 0 && !opts.some(o => o[0] === "cash" || o[0] === "epargne")) opts.push(["decouvert", "Payer quand même (découvert, puis impayés si besoin)"]);
   const html = `<h3>${soldes ? "Soldes" : "Tentation"}</h3>${cardHTML("tentation", t, { prix })}${forced ? `<p class="warn"><b>Niveau de vie ${p.niveau} (< ${P.niveauResist}) : tu ne peux pas résister.</b> Choisis seulement comment payer.</p>` : ""}<div class="btns">${opts.map(([k, l]) => `<button data-v="${k}">${l}</button>`).join("")}${forced ? "" : `<button data-v="skip">Passer</button>`}</div>
     ${E.consoPossible(p, Math.max(prix, 300), 12) ? "" : '<p class="hint">Crédit amortissable refusé : impayé, dossier, ou taux d\'endettement > 35 %.</p>'}`;
   const v = await modal(html);
@@ -680,7 +690,13 @@ async function humanTentation(p, deckName, cards, soldes) {
 async function humanTurn(p) {
   const bot = p.bot; bot._c = {};
   $("#roll").disabled = false;
-  await new Promise(r => $("#roll").onclick = r); $("#roll").disabled = true;
+  const rb = $("#retrait"); rb.disabled = p.epargne <= 0;
+  rb.onclick = async () => {
+    const opts = [100, 200, 500, 1000, 2000].filter(x => x < p.epargne);
+    const v = await modal(`<h3>Retirer de l'épargne</h3><p>Épargne : ${eur(p.epargne)} · billets : ${eur(p.billets)}. L'épargne ne se dépense que si tu la retires.</p><div class="btns">${opts.map(x => `<button data-v="${x}">${eur(x)}</button>`).join("")}<button data-v="${p.epargne}">Tout (${eur(p.epargne)})</button><button data-v="0">Annuler</button></div>`);
+    E.retirer(p, +v); $("#acc").innerHTML = accountHTML(p); rb.disabled = p.epargne <= 0;
+  };
+  await new Promise(r => $("#roll").onclick = r); $("#roll").disabled = true; rb.disabled = true;
   const d = Math.floor(G.r() * 6) + 1; $("#dice").textContent = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][d];
   const from = p.pos;
   for (let i = 1; i <= d; i++) {
@@ -699,6 +715,13 @@ async function humanTurn(p) {
 }
 
 async function humanCase(p, c, idx) {
+  if (c.t === "salaire" && p.epargne > 0) {
+    const besoin = p.manque + p.agioBase - (p.billets + E.revenuBase(p));
+    if (besoin > 0) {
+      const v = await modal(`<h3>Avant le salaire : il va manquer de l'argent</h3><p>À régler : manques ${eur(p.manque)} + agios ${eur(p.agioBase)} ; billets ${eur(p.billets)} + salaire ≈ ${eur(E.revenuBase(p))}. Sinon : découvert (cubes rouges).</p><div class="btns"><button data-v="${Math.min(p.epargne, Math.ceil(besoin / 100) * 100)}">Retirer ${eur(Math.min(p.epargne, Math.ceil(besoin / 100) * 100))} de l'épargne</button><button data-v="0">Ne rien retirer (découvert)</button></div>`);
+      E.retirer(p, +v);
+    }
+  }
   E.processCase(p, G, c, idx); const f = p.moisRec, m = f.mois;
   if (c.t === "loyer") {
     await modal(`<h3>${m} · Case 2 : loyer et crédits</h3><table><tr><td>Logement</td><td>${neg(f.logement)}</td></tr><tr><td>Mensualités de crédit</td><td>${neg(f.credits)}</td></tr></table><p>Billets restants : <b>${eur(p.billets)}</b>.${p.manque ? ` <span class="warn">Manque noté : ${eur(p.manque)} (réglé au salaire).</span>` : ""}</p><div class="btns"><button data-v="ok">OK</button></div>`);
