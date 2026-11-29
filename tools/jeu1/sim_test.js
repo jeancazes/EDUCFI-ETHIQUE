@@ -21,3 +21,21 @@ function run(botName) {
   }
 }
 ["prudent", "moyen", "impulsif"].forEach(run);
+
+// --- placements : usage par produit et gain moyen (profils aisés) ---
+function placementsStats(botName) {
+  const st = {}; let n = 0;
+  for (let s = 1; s <= N; s++) {
+    const G = E.G_new(D.PROFILS, D.PROFILS.map(() => B[botName]), s * 7919); E.play(G); n++;
+    G.players.filter(p => p.profil.aise).forEach(p => {
+      D.PLACEMENTS.forEach(pr => {
+        const pl = p.placements.find(x => x.id === pr.id); const a = st[pr.id] || (st[pr.id] = { nom: pr.nom, n: 0, mise: 0, val: 0, perte: 0, tot: 0 });
+        a.tot++;
+        if (pl) { a.n++; a.mise += pl.mise; a.val += pl.valeur; if (pl.valeur < pl.mise) a.perte++; }
+      });
+    });
+  }
+  console.log(`\n--- Placements « ${botName} » (profils aisés, ${N} parties) ---`);
+  Object.values(st).forEach(a => console.log(a.nom.padEnd(34), "souscrit", (100 * a.n / a.tot).toFixed(0).padStart(3) + " %", " gain moyen", a.n ? ((a.val - a.mise) / a.n).toFixed(0).padStart(6) + " €" : "     –", " perdants", a.n ? (100 * a.perte / a.n).toFixed(0).padStart(3) + " %" : "  –"));
+}
+["prudent", "moyen", "impulsif"].forEach(placementsStats);

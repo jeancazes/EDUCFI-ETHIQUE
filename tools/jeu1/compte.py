@@ -121,12 +121,18 @@ def page(c, pr):
     c.setFont("FI", 5.4); c.setFillColor(GREY); c.drawString(M + 9 * mm, ly - 13.6 * mm, "Coche à la case Assurance (tu peux aussi décocher).")
     xm = M + wl + 4 * mm; wm = WW - wl - 4 * mm
     titled(c, xm, y4, wm, 33 * mm, "MON ARGENT", "#2F9E44")
-    hb = 17 * mm; wb = (wm - 9 * mm) / 3
-    for i, (lab, val) in enumerate([("BILLETS", f"{pr['solde']} € au départ (½ salaire)"), ("ÉPARGNE", f"{pr['epargne']} € (retrait volontaire)"), ("COÛT DE L'ARGENT", "agios, pénalités, frais")]):
+    hb = 17 * mm
+    items = [("BILLETS", f"{pr['solde']} € au départ (½ salaire)"), ("ÉPARGNE", f"{pr['epargne']} € (retrait volontaire)"), ("COÛT DE L'ARGENT", "agios, pénalités, frais")]
+    if pr.get("aise"): items.append(("PLACEMENTS", "fiches posées ici"))
+    wb = (wm - 6 * mm - 1.5 * mm * (len(items) - 1)) / len(items)
+    for i, (lab, val) in enumerate(items):
         bx = xm + 3 * mm + i * (wb + 1.5 * mm)
         rrect(c, bx, y4 - 11 * mm - hb, wb, hb, 1.6 * mm, fill=None, stroke=hx("#2F9E44"), lw=0.8, dash=(2, 1.5))
-        c.setFillColor(hx("#2F9E44")); c.setFont("FB", 6.6); c.drawCentredString(bx + wb / 2, y4 - 15 * mm, lab)
-        c.setFillColor(GREY); c.setFont("FI", 5.8); c.drawCentredString(bx + wb / 2, y4 - 19.5 * mm, val)
+        c.setFillColor(hx("#2F9E44")); c.setFont("FB", 6.6 if len(items) == 3 else 5.6); c.drawCentredString(bx + wb / 2, y4 - 15 * mm, lab)
+        c.setFillColor(GREY); c.setFont("FI", 5.8 if len(items) == 3 else 4.9)
+        if len(items) == 3: c.drawCentredString(bx + wb / 2, y4 - 19.5 * mm, val)
+        else:
+            for k, ln in enumerate(wrap(val, "FI", 4.9, wb - 2 * mm)): c.drawCentredString(bx + wb / 2, y4 - 19.2 * mm - k * 2.4 * mm, ln)
     y5 = y4 - 36 * mm; h5 = y5 - M
     titled(c, xm, y5, wm, h5, f"MOIS ÉQUILIBRÉS ET BILAN – score d'ouverture : {ouv}", "#E8590C")
     c.setFillColor(INK); c.setFont("F", 5.8); c.drawString(xm + 3 * mm, y5 - 10.2 * mm, "Mois sans hausse de dette (cubes) ni nouveau crédit : cube vert.")

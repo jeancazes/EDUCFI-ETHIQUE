@@ -18,6 +18,9 @@ def conds(si):
     if "logement" in si: s = "Si tu es : " + " / ".join(LOGT[l] for l in si["logement"])
     if si.get("famille"): s = "Si tu as des enfants"
     if "revenuMax" in si: s = f"Si ton revenu ≤ {eur(si['revenuMax'])}"
+    if si.get("aise"): s = "★ Réservé aux familles aisées (Durand, Nadia, Lefèvre) : sinon remets la carte sous la pioche et pioche-en une autre"
+    if si.get("statut"): s = "★ Réservé : Nadia et Lefèvre. Sinon remets la carte sous la pioche et pioche-en une autre"
+    if si.get("aise") or si.get("statut"): return s
     return s + " – sinon, sans effet."
 
 def effects(card, deck):
@@ -43,7 +46,7 @@ def face(c, x, y, deck, card, idx):
     rrect(c, x + 1.5 * mm, y + 1.5 * mm, CW - 3 * mm, CH - 3 * mm, 2.4 * mm, fill=None, stroke=col, lw=1.2)
     c.setFillColor(col); c.roundRect(x + 1.5 * mm, y + CH - 11 * mm, CW - 3 * mm, 9.5 * mm, 2.4 * mm, fill=1, stroke=0)
     c.rect(x + 1.5 * mm, y + CH - 11 * mm, CW - 3 * mm, 4 * mm, fill=1, stroke=0)
-    label = {"tentation": "TENTATION", "alea": "ALÉA", "viepro": "VIE PRO ET FAMILLE", "banque": "BANQUE"}[deck]
+    label = {"tentation": "TENTATION", "alea": "ALÉA", "viepro": "VIE PRO ET FAMILLE", "banque": "BANQUE", "marche": "MARCHÉ"}[deck]
     c.setFillColor(white); c.setFont("FB", 7.5); c.drawString(x + 4.5 * mm, y + CH - 7.8 * mm, label)
     c.setFont("F", 6); c.drawRightString(x + CW - 4.5 * mm, y + CH - 7.6 * mm, f"{idx:02d}")
     ty = y + CH - 14 * mm
@@ -59,6 +62,7 @@ def face(c, x, y, deck, card, idx):
         if card.get("pro"): badges.append((f"Statut pro : {TAGS[card['pro']]}", "#0C8599"))
         if card.get("mensuel") and card["prix"] > 0: badges.append((f"+ {card['mensuel']} €/mois à payer", "#C92A2A"))
         if card["prix"] == 0: badges.append(("Résiliable : rends la carte", "#495057"))
+        if card.get("statut"): badges.append(("★ Réservé à Nadia et Lefèvre", "#495057"))
         for t, cc in badges:
             rrect(c, x + 5 * mm, yy - 4.5 * mm, CW - 10 * mm, 5.6 * mm, 1.6 * mm, fill=hx(cc)); c.setFillColor(white); c.setFont("FB", 7); c.drawCentredString(x + CW / 2, yy - 2.6 * mm, t); yy -= 7.4 * mm
         pay = ("Payer : comptant" + (" · crédit 12/24/36 mois" if card["prix"] >= 300 else "") + " · revolving") if card["prix"] > 0 else "Abonnement : tu le paies dès la prochaine case Charges."
@@ -80,7 +84,7 @@ def face(c, x, y, deck, card, idx):
 def back(c, x, y, deck):
     col = hx(COL[deck]); rrect(c, x, y, CW, CH, 3 * mm, fill=col, stroke=INK, lw=0.5)
     rrect(c, x + 3 * mm, y + 3 * mm, CW - 6 * mm, CH - 6 * mm, 2 * mm, fill=None, stroke=white, lw=1)
-    lab = {"tentation": ["TENTATION", "★"], "alea": ["ALÉA", "⚡"], "viepro": ["VIE PRO", "ET FAMILLE"], "banque": ["BANQUE", "€"]}[deck]
+    lab = {"tentation": ["TENTATION", "★"], "alea": ["ALÉA", "⚡"], "viepro": ["VIE PRO", "ET FAMILLE"], "banque": ["BANQUE", "€"], "marche": ["MARCHÉ", "↕"]}[deck]
     c.setFillColor(white); c.setFont("FB", 13); c.drawCentredString(x + CW / 2, y + CH / 2 + 6 * mm, lab[0])
     c.setFont("FB", 13 if deck == "viepro" else 30); c.drawCentredString(x + CW / 2, y + CH / 2 - 8 * mm if deck != "viepro" else y + CH / 2 - 3 * mm, lab[1])
     c.setFont("FI", 6); c.drawCentredString(x + CW / 2, y + 7 * mm, "Mêmes aléas, pas les mêmes vies")
@@ -90,7 +94,7 @@ def crop(c, x, y):
 
 def build(path):
     c = canvas.Canvas(path, pagesize=A4); c.setTitle("Cartes – Mêmes aléas, pas les mêmes vies"); c.setAuthor("EDUCFI critique")
-    decks = [("tentation", DATA["TENTATIONS"]), ("alea", DATA["ALEAS"]), ("viepro", DATA["VIEPRO"]), ("banque", DATA["BANQUE"])]
+    decks = [("tentation", DATA["TENTATIONS"]), ("alea", DATA["ALEAS"]), ("viepro", DATA["VIEPRO"]), ("banque", DATA["BANQUE"]), ("marche", DATA["MARCHE"])]
     for deck, cards in decks:
         for p0 in range(0, len(cards), 9):
             chunk = cards[p0:p0 + 9]

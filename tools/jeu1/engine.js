@@ -8,7 +8,16 @@
   const clone = o => JSON.parse(JSON.stringify(o));
 
   function shuffle(arr, r) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-  function deck(cards, r) { let d = shuffle(cards, r); return { draw() { if (!d.length) d = shuffle(cards, r); return d.pop(); }, peek(n) { n = n || 1; while (d.length < n) d = shuffle(cards, r).concat(d); return d.slice(-n).reverse(); } }; }
+  function deck(cards, r) {
+    let d = shuffle(cards, r); const all = () => true;
+    return {
+      draw(f) { f = f || all; for (let t = 0; t < 3; t++) { for (let i = d.length - 1; i >= 0; i--) if (f(d[i])) return d.splice(i, 1)[0]; d = shuffle(cards, r); } },
+      peek(n, f) { n = n || 1; f = f || all; while (d.filter(f).length < n) d = shuffle(cards, r).concat(d); const out = []; for (let i = d.length - 1; i >= 0 && out.length < n; i--) if (f(d[i])) out.push(d[i]); return out; }
+    };
+  }
+  // cartes réservées aux familles aisées : les autres joueurs ne les tirent pas
+  const besoin = c => ((c.si && c.si.statut) || c.statut) ? "statut" : ((c.si && c.si.aise) || c.aise) ? "aise" : null;
+  const okFor = p => c => { const b = besoin(c); return !b || !!p.profil[b]; };
 
   const NIV_LOG = { heberge: -1, coloc: -1, locataire: 0, hlm: 0, proprio: 1 };
 
@@ -16,14 +25,14 @@
     return { profil, nom: profil.nom, bot, pos: 0, billets: profil.solde, epargne: profil.epargne, rouge: 0, orange: 0, noir: 0, plafond: profil.plafond,
       niveau: profil.niveau, items: new Set(profil.items), mensuels: [], credits: clone(profil.credits), immo: null,
       logement: Object.assign({}, profil.logement), revenuBonus: [], durables: [], assurance: false, moisEq: 0, coutArgent: 0, dossier: false,
-      newDebt: false, incidentMois: 0, fini: false, moisFaits: 0, achats: [], refus: 0, histo: [], bilans: [], forces: 0, cubesDebut: 0, agioBase: 0, moisRec: {}, manque: 0 };
+      newDebt: false, incidentMois: 0, fini: false, moisFaits: 0, achats: [], refus: 0, histo: [], bilans: [], forces: 0, cubesDebut: 0, agioBase: 0, moisRec: {}, manque: 0, placements: [], fraisPlacement: 0 };
   }
 
   function G_new(profils, bots, seed) {
     const r = rng(seed);
     const G = { r, seed, players: profils.map((p, i) => newPlayer(p, bots[i])), decks: {
-      tentation: deck(D.TENTATIONS, r), alea: deck(D.ALEAS, r), viepro: deck(D.VIEPRO, r), banque: deck(D.BANQUE, r) },
-      turn: 0, logs: [], log(p, msg) { this.logs.push({ p: p.nom, msg }); } };
+      tentation: deck(D.TENTATIONS, r), alea: deck(D.ALEAS, r), viepro: deck(D.VIEPRO, r), banque: deck(D.BANQUE, r), placement: deck(D.PLACEMENTS, r), marche: deck(D.MARCHE, r) },
+      marche: null, turn: 0, logs: [], log(p, msg) { this.logs.push({ p: p.nom, msg }); } };
     return G;
   }
 
@@ -45,6 +54,12 @@
     let r = amount;
     const take = Math.min(p.billets, r); p.billets -= take; r -= take;
     if (r > 0 && p.epargne > 0 && p.bot.usesSavings !== false) { const t = Math.min(p.epargne, r); p.epargne -= t; r -= t; }
+    if (r > 0 && p.placements.length && p.bot.usesSavings !== false) {
+      for (const pl of p.placements.slice()) {
+        if (r <= 0) break;
+        if (pl.bloque <= 0 && pl.valeur > 0) { const t = Math.min(pl.valeur, r); r -= t; p.billets += pl.valeur - t; p.placements.splice(p.placements.indexOf(pl), 1); G.log(p, `${pl.nom} vendu (${Math.round(pl.valeur)} €).`); }
+      }
+    }
     if (r > 0) {
       const n = Math.ceil(r / P.cube);
       const room = Math.max(0, p.plafond - p.rouge);
@@ -89,6 +104,7 @@
     const du = p.manque + agios; p.manque = 0;
     pay(p, G, du, "Dépenses du mois et agios", false);
     p.bot.finDeMois && p.bot.finDeMois(p, G);
+    tickPlacements(p, G);
     const reserve = p.bot.reserve ?? 200;
     const rep = p.bot.rembourse !== false;
     while (rep && p.billets >= P.cube + reserve && (p.noir || p.rouge || p.orange)) {
@@ -135,6 +151,8 @@
     if (si.logement && !si.logement.includes(p.logement.type)) return false;
     if (si.famille && !p.profil.famille) return false;
     if (si.variable && !p.profil.variable) return false;
+    if (si.aise && !p.profil.aise) return false;
+    if (si.statut && !p.profil.statut) return false;
     if (si.revenuMax && revenuBase(p) > si.revenuMax) return false;
     return true;
   }
@@ -208,18 +226,50 @@
     if (!acheter(p, G, t, prix, mode) && !peutRefuser(p)) acheter(p, G, t, prix, modeForce(p, prix));
   }
 
+  // --- placements : un dé par produit et par mois (à la case Salaire), cartes « marché » communes ---
+  function valeurPlacements(p) { return p.placements.reduce((s, x) => s + x.valeur, 0); }
+  function souscrire(p, G, prod, mise) {
+    if (!prod || p.placements.some(x => x.id === prod.id)) return false;
+    if (prod.libre) { mise = Math.floor(mise / prod.libre) * prod.libre; if (mise < prod.libre) return false; } else mise = prod.mise;
+    const total = mise + (prod.frais || 0);
+    if (p.billets + p.epargne < total) return false;
+    if (p.billets < total) retirer(p, total - p.billets);
+    p.billets -= total; if (prod.frais) { p.coutArgent += prod.frais; p.fraisPlacement += prod.frais; }
+    p.placements.push({ id: prod.id, nom: prod.nom, valeur: mise, mise, bloque: prod.blocage, histo: [] });
+    G.log(p, `place ${mise} € : ${prod.nom}${prod.frais ? " (frais d'entrée " + prod.frais + " €)" : ""}.`);
+    return true;
+  }
+  function proposerPlacement(p, G) { const prod = G.decks.placement.draw(); const m = p.bot.placement ? p.bot.placement(p, G, prod) : 0; G.log(p, `Placement proposé : ${prod.nom}${m > 0 ? "" : " (refusé)"}`); if (m > 0) souscrire(p, G, prod, m); }
+  function vendre(p, G, id) {
+    const pl = p.placements.find(x => x.id === id); if (!pl || pl.bloque > 0) return false;
+    p.billets += pl.valeur; p.placements.splice(p.placements.indexOf(pl), 1); G.log(p, `vend ${pl.nom} (${Math.round(pl.valeur)} €).`); return true;
+  }
+  function tickPlacements(p, G) {
+    const mk = G.marche ? G.marche.pts : 0;
+    p.placements.forEach(pl => {
+      const prod = D.PLACEMENTS.find(x => x.id === pl.id); const d = Math.floor(G.r() * 6) + 1;
+      let pct = prod.des[d - 1];
+      if (prod.arnaque) { if (d === 1) { pl.valeur = 0; pl.perdu = true; } else pl.valeur = Math.round(pl.valeur * 1.05); }
+      else { pct += mk * prod.sens; pl.valeur = Math.max(0, Math.round(pl.valeur * (1 + pct / 100))); }
+      pl.histo.push({ d, pct: prod.arnaque ? (d === 1 ? -100 : 5) : pct, valeur: pl.valeur });
+      if (pl.bloque > 0) pl.bloque--;
+    });
+    if (G.marche && --G.marche.left <= 0) G.marche = null;
+  }
+
   // --- cases ---
   function landing(p, G, c) {
     switch (c.t) {
-      case "tentation": { const t = G.decks.tentation.draw(); tenter(p, G, t, t.prix); break; }
+      case "tentation": { const t = G.decks.tentation.draw(okFor(p)); tenter(p, G, t, t.prix); break; }
       case "soldes": {
-        const a = G.decks.tentation.draw(), b = G.decks.tentation.draw(); let done = false;
+        const a = G.decks.tentation.draw(okFor(p)), b = G.decks.tentation.draw(okFor(p)); let done = false;
         for (const t of [a, b]) { const prix = Math.round(t.prix * 0.8 / 10) * 10; const mode = p.bot.tentation(p, G, t, prix); if (mode !== "skip" && acheter(p, G, t, prix, mode)) { done = true; break; } }
         if (!done && p.niveau < P.niveauResist) { const t = a.prix <= b.prix ? a : b; const prix = Math.round(t.prix * 0.8 / 10) * 10; p.forces++; acheter(p, G, t, prix, modeForce(p, prix)); }
         break; }
-      case "alea": applyEffet(p, G, G.decks.alea.draw()); break;
-      case "viepro": applyEffet(p, G, G.decks.viepro.draw()); break;
+      case "alea": applyEffet(p, G, G.decks.alea.draw(okFor(p))); break;
+      case "viepro": applyEffet(p, G, G.decks.viepro.draw(okFor(p))); break;
       case "banque": {
+        if (p.profil.aise) { proposerPlacement(p, G); break; }
         const c2 = G.decks.banque.draw();
         if (c2.offre) {
           if (c2.offre === "revolving") { const n = p.bot.wantRevolving ? p.bot.wantRevolving(p, c2.max) : 0; const k = Math.min(n, c2.max, P.plafondRevolving - p.orange); if (k > 0 && !p.dossier) { p.orange += k; p.billets += k * P.cube; p.newDebt = true; } }
@@ -236,10 +286,10 @@
         } else if (c2.siRouge) { if (p.rouge > 0) { pay(p, G, c2.cout, c2.titre); p.coutArgent += c2.cout; } }
         else applyEffet(p, G, c2);
         break; }
-      case "banquier": { if (p.rouge + p.orange + p.noir >= 4) { pay(p, G, 30, "Entretien à la banque"); p.coutArgent += 30; } break; }
+      case "banquier": { if (p.rouge + p.orange + p.noir >= 4) { pay(p, G, 30, "Entretien à la banque"); p.coutArgent += 30; } const mc = G.decks.marche.draw(); G.marche = mc.pts ? { pts: mc.pts, left: mc.mois * G.players.length, titre: mc.titre } : null; G.log(p, `Marchés : ${mc.titre}.`); break; }
       case "conges": { if (p.noir === 0) p.niveau = Math.min(P.niveauMax, p.niveau + 1); break; }
       case "assurance": { p.assurance = p.bot.assurance(p); break; }
-      case "epargne": { const v = p.bot.epargne(p); if (v > 0 && v <= p.billets) { p.billets -= v; p.epargne += v; } break; }
+      case "epargne": { if (p.profil.aise) proposerPlacement(p, G); const v = p.bot.epargne(p); if (v > 0 && v <= p.billets) { p.billets -= v; p.epargne += v; } break; }
       case "logement": { const ch = p.bot.logement(p, G); changeLogement(p, G, ch); break; }
     }
   }
@@ -284,9 +334,9 @@
     const immoDette = p.immo ? D.capitalRestant(P.immo.pret, P.immo.mois, p.immo.k, P.immo.taux) : 0;
     const dettesCredits = p.credits.reduce((s, c) => s + D.capitalRestant(c.P, c.n, c.k), 0);
     const cubes = (p.rouge + p.orange + p.noir) * P.cube;
-    const patrimoine = p.billets + p.epargne + immoValeur - immoDette - dettesCredits - cubes;
+    const patrimoine = p.billets + p.epargne + valeurPlacements(p) + immoValeur - immoDette - dettesCredits - cubes;
     const score = patrimoine / P.scoreDiv + p.niveau + p.moisEq - (p.dossier ? P.malusDossier : 0);
-    return { patrimoine, niveau: p.niveau, moisEq: p.moisEq, cout: Math.round(p.coutArgent), dette: cubes + dettesCredits + immoDette, score: Math.round(score * 10) / 10, dossier: p.dossier };
+    return { patrimoine, placements: valeurPlacements(p), niveau: p.niveau, moisEq: p.moisEq, cout: Math.round(p.coutArgent), dette: cubes + dettesCredits + immoDette, score: Math.round(score * 10) / 10, dossier: p.dossier };
   }
   function ouverture(profil) {
     const dette = profil.credits.reduce((s, c) => s + D.capitalRestant(c.P, c.n, c.k), 0);
@@ -300,6 +350,6 @@
     return G.players.map(p => Object.assign({ nom: p.nom, ouverture: ouverture(p.profil) }, bilan(p)));
   }
 
-  const API = { rng, G_new, tour, processCase, passeDepart, impotsTiers, peutRefuser, modeForce, tenter, landing, bilan, ouverture, play, changeLogement, consoPossible, consoMens, acheter, revenu, revenuBase, chargesLogement, conditionOk, applyEffet, pay, ceil100, dispo, retirer };
+  const API = { okFor, souscrire, vendre, tickPlacements, valeurPlacements, rng, G_new, tour, processCase, passeDepart, impotsTiers, peutRefuser, modeForce, tenter, landing, bilan, ouverture, play, changeLogement, consoPossible, consoMens, acheter, revenu, revenuBase, chargesLogement, conditionOk, applyEffet, pay, ceil100, dispo, retirer };
   if (typeof module !== "undefined") module.exports = API; else root.JEU1_ENGINE = API;
 })(typeof window !== "undefined" ? window : globalThis);

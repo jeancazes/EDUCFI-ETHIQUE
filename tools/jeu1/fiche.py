@@ -16,6 +16,9 @@ QCM = [
   "La prime est ce qu'on paie régulièrement ; la franchise est la part non remboursée."),
  ("Un prêt de 1 000 € se rembourse 35 € par mois pendant 36 mois. Quel est le coût total du crédit ?",
   ["A. 1 000 €", "B. 260 €", "C. 1 260 €"], "B", "35 × 36 = 1 260 ; le coût (intérêts) est 1 260 − 1 000 = 260 €."),
+ ("Une offre promet « +30 % garanti en 3 mois ». Quelle est la bonne réaction ?",
+  ["A. Foncer : c'est garanti", "B. Se méfier : un gain très élevé et garanti n'existe pas", "C. Investir tout son argent pour gagner plus"], "B",
+  "Plus le gain promis est élevé, plus le risque l'est aussi. Un rendement « garanti » très élevé est le signe d'une arnaque."),
 ]
 DEBRIEF = [
  "Quel aléa a coûté le plus cher à ta famille ? Et à une autre famille de la table ? Pourquoi l'effet n'est-il pas le même ?",
@@ -23,6 +26,7 @@ DEBRIEF = [
  "Classe le découvert, le revolving et le crédit amortissable du moins cher au plus cher, puis du plus facile au plus difficile à quitter.",
  "Un score plus élevé veut-il dire une vie meilleure ? Compare niveau de vie, temps libre et dettes.",
  "Si on ajoutait une règle à ce jeu (plafonner les agios, une aide, une épargne de départ pour tous), laquelle et pourquoi ?",
+ "Familles aisées : quels soucis ont-elles eus (placements, frais, burn-out, charges fixes) ? En quoi sont-ils d'un autre ordre que ceux des familles modestes ?",
 ]
 
 def lines(c, x, y, w, n, gap=6.2 * mm):
@@ -91,7 +95,7 @@ def verso(c):
     c.setFillColor(INK); c.setFont("FB", 9.5); c.drawString(M, y, "A. Débrief (en groupe puis seul(e))"); y -= 4 * mm
     for i, q in enumerate(DEBRIEF):
         y = para(c, f"{i + 1}. {q}", M, y, WW, "F", 8.2, 10, INK) - 1 * mm
-        lines(c, M, y - 3 * mm, WW, 2, 6 * mm); y -= 16 * mm
+        lines(c, M, y - 3 * mm, WW, 2, 5.6 * mm); y -= 14 * mm
     y -= 1 * mm
     c.setFillColor(INK); c.setFont("FB", 9.5); c.drawString(M, y, "B. Entraînement type Passeport (1 seule réponse juste)"); y -= 4 * mm
     for i, (q, opts, ans, ex) in enumerate(QCM):
@@ -99,7 +103,7 @@ def verso(c):
         for o in opts:
             c.setStrokeColor(INK); c.setLineWidth(0.6); c.circle(M + 3 * mm, y - 3.2 * mm, 1.6 * mm, fill=0, stroke=1)
             c.setFillColor(INK); c.setFont("F", 8); c.drawString(M + 7 * mm, y - 4.4 * mm, o); y -= 5.2 * mm
-        y -= 2.5 * mm
+        y -= 1.5 * mm
     c.setFont("FI", 6.5); c.setFillColor(GREY); c.drawString(M, M - 2 * mm, "Verso – Mêmes aléas, pas les mêmes vies – EDUCFI critique")
     c.showPage()
 
@@ -118,7 +122,9 @@ def corrige(c):
      "Coût de l'argent : le découvert et le revolving sont faciles à obtenir mais coûteux et sans fin ; le crédit amortissable est moins cher mais soumis au taux d'endettement : l'accès au crédit « bon marché » est inégal.",
      "Logement : acheter n'est qu'un choix parmi d'autres, avec 17 000 € de mise de départ et 7 000 € de frais de notaire ; sur un an le bilan est souvent défavorable, sur 20 ans ? Seule une famille du jeu peut acheter.",
      "Score : il additionne patrimoine, niveau de vie et mois équilibrés. Les poids sont des choix : modifier la formule change le classement. Une vie « réussie » se mesure-t-elle ainsi ?",
-     "Repères d'équilibrage (1 000 parties simulées, 3 tours, joueurs « moyens ») : départ : un demi-salaire en billets + une épargne variable selon le profil (de 300 € à 18 000 €). Inès, Samia et Karim finissent endettés dans environ 4 parties sur 10 (dossier de surendettement : 35 à 40 %) ; Durand dans environ 1 partie sur 10 ; Nadia et Tom et Lefèvre presque jamais. Détails : règles, dernière page."]
+     "Placements : plus le rendement possible est élevé, plus le risque l'est (livret 0 % de perte, ETF et immobilier papier environ 3 à 4 parties sur 10 perdantes, crypto 6 sur 10, arnaque la plupart du temps). Les frais d'entrée du « Contrat Horizon » (250 €) absorbent presque tout le gain. L'argent bloqué ne peut pas servir en cas de coup dur : liquidité et sécurité s'opposent.",
+     "Familles aisées : autres soucis, pas moins de soucis. Charges fixes élevées (école, leasing), burn-out, licenciement, déclarations fiscales, sollicitations commerciales. Elles ont plus de marge pour encaisser, mais aussi plus à perdre et plus de décisions à prendre.",
+     "Repères d'équilibrage (1 000 parties simulées, 3 tours, joueurs « moyens ») : départ : un demi-salaire en billets + une épargne variable selon le profil (de 300 € à 18 000 €). Inès, Samia et Karim ont des impayés dans 4 à 5 parties sur 10 (dossier de surendettement : 34 à 40 %) ; Durand dans environ 4 sur 10 (dossier : 3 sur 10) ; Nadia et Tom dans 2 sur 10 ; Lefèvre presque jamais. Détails : règles, dernière page."]
     for p in pistes: y = para(c, "• " + p, M + 2 * mm, y, WW - 4 * mm, "F", 8.2, 10.2, INK) - 2.2 * mm
     c.showPage()
 

@@ -120,7 +120,10 @@ const TENTATIONS = [
   { id:"t21", nom:"Robot cuiseur", prix:600, niveau:1, slogan:"Paiement en 3 fois possible." },
   { id:"t22", nom:"Casque audio premium", prix:300, niveau:1, slogan:"Le son comme au concert." },
   { id:"t23", nom:"Trottinette électrique", prix:500, niveau:1, slogan:"Dernière du magasin." },
-  { id:"t24", nom:"Salon de coiffure et soins", prix:80, niveau:1, slogan:"Se sentir bien." }
+  { id:"t24", nom:"Salon de coiffure et soins", prix:80, niveau:1, slogan:"Se sentir bien." },
+  { id:"t25", nom:"Montre de luxe", prix:3500, niveau:1, slogan:"Un investissement, paraît-il.", statut:true },
+  { id:"t26", nom:"Voyage en première classe", prix:3000, niveau:2, slogan:"Les enfants s'en souviendront.", statut:true },
+  { id:"t27", nom:"SUV neuf", prix:14000, mensuel:180, niveau:2, pro:"vehicule", slogan:"Le plus grand de la rue.", statut:true }
 ];
 
 // Aléas : cout (assurable = réduit à la franchise), gain, niveau, durable {nom, montant (+ = charge, − = économie), mois}, revenu {montant, mois}, si {possede, logement, famille, revenuMax}
@@ -158,7 +161,11 @@ const ALEAS = [
   { id:"a31", titre:"Hospitalisation : reste à charge", texte:"Forfaits et dépassements.", cout:260, assurable:true },
   { id:"a32", titre:"Paperasse administrative", texte:"Dossier à refaire, pièces manquantes, attente : niveau de vie −1.", niveau:-1, note:"Le temps est aussi une ressource." },
   { id:"a33", titre:"Prime d'activité à demander", texte:"Si ton revenu est ≤ 2 200 € : tu touches 200 €, mais le dossier est long : niveau de vie −1.", si:{revenuMax:2200}, gain:200, niveau:-1, note:"Beaucoup de personnes n'y recourent pas." },
-  { id:"a34", titre:"Loyer qui augmente", texte:"Si tu es locataire : +40 € par mois pendant 12 mois.", si:{logement:["locataire"]}, durable:{nom:"Loyer augmenté", montant:40, mois:12} }
+  { id:"a34", titre:"Loyer qui augmente", texte:"Si tu es locataire : +40 € par mois pendant 12 mois.", si:{logement:["locataire"]}, durable:{nom:"Loyer augmenté", montant:40, mois:12} },
+  { id:"a35", titre:"École privée pour les enfants", texte:"+150 € par mois pendant 12 mois. Niveau de vie +1.", si:{statut:true}, durable:{nom:"École privée", montant:150, mois:12}, niveau:1, note:"Une charge qu'on ne peut pas arrêter en cours d'année." },
+  { id:"a36", titre:"Deuxième voiture en leasing", texte:"+200 € par mois pendant 12 mois. Niveau de vie +1.", si:{statut:true}, durable:{nom:"Leasing", montant:200, mois:12}, niveau:1, note:"Quand les charges fixes montent, la marge se réduit." },
+  { id:"a37", titre:"Soirée entre voisins", texte:"Tenue, cadeau, restaurant : −300 €. Niveau de vie +1.", si:{statut:true}, cout:300, niveau:1, note:"Il faut « tenir son rang »." },
+  { id:"a38", titre:"Redressement fiscal", texte:"Déclaration incomplète, régularisation de −600 €.", si:{aise:true}, cout:600, note:"Plus on a de revenus et de biens, plus la déclaration se complique." }
 ];
 
 // Vie pro et famille : les cartes de temps, de travail, de statut
@@ -179,7 +186,11 @@ const VIEPRO = [
   { id:"v14", titre:"Journée avec les enfants et les amis", texte:"Gratuit et précieux. Niveau +1.", niveau:1 },
   { id:"v15", titre:"Congé parental ou temps libre", texte:"Niveau +1. Revenu −150 € pendant 3 mois.", niveau:1, revenu:{montant:-150, mois:3} },
   { id:"v16", titre:"Contrat non renouvelé", texte:"Revenu −400 € pendant 3 mois. Niveau −1.", niveau:-1, revenu:{montant:-400, mois:3}, note:"Qui a de l'épargne pour attendre ?" },
-  { id:"v17", titre:"Temps partiel subi", texte:"Ton employeur réduit tes heures : revenu −500 € pendant 3 mois.", revenu:{montant:-500, mois:3}, note:"Du temps libre… qu'on n'a pas choisi." }
+  { id:"v17", titre:"Temps partiel subi", texte:"Ton employeur réduit tes heures : revenu −500 € pendant 3 mois.", revenu:{montant:-500, mois:3}, note:"Du temps libre… qu'on n'a pas choisi." },
+  { id:"v18", titre:"Burn-out", texte:"Arrêt de travail. Revenu −600 € pendant 2 mois. Niveau de vie −2.", si:{aise:true}, niveau:-2, revenu:{montant:-600, mois:2}, note:"L'argent n'achète pas la santé." },
+  { id:"v19", titre:"Charge mentale", texte:"École, impôts, placements, travaux… tout gérer. Niveau de vie −1.", si:{aise:true}, niveau:-1, note:"Gérer beaucoup, c'est aussi une fatigue." },
+  { id:"v20", titre:"Prime pour des responsabilités en plus", texte:"+500 €, mais tu rentres tard. Niveau de vie −2.", si:{aise:true}, gain:500, niveau:-2, note:"Le temps contre l'argent." },
+  { id:"v21", titre:"Licenciement économique", texte:"Revenu −1 000 € pendant 3 mois. Niveau de vie −1.", si:{aise:true}, niveau:-1, revenu:{montant:-1000, mois:3}, note:"Plus les charges fixes sont élevées, plus la chute est rude." }
 ];
 
 // Guichet de la banque
@@ -192,6 +203,45 @@ const BANQUE = [
   { id:"b06", titre:"Plafond de découvert relevé", texte:"Ton plafond de découvert augmente de 2 cubes.", offre:"plafond", note:"Plus de marge… ou plus de tentation ?" },
   { id:"b07", titre:"Prime de fidélité", texte:"Tu reçois 50 €.", gain:50 },
   { id:"b08", titre:"Geste commercial", texte:"Si tu as des cubes noirs : retire-en 1 (la banque patiente) mais paye 20 €.", offre:"geste", note:"La banque patiente… contre des frais." }
+];
+
+// Placements (réservés aux familles aisées) : une fiche recto (faux contrat avec petites lignes) et verso (tableau de compte).
+// des = variation mensuelle en % selon le dé (1 à 6) ; sens = sensibilité aux cartes « marché » ; blocage en mois ; mise fixe ou libre (par tranches)
+const PLACEMENTS = [
+  { id:"p01", nom:"Livret réglementé (type LDDS)", emetteur:"Banque du Coin", risque:0, mise:2000, blocage:0, sens:0, des:[0.2,0.2,0.2,0.2,0.2,0.2],
+    accroche:"Sans risque, sans souci.", petites:["Capital garanti. Taux fixé par l'État, révisable.","Plafond de dépôt limité.","Le taux peut être inférieur à la hausse des prix : le pouvoir d'achat de ton épargne peut baisser."],
+    risqueTxt:"Aucune perte de capital. Gain faible mais sûr." },
+  { id:"p02", nom:"Assurance-vie (fonds en euros)", emetteur:"AssurPlus", risque:1, mise:5000, blocage:6, sens:0, des:[0.1,0.2,0.2,0.3,0.3,0.4],
+    accroche:"Le capital garanti pour les projets de demain.", petites:["Capital garanti par l'assureur, net de frais de gestion.","Rachat possible après un délai de traitement (6 mois dans le jeu).","Le rendement du fonds en euros varie chaque année."],
+    risqueTxt:"Faible risque. Argent bloqué 6 mois." },
+  { id:"p03", nom:"Immobilier papier (SCPI)", emetteur:"PierreVie", risque:2, mise:8000, blocage:12, sens:0.5, des:[-3,-1,0.5,1,2,4],
+    accroche:"Des loyers sans les tracas du propriétaire.", petites:["Revenus non garantis : dépendent des loyers encaissés.","Valeur des parts variable. Frais de souscription inclus dans le prix.","Revente possible, sans garantie de trouver un acheteur rapidement."],
+    risqueTxt:"Risque moyen. Argent bloqué 12 mois." },
+  { id:"p04", nom:"Fonds indiciel mondial (ETF)", emetteur:"Indice+ Monde", risque:2, mise:3000, blocage:6, sens:1, des:[-8,-3,0,3,4,8],
+    accroche:"Toute l'économie mondiale en un seul produit.", petites:["Suit un indice : la valeur monte et descend avec les marchés.","Les performances passées ne préjugent pas des performances futures.","Il vaut mieux durer pour lisser les baisses."],
+    risqueTxt:"Risque moyen. Argent bloqué 6 mois." },
+  { id:"p05", nom:"Actions « Pépite Tech »", emetteur:"Pépite Tech SA", risque:3, mise:1500, blocage:3, sens:1.5, des:[-25,-12,-3,5,10,30],
+    accroche:"La prochaine licorne, c'est maintenant.", petites:["Une seule entreprise : aucune diversification.","En cas de faillite, tu peux perdre la totalité de ta mise.","Les cours peuvent varier fortement d'un mois à l'autre."],
+    risqueTxt:"Risque élevé. Argent bloqué 3 mois." },
+  { id:"p06", nom:"Crypto à haut gain", emetteur:"CryptoMoon", risque:4, libre:500, blocage:0, sens:2, des:[-60,-30,-10,5,25,100],
+    accroche:"×10 en un an, disent-ils.", petites:["Crypto-actif : non garanti, non protégé en cas de piratage de la plateforme.","Volatilité extrême : −60 % ou +100 % en un mois est possible.","Tu choisis ta mise, par tranches de 500 €. Tu peux tout perdre."],
+    risqueTxt:"Risque extrême. Mise libre par 500 €." },
+  { id:"p07", nom:"« +30 % garanti en 3 mois »", emetteur:"GainMax Invest", risque:5, libre:500, blocage:12, sens:0, arnaque:true, des:[-100,5,5,5,5,5],
+    accroche:"Rendement garanti ! Places limitées !", petites:["Société située à l'étranger, agrément non vérifiable.","Gains « affichés » sur ton espace en ligne : retrait soumis à un « dépôt de déblocage ».","Aucun recours en cas de disparition de la plateforme."],
+    risqueTxt:"Arnaque. 1 chance sur 6 par mois que tout disparaisse." },
+  { id:"p08", nom:"Contrat Horizon Patrimoine", emetteur:"Conseiller de ta banque", risque:1, mise:5000, frais:250, blocage:12, sens:0, des:[0,0,0.1,0.1,0.2,0.2],
+    accroche:"Sélectionné pour toi par ton conseiller.", petites:["Frais d'entrée de 5 % prélevés sur ta mise (250 €).","Frais de gestion annuels élevés, déjà déduits du rendement.","Rendement affiché « jusqu'à 4 % par an » : hors frais, avant inflation."],
+    risqueTxt:"Faible risque, mais frais cachés. Argent bloqué 12 mois." }
+];
+
+// Cartes « marché » (tirées à la case Convocation à la banque) : décalent les dés de tous les placements sensibles
+const MARCHE = [
+  { id:"m01", titre:"Krach boursier", texte:"Les marchés chutent. Pendant 2 mois, chaque dé de placement est décalé de −8 points × la sensibilité du produit.", pts:-8, mois:2 },
+  { id:"m02", titre:"Correction", texte:"Les marchés reculent. Pendant 1 mois, décalage −4 points.", pts:-4, mois:1 },
+  { id:"m03", titre:"Marchés calmes", texte:"Rien à signaler. Les journaux parlent d'autre chose.", pts:0, mois:1 },
+  { id:"m04", titre:"Marchés calmes", texte:"Rien à signaler. Les journaux parlent d'autre chose.", pts:0, mois:1 },
+  { id:"m05", titre:"Reprise", texte:"Les marchés rebondissent. Pendant 2 mois, décalage +3 points.", pts:3, mois:2 },
+  { id:"m06", titre:"Boom", texte:"Euphorie ! Pendant 2 mois, décalage +6 points. Attention aux bulles.", pts:6, mois:2 }
 ];
 
 // Mensualité d'un crédit amortissable (par pas de 5 €), taux annuel du jeu
@@ -207,11 +257,15 @@ function capitalRestant(P, n, k, taux) { // approximation linéaire pour le cons
   return Math.round(P * Math.pow(1 + r, k) - m * (Math.pow(1 + r, k) - 1) / r);
 }
 
+// Profils « aisés » : accès aux placements et cartes de charge mentale ; « statut » (Nadia, Lefèvre) : cartes de standing
+["durand", "nadia", "lefevre"].forEach(id => { PROFILS.find(p => p.id === id).aise = true; });
+["nadia", "lefevre"].forEach(id => { PROFILS.find(p => p.id === id).statut = true; });
+
 // Impôts et taxes annuels par profil (payés par tiers à chaque Départ)
 const IMPOTS = { ines: 30, samia: 150, karim: 60, durand: 300, nadia: 600, lefevre: 1500 };
 PROFILS.forEach(p => { p.impots = IMPOTS[p.id]; });
 
-const DATA = { MOIS, CASES, moisDeCase, PARAM, PROFILS, TENTATIONS, ALEAS, VIEPRO, BANQUE, mensualite, capitalRestant };
+const DATA = { MOIS, CASES, moisDeCase, PARAM, PROFILS, TENTATIONS, ALEAS, VIEPRO, BANQUE, PLACEMENTS, MARCHE, mensualite, capitalRestant };
 window.JEU1_DATA = DATA;
 
 (function(){// Moteur du Jeu 1 — mêmes règles que le livret ; utilisé par le simulateur web et le test d'équilibrage
@@ -224,7 +278,16 @@ window.JEU1_DATA = DATA;
   const clone = o => JSON.parse(JSON.stringify(o));
 
   function shuffle(arr, r) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-  function deck(cards, r) { let d = shuffle(cards, r); return { draw() { if (!d.length) d = shuffle(cards, r); return d.pop(); }, peek(n) { n = n || 1; while (d.length < n) d = shuffle(cards, r).concat(d); return d.slice(-n).reverse(); } }; }
+  function deck(cards, r) {
+    let d = shuffle(cards, r); const all = () => true;
+    return {
+      draw(f) { f = f || all; for (let t = 0; t < 3; t++) { for (let i = d.length - 1; i >= 0; i--) if (f(d[i])) return d.splice(i, 1)[0]; d = shuffle(cards, r); } },
+      peek(n, f) { n = n || 1; f = f || all; while (d.filter(f).length < n) d = shuffle(cards, r).concat(d); const out = []; for (let i = d.length - 1; i >= 0 && out.length < n; i--) if (f(d[i])) out.push(d[i]); return out; }
+    };
+  }
+  // cartes réservées aux familles aisées : les autres joueurs ne les tirent pas
+  const besoin = c => ((c.si && c.si.statut) || c.statut) ? "statut" : ((c.si && c.si.aise) || c.aise) ? "aise" : null;
+  const okFor = p => c => { const b = besoin(c); return !b || !!p.profil[b]; };
 
   const NIV_LOG = { heberge: -1, coloc: -1, locataire: 0, hlm: 0, proprio: 1 };
 
@@ -232,14 +295,14 @@ window.JEU1_DATA = DATA;
     return { profil, nom: profil.nom, bot, pos: 0, billets: profil.solde, epargne: profil.epargne, rouge: 0, orange: 0, noir: 0, plafond: profil.plafond,
       niveau: profil.niveau, items: new Set(profil.items), mensuels: [], credits: clone(profil.credits), immo: null,
       logement: Object.assign({}, profil.logement), revenuBonus: [], durables: [], assurance: false, moisEq: 0, coutArgent: 0, dossier: false,
-      newDebt: false, incidentMois: 0, fini: false, moisFaits: 0, achats: [], refus: 0, histo: [], bilans: [], forces: 0, cubesDebut: 0, agioBase: 0, moisRec: {}, manque: 0 };
+      newDebt: false, incidentMois: 0, fini: false, moisFaits: 0, achats: [], refus: 0, histo: [], bilans: [], forces: 0, cubesDebut: 0, agioBase: 0, moisRec: {}, manque: 0, placements: [], fraisPlacement: 0 };
   }
 
   function G_new(profils, bots, seed) {
     const r = rng(seed);
     const G = { r, seed, players: profils.map((p, i) => newPlayer(p, bots[i])), decks: {
-      tentation: deck(D.TENTATIONS, r), alea: deck(D.ALEAS, r), viepro: deck(D.VIEPRO, r), banque: deck(D.BANQUE, r) },
-      turn: 0, logs: [], log(p, msg) { this.logs.push({ p: p.nom, msg }); } };
+      tentation: deck(D.TENTATIONS, r), alea: deck(D.ALEAS, r), viepro: deck(D.VIEPRO, r), banque: deck(D.BANQUE, r), placement: deck(D.PLACEMENTS, r), marche: deck(D.MARCHE, r) },
+      marche: null, turn: 0, logs: [], log(p, msg) { this.logs.push({ p: p.nom, msg }); } };
     return G;
   }
 
@@ -261,6 +324,12 @@ window.JEU1_DATA = DATA;
     let r = amount;
     const take = Math.min(p.billets, r); p.billets -= take; r -= take;
     if (r > 0 && p.epargne > 0 && p.bot.usesSavings !== false) { const t = Math.min(p.epargne, r); p.epargne -= t; r -= t; }
+    if (r > 0 && p.placements.length && p.bot.usesSavings !== false) {
+      for (const pl of p.placements.slice()) {
+        if (r <= 0) break;
+        if (pl.bloque <= 0 && pl.valeur > 0) { const t = Math.min(pl.valeur, r); r -= t; p.billets += pl.valeur - t; p.placements.splice(p.placements.indexOf(pl), 1); G.log(p, `${pl.nom} vendu (${Math.round(pl.valeur)} €).`); }
+      }
+    }
     if (r > 0) {
       const n = Math.ceil(r / P.cube);
       const room = Math.max(0, p.plafond - p.rouge);
@@ -305,6 +374,7 @@ window.JEU1_DATA = DATA;
     const du = p.manque + agios; p.manque = 0;
     pay(p, G, du, "Dépenses du mois et agios", false);
     p.bot.finDeMois && p.bot.finDeMois(p, G);
+    tickPlacements(p, G);
     const reserve = p.bot.reserve ?? 200;
     const rep = p.bot.rembourse !== false;
     while (rep && p.billets >= P.cube + reserve && (p.noir || p.rouge || p.orange)) {
@@ -351,6 +421,8 @@ window.JEU1_DATA = DATA;
     if (si.logement && !si.logement.includes(p.logement.type)) return false;
     if (si.famille && !p.profil.famille) return false;
     if (si.variable && !p.profil.variable) return false;
+    if (si.aise && !p.profil.aise) return false;
+    if (si.statut && !p.profil.statut) return false;
     if (si.revenuMax && revenuBase(p) > si.revenuMax) return false;
     return true;
   }
@@ -424,18 +496,50 @@ window.JEU1_DATA = DATA;
     if (!acheter(p, G, t, prix, mode) && !peutRefuser(p)) acheter(p, G, t, prix, modeForce(p, prix));
   }
 
+  // --- placements : un dé par produit et par mois (à la case Salaire), cartes « marché » communes ---
+  function valeurPlacements(p) { return p.placements.reduce((s, x) => s + x.valeur, 0); }
+  function souscrire(p, G, prod, mise) {
+    if (!prod || p.placements.some(x => x.id === prod.id)) return false;
+    if (prod.libre) { mise = Math.floor(mise / prod.libre) * prod.libre; if (mise < prod.libre) return false; } else mise = prod.mise;
+    const total = mise + (prod.frais || 0);
+    if (p.billets + p.epargne < total) return false;
+    if (p.billets < total) retirer(p, total - p.billets);
+    p.billets -= total; if (prod.frais) { p.coutArgent += prod.frais; p.fraisPlacement += prod.frais; }
+    p.placements.push({ id: prod.id, nom: prod.nom, valeur: mise, mise, bloque: prod.blocage, histo: [] });
+    G.log(p, `place ${mise} € : ${prod.nom}${prod.frais ? " (frais d'entrée " + prod.frais + " €)" : ""}.`);
+    return true;
+  }
+  function proposerPlacement(p, G) { const prod = G.decks.placement.draw(); const m = p.bot.placement ? p.bot.placement(p, G, prod) : 0; G.log(p, `Placement proposé : ${prod.nom}${m > 0 ? "" : " (refusé)"}`); if (m > 0) souscrire(p, G, prod, m); }
+  function vendre(p, G, id) {
+    const pl = p.placements.find(x => x.id === id); if (!pl || pl.bloque > 0) return false;
+    p.billets += pl.valeur; p.placements.splice(p.placements.indexOf(pl), 1); G.log(p, `vend ${pl.nom} (${Math.round(pl.valeur)} €).`); return true;
+  }
+  function tickPlacements(p, G) {
+    const mk = G.marche ? G.marche.pts : 0;
+    p.placements.forEach(pl => {
+      const prod = D.PLACEMENTS.find(x => x.id === pl.id); const d = Math.floor(G.r() * 6) + 1;
+      let pct = prod.des[d - 1];
+      if (prod.arnaque) { if (d === 1) { pl.valeur = 0; pl.perdu = true; } else pl.valeur = Math.round(pl.valeur * 1.05); }
+      else { pct += mk * prod.sens; pl.valeur = Math.max(0, Math.round(pl.valeur * (1 + pct / 100))); }
+      pl.histo.push({ d, pct: prod.arnaque ? (d === 1 ? -100 : 5) : pct, valeur: pl.valeur });
+      if (pl.bloque > 0) pl.bloque--;
+    });
+    if (G.marche && --G.marche.left <= 0) G.marche = null;
+  }
+
   // --- cases ---
   function landing(p, G, c) {
     switch (c.t) {
-      case "tentation": { const t = G.decks.tentation.draw(); tenter(p, G, t, t.prix); break; }
+      case "tentation": { const t = G.decks.tentation.draw(okFor(p)); tenter(p, G, t, t.prix); break; }
       case "soldes": {
-        const a = G.decks.tentation.draw(), b = G.decks.tentation.draw(); let done = false;
+        const a = G.decks.tentation.draw(okFor(p)), b = G.decks.tentation.draw(okFor(p)); let done = false;
         for (const t of [a, b]) { const prix = Math.round(t.prix * 0.8 / 10) * 10; const mode = p.bot.tentation(p, G, t, prix); if (mode !== "skip" && acheter(p, G, t, prix, mode)) { done = true; break; } }
         if (!done && p.niveau < P.niveauResist) { const t = a.prix <= b.prix ? a : b; const prix = Math.round(t.prix * 0.8 / 10) * 10; p.forces++; acheter(p, G, t, prix, modeForce(p, prix)); }
         break; }
-      case "alea": applyEffet(p, G, G.decks.alea.draw()); break;
-      case "viepro": applyEffet(p, G, G.decks.viepro.draw()); break;
+      case "alea": applyEffet(p, G, G.decks.alea.draw(okFor(p))); break;
+      case "viepro": applyEffet(p, G, G.decks.viepro.draw(okFor(p))); break;
       case "banque": {
+        if (p.profil.aise) { proposerPlacement(p, G); break; }
         const c2 = G.decks.banque.draw();
         if (c2.offre) {
           if (c2.offre === "revolving") { const n = p.bot.wantRevolving ? p.bot.wantRevolving(p, c2.max) : 0; const k = Math.min(n, c2.max, P.plafondRevolving - p.orange); if (k > 0 && !p.dossier) { p.orange += k; p.billets += k * P.cube; p.newDebt = true; } }
@@ -452,10 +556,10 @@ window.JEU1_DATA = DATA;
         } else if (c2.siRouge) { if (p.rouge > 0) { pay(p, G, c2.cout, c2.titre); p.coutArgent += c2.cout; } }
         else applyEffet(p, G, c2);
         break; }
-      case "banquier": { if (p.rouge + p.orange + p.noir >= 4) { pay(p, G, 30, "Entretien à la banque"); p.coutArgent += 30; } break; }
+      case "banquier": { if (p.rouge + p.orange + p.noir >= 4) { pay(p, G, 30, "Entretien à la banque"); p.coutArgent += 30; } const mc = G.decks.marche.draw(); G.marche = mc.pts ? { pts: mc.pts, left: mc.mois * G.players.length, titre: mc.titre } : null; G.log(p, `Marchés : ${mc.titre}.`); break; }
       case "conges": { if (p.noir === 0) p.niveau = Math.min(P.niveauMax, p.niveau + 1); break; }
       case "assurance": { p.assurance = p.bot.assurance(p); break; }
-      case "epargne": { const v = p.bot.epargne(p); if (v > 0 && v <= p.billets) { p.billets -= v; p.epargne += v; } break; }
+      case "epargne": { if (p.profil.aise) proposerPlacement(p, G); const v = p.bot.epargne(p); if (v > 0 && v <= p.billets) { p.billets -= v; p.epargne += v; } break; }
       case "logement": { const ch = p.bot.logement(p, G); changeLogement(p, G, ch); break; }
     }
   }
@@ -500,9 +604,9 @@ window.JEU1_DATA = DATA;
     const immoDette = p.immo ? D.capitalRestant(P.immo.pret, P.immo.mois, p.immo.k, P.immo.taux) : 0;
     const dettesCredits = p.credits.reduce((s, c) => s + D.capitalRestant(c.P, c.n, c.k), 0);
     const cubes = (p.rouge + p.orange + p.noir) * P.cube;
-    const patrimoine = p.billets + p.epargne + immoValeur - immoDette - dettesCredits - cubes;
+    const patrimoine = p.billets + p.epargne + valeurPlacements(p) + immoValeur - immoDette - dettesCredits - cubes;
     const score = patrimoine / P.scoreDiv + p.niveau + p.moisEq - (p.dossier ? P.malusDossier : 0);
-    return { patrimoine, niveau: p.niveau, moisEq: p.moisEq, cout: Math.round(p.coutArgent), dette: cubes + dettesCredits + immoDette, score: Math.round(score * 10) / 10, dossier: p.dossier };
+    return { patrimoine, placements: valeurPlacements(p), niveau: p.niveau, moisEq: p.moisEq, cout: Math.round(p.coutArgent), dette: cubes + dettesCredits + immoDette, score: Math.round(score * 10) / 10, dossier: p.dossier };
   }
   function ouverture(profil) {
     const dette = profil.credits.reduce((s, c) => s + D.capitalRestant(c.P, c.n, c.k), 0);
@@ -516,7 +620,7 @@ window.JEU1_DATA = DATA;
     return G.players.map(p => Object.assign({ nom: p.nom, ouverture: ouverture(p.profil) }, bilan(p)));
   }
 
-  const API = { rng, G_new, tour, processCase, passeDepart, impotsTiers, peutRefuser, modeForce, tenter, landing, bilan, ouverture, play, changeLogement, consoPossible, consoMens, acheter, revenu, revenuBase, chargesLogement, conditionOk, applyEffet, pay, ceil100, dispo, retirer };
+  const API = { okFor, souscrire, vendre, tickPlacements, valeurPlacements, rng, G_new, tour, processCase, passeDepart, impotsTiers, peutRefuser, modeForce, tenter, landing, bilan, ouverture, play, changeLogement, consoPossible, consoMens, acheter, revenu, revenuBase, chargesLogement, conditionOk, applyEffet, pay, ceil100, dispo, retirer };
   if (typeof module !== "undefined") module.exports = API; else root.JEU1_ENGINE = API;
 })(typeof window !== "undefined" ? window : globalThis);
 })();
@@ -529,6 +633,12 @@ window.JEU1_DATA = DATA;
   const liquide = p => p.billets + p.epargne;
   const utile = (p, t) => (t.pro && !p.items.has(t.pro)) ? 2 : (t.niveau > 0 ? 1 : 0);
 
+  // placement : retourne la mise (0 = refuse). marge = liquidités à garder après le placement
+  const placer = (marge, accepte) => (p, G, prod) => {
+    const mise = prod.libre ? accepte(prod, G) : (accepte(prod, G) ? prod.mise : 0);
+    if (!mise) return 0;
+    return (liquide(p) - mise - (prod.frais || 0) >= marge) ? mise : 0;
+  };
   const prudent = {
     nom: "prudent", reserve: 400, usesSavings: true,
     tentation(p, G, t, prix) {
@@ -539,6 +649,7 @@ window.JEU1_DATA = DATA;
     },
     assurance: p => p.billets + p.epargne > 300,
     epargne: p => Math.max(0, Math.floor((p.billets - 300) / 100) * 100),
+    placement: placer(1500, (prod, G) => prod.libre ? 0 : prod.risque <= 1 && (!prod.frais || G.r() < 0.5)),
     logement: p => "stay", wantRevolving: () => 0, regroupe: p => true,
     finDeMois(p) { if (p.rouge + p.noir + p.orange > 0) p.mensuels = p.mensuels.filter(m => !m.abo); }
   };
@@ -553,6 +664,7 @@ window.JEU1_DATA = DATA;
       if (prix <= 400 && G.r() < 0.25) return "revolving";
       return "skip";
     },
+    placement: placer(800, (prod, G) => prod.arnaque ? (G.r() < 0.1 ? 500 : 0) : prod.libre ? (G.r() < 0.15 ? 500 : 0) : prod.risque <= 2 || (prod.risque === 3 && G.r() < 0.4) || (prod.frais && G.r() < 0.7)),
     assurance: p => p.billets + p.epargne > 150,
     epargne: p => Math.max(0, Math.floor((p.billets - 500) / 100) * 100),
     logement(p, G) { if (p.logement.type === "locataire" && p.profil.revenu <= 2800 && G.r() < 0.3) return "hlm"; if (p.profil.id === "lefevre" && p.logement.type !== "proprio" && G.r() < 0.5) return "proprio"; return "stay"; },
@@ -568,6 +680,7 @@ window.JEU1_DATA = DATA;
       if (prix <= 900) return "revolving";
       return "skip";
     },
+    placement: placer(300, prod => prod.libre ? 1000 : true),
     assurance: p => false, epargne: p => 0, logement: p => "stay",
     wantRevolving: (p, max) => max, regroupe: p => false
   };
@@ -594,7 +707,7 @@ function humanBot() {
   return { nom: "humain", human: true, rembourse: false, reserve: 0, usesSavings: false, _c: {},
     tentation(p, G, t, prix) { const c = this._c; return c.id === t.id ? c.mode : "skip"; },
     assurance(p) { return this._c.assurance ?? p.assurance; }, epargne(p) { return this._c.epargne || 0; },
-    logement(p) { return this._c.logement || "stay"; }, wantRevolving() { return this._c.rev || 0; }, regroupe() { return !!this._c.regroupe; } };
+    logement(p) { return this._c.logement || "stay"; }, wantRevolving() { return this._c.rev || 0; }, regroupe() { return !!this._c.regroupe; }, placement() { return this._c.placement || 0; } };
 }
 
 function setup() {
@@ -651,6 +764,7 @@ function accountHTML(p) {
   <div class="row"><span>Niveau de vie</span><b>${p.niveau} / 12</b></div>
   <div class="row"><span>Logement</span><b>${LOGT[p.logement.type]}${p.assurance ? " · assuré" : ""}</b></div>
   <div class="row"><span>Objets</span><span>${[...p.items].map(t => TAGS[t]).join(", ") || "–"}</span></div>
+  ${p.profil.aise ? `<div class="row"><span>Placements</span><span style="text-align:right;font-size:12px">${p.placements.length ? p.placements.map(pl => `${pl.nom} : <b>${eur(pl.valeur)}</b>${pl.perdu ? " (perdu)" : pl.bloque > 0 ? ` · bloqué ${pl.bloque} mois` : (p.bot.human && !G.players.every(x => x.fini) ? ` <button data-vendre="${pl.id}">Vendre</button>` : " · libre")}`).join("<br>") : "–"}</span></div>` : ""}
   <div class="row"><span>Mois (● équilibré, 12 au total)</span><span>${eqs || "–"}</span></div>
   <div class="row"><span>Manque noté (à régler au salaire)</span><b>${eur(p.manque)}</b></div>
   <div class="row"><span>Impôts et taxes à chaque Départ</span><b>${eur(E.impotsTiers(p))}</b></div>
@@ -662,7 +776,7 @@ function render() {
   const p = G.players[current];
   app.innerHTML = `<div><div id="boardwrap">${boardHTML()}</div></div><div><div id="acc">${accountHTML(p)}</div><details class="panel"><summary>Tous les comptes</summary>${G.players.map(accountHTML).join("")}</details><div class="panel"><h3>Journal</h3><div class="log" id="log"></div></div></div>`;
   const lg = $("#log"); lg.innerHTML = G.logs.slice(-40).reverse().map(l => `<div><b>${l.p}</b> ${l.msg}</div>`).join("");
-  const st = $("#status"); if (st) st.textContent = G.players.every(x => x.fini) ? "Partie terminée" : `Au tour de ${p.nom}${p.bot.human ? " (toi)" : ""} · tour ${Math.min(3, Math.floor(p.pos / 40) + 1)}/3 · ${D.MOIS[Math.min(11, D.moisDeCase(p.pos))]}`;
+  const st = $("#status"); if (st) st.textContent = G.players.every(x => x.fini) ? "Partie terminée" : `Au tour de ${p.nom}${p.bot.human ? " (toi)" : ""} · tour ${Math.min(3, Math.floor(p.pos / 40) + 1)}/3 · ${D.MOIS[Math.min(11, D.moisDeCase(p.pos))]}${G.marche ? " · marché : " + G.marche.titre : ""}`;
 }
 function modal(html) { return new Promise(res => { const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="box">${html}</div>`; document.body.appendChild(m); m.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { const v = b.dataset.v; m.remove(); res(v); }); m._res = res; m.querySelectorAll("[data-fn]").forEach(b => b.onclick = () => { const v = window.__modalFn[b.dataset.fn](m); if (v !== undefined) { m.remove(); res(v); } }); }); }
 window.__modalFn = {};
@@ -716,7 +830,7 @@ async function humanTurn(p) {
     const idx = from + i, c = D.CASES[idx % 40];
     if (idx % 40 === 0) {
       E.passeDepart(p, G, idx); const b = p.bilans[p.bilans.length - 1], last = idx >= P.casesTotal;
-      await modal(`<h3>${last ? "Arrivée : bilan final" : "Passage par le Départ (tour " + (idx / 40) + "/3)"}</h3><table><tr><td>Impôts et taxes (1/3)</td><td class="warn">−${eur(p.dernierImpot)}</td></tr><tr><td>Patrimoine net</td><td>${eur(b.patrimoine)}</td></tr><tr><td>Niveau de vie</td><td>${b.niveau} / 12</td></tr><tr><td>Mois équilibrés</td><td>${b.moisEq}</td></tr><tr><td>Coût de l'argent</td><td>${eur(b.cout)}</td></tr><tr><td><b>Score</b></td><td><b>${b.score}</b></td></tr></table><div class="btns"><button data-v="ok">OK</button></div>`);
+      await modal(`<h3>${last ? "Arrivée : bilan final" : "Passage par le Départ (tour " + (idx / 40) + "/3)"}</h3><table><tr><td>Impôts et taxes (1/3)</td><td class="warn">−${eur(p.dernierImpot)}</td></tr><tr><td>Patrimoine net</td><td>${eur(b.patrimoine)}</td></tr>${p.profil.aise ? `<tr><td>dont placements</td><td>${eur(b.placements)}</td></tr>` : ""}<tr><td>Niveau de vie</td><td>${b.niveau} / 12</td></tr><tr><td>Mois équilibrés</td><td>${b.moisEq}</td></tr><tr><td>Coût de l'argent</td><td>${eur(b.cout)}</td></tr><tr><td><b>Score</b></td><td><b>${b.score}</b></td></tr></table><div class="btns"><button data-v="ok">OK</button></div>`);
       if (last) { p.pos = P.casesTotal; p.fini = true; render(); return; }
       render(); continue;
     }
@@ -743,6 +857,7 @@ async function humanCase(p, c, idx) {
   } else {
     const h = p.histo[p.histo.length - 1];
     await modal(`<h3>${m} · Case 8 : salaire et bilan</h3><table><tr><td>Revenu</td><td class="ok">+${eur(f.revenu)}</td></tr><tr><td>Manques réglés</td><td>${neg(f.manque)}</td></tr><tr><td>Agios et pénalités</td><td class="warn">${neg(f.agios)}</td></tr></table>
+      ${p.placements.length ? `<table>${p.placements.map(pl => { const h = pl.histo[pl.histo.length - 1]; return `<tr><td>${pl.nom} : dé ${h.d}, ${h.pct > 0 ? "+" : "−"}${Math.abs(Math.round(h.pct * 10) / 10)} %</td><td class="${h.pct >= 0 ? "ok" : "warn"}">${eur(pl.valeur)}</td></tr>`; }).join("")}</table>` : ""}
       <p>Billets ${eur(p.billets)} · épargne ${eur(p.epargne)} · cubes rouge ${p.rouge}, orange ${p.orange}, noir ${p.noir}.</p>
       <p class="${h.eq ? "ok" : "warn"}"><b>${h.eq ? "Mois équilibré ● (dette en baisse ou stable, pas de nouveau crédit)" : "Mois non équilibré ○ (dette en hausse, nouveau crédit ou impayé)"}</b></p><div class="btns"><button data-v="ok">OK</button></div>`);
     while (p.billets >= P.cube && (p.noir || p.rouge || p.orange)) {
@@ -755,9 +870,10 @@ async function humanCase(p, c, idx) {
 
 async function humanLanding(p, c) {
   const bot = p.bot; const t = c.t;
-  if (t === "tentation") { await humanTentation(p, "tentation", G.decks.tentation.peek(1), false); }
-  else if (t === "soldes") { await humanTentation(p, "tentation", G.decks.tentation.peek(2), true); }
-  else if (t === "alea" || t === "viepro") { const card = G.decks[t].peek(1)[0]; await modal(`<h3>${t === "alea" ? "Aléa" : "Vie pro et famille"}</h3>${cardHTML(t, card)}${card.si && !E.conditionOk(p, card.si) ? '<p class="hint">Cette carte ne te concerne pas : sans effet.</p>' : ""}<div class="btns"><button data-v="ok">OK</button></div>`); }
+  if (t === "tentation") { await humanTentation(p, "tentation", G.decks.tentation.peek(1, E.okFor(p)), false); }
+  else if (t === "soldes") { await humanTentation(p, "tentation", G.decks.tentation.peek(2, E.okFor(p)), true); }
+  else if (t === "alea" || t === "viepro") { const card = G.decks[t].peek(1, E.okFor(p))[0]; await modal(`<h3>${t === "alea" ? "Aléa" : "Vie pro et famille"}</h3>${cardHTML(t, card)}${card.si && !E.conditionOk(p, card.si) ? '<p class="hint">Cette carte ne te concerne pas : sans effet.</p>' : ""}<div class="btns"><button data-v="ok">OK</button></div>`); }
+  else if (t === "banque" && p.profil.aise) { await humanPlacement(p); }
   else if (t === "banque") {
     const card = G.decks.banque.peek(1)[0];
     let html = `<h3>Guichet de la banque</h3>${cardHTML("banque", card)}`;
@@ -766,17 +882,41 @@ async function humanLanding(p, c) {
     else await modal(html + `<div class="btns"><button data-v="ok">OK</button></div>`);
   }
   else if (t === "assurance") { const v = await modal(`<h3>Assurance</h3><p>Prime ${P.assurancePrime} €/mois ; un aléa assurable ne te coûte plus que ${P.assuranceFranchise} € (la franchise).</p><p>Actuellement : <b>${p.assurance ? "assuré" : "non assuré"}</b>.</p><div class="btns"><button data-v="y">Être assuré</button><button data-v="n">Ne pas être assuré</button></div>`); bot._c = { assurance: v === "y" }; }
-  else if (t === "epargne") { const max = Math.floor(p.billets / 100) * 100; const v = await modal(`<h3>Épargne</h3><p>Billets : ${eur(p.billets)}. Combien mettre de côté ?</p><div class="btns"><button data-v="0">Rien</button>${[100, 200, 500, 1000].filter(x => x <= max).map(x => `<button data-v="${x}">${eur(x)}</button>`).join("")}${max > 0 ? `<button data-v="${max}">Tout (${eur(max)})</button>` : ""}</div>`); bot._c = { epargne: +v }; }
+  else if (t === "epargne") { if (p.profil.aise) await humanPlacement(p); const max = Math.floor(p.billets / 100) * 100; const v = await modal(`<h3>Épargne</h3><p>Billets : ${eur(p.billets)}. Combien mettre de côté ?</p><div class="btns"><button data-v="0">Rien</button>${[100, 200, 500, 1000].filter(x => x <= max).map(x => `<button data-v="${x}">${eur(x)}</button>`).join("")}${max > 0 ? `<button data-v="${max}">Tout (${eur(max)})</button>` : ""}</div>`); bot._c = Object.assign({}, bot._c, { epargne: +v }); }
   else if (t === "logement") {
     const opts = [["stay", "Rester où je suis"]]; ["coloc", "locataire", "hlm"].forEach(k => { if (k !== p.logement.type && p.logement.type !== "proprio") opts.push([k, `${LOGT[k]} (${k === "coloc" ? 350 : k === "hlm" ? 450 : 750} €/mois, déménagement 100 €)${k === "hlm" ? " – dé 5-6" : ""}`]); });
     if (p.logement.type !== "proprio" && p.billets + p.epargne >= P.immo.apport + P.immo.notaire) opts.push(["proprio", `Acheter un T2 : ${eur(P.immo.apport + P.immo.notaire)} d'apport et de frais, prêt ${eur(P.immo.pret)}`]);
     const v = await modal(`<h3>Logement</h3><p>Actuellement : <b>${LOGT[p.logement.type]}</b>. Acheter n'est qu'une option.</p><div class="btns" style="flex-direction:column">${opts.map(([k, l]) => `<button data-v="${k}">${l}</button>`).join("")}</div>`); bot._c = { logement: v };
   }
   else if (t === "conges") await modal(`<h3>Congés</h3><p>${p.noir ? "Avec des impayés, difficile de souffler : pas de niveau de vie en plus." : "Niveau de vie +1."}</p><div class="btns"><button data-v="ok">OK</button></div>`);
-  else if (t === "banquier") await modal(`<h3>Convocation à la banque</h3><p>${p.rouge + p.orange + p.noir >= 4 ? "Tu as 4 cubes de dette ou plus : entretien, 30 € de frais." : "Tout va bien : rien à payer."}</p><div class="btns"><button data-v="ok">OK</button></div>`);
+  else if (t === "banquier") { const mc = G.decks.marche.peek(1)[0]; await modal(`<h3>Convocation à la banque</h3><p>${p.rouge + p.orange + p.noir >= 4 ? "Tu as 4 cubes de dette ou plus : entretien, 30 € de frais." : "Tout va bien : rien à payer."}</p><div class="cardv" style="--c:#364FC7"><div class="h">MARCHÉ (pour tous)</div><div class="t">${mc.titre}</div><div>${mc.texte}</div></div><div class="btns"><button data-v="ok">OK</button></div>`); }
   E.landing(p, G, c);
   bot._c = {};
 }
+
+async function humanPlacement(p) {
+  const prod = G.decks.placement.peek(1)[0], bot = p.bot;
+  const sens = ["Très faible", "Faible", "Moyen", "Élevé", "Extrême", "Arnaque ?"];
+  const liquide = p.billets + p.epargne;
+  const deja = p.placements.some(x => x.id === prod.id);
+  const gain = prod.arnaque ? "+30 % garanti en 3 mois" : "jusqu'à " + Math.max(...prod.des).toString().replace(".", ",") + " % par mois";
+  const html = `<h3>Fiche de placement</h3><div class="cardv" style="--c:#0B7285"><div class="h">${prod.emetteur.toUpperCase()}</div><div class="t">${prod.nom}</div><div class="note">« ${prod.accroche} »</div><div class="big">${gain}</div>
+    <div>Mise : ${prod.mise ? eur(prod.mise) : "libre, par " + eur(prod.libre)}${prod.frais ? " + " + eur(prod.frais) + " de frais d'entrée" : ""} · ${prod.blocage ? "bloqué " + prod.blocage + " mois" : "aucun blocage"}</div>
+    <details><summary class="hint">Petites lignes (à lire !)</summary><ul class="hint">${prod.petites.map(x => `<li>${x}</li>`).join("")}</ul><p class="hint">Dé du mois : ${prod.arnaque ? "1 → −100 % ; 2 à 6 → +5 % affiché" : prod.des.map((v, i) => `${i + 1} → ${v > 0 ? "+" : "−"}${Math.abs(v)} %`.replace(".", ",")).join(" · ")}. Risque : ${sens[prod.risque]}.</p></details></div>`;
+  let btns = `<div class="btns">`;
+  if (deja) btns += `<p class="hint">Tu as déjà ce placement : sans effet.</p>`;
+  else if (prod.libre) { const max = Math.min(Math.floor(liquide / prod.libre) * prod.libre, 4000); for (let m = prod.libre; m <= max; m += prod.libre) btns += `<button data-v="${m}">Placer ${eur(m)}</button>`; if (max < prod.libre) btns += `<p class="hint">Pas assez d'argent.</p>`; }
+  else if (liquide >= prod.mise + (prod.frais || 0)) btns += `<button data-v="${prod.mise}">Souscrire (${eur(prod.mise + (prod.frais || 0))})</button>`;
+  else btns += `<p class="hint">Pas assez d'argent (billets + épargne) pour la mise.</p>`;
+  btns += `<button data-v="0">Refuser</button></div>`;
+  const v = await modal(html + btns);
+  bot._c = Object.assign({}, bot._c, { placement: +v });
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-vendre]"); if (!b || !G) return;
+  const p = G.players[current]; if (!p || !p.bot.human) return;
+  E.vendre(p, G, b.dataset.vendre); render();
+});
 
 async function botTurn(p) { await wait(450); E.tour(G, p); const l = G.logs.slice(-1)[0]; }
 
@@ -798,8 +938,8 @@ function showBilan() {
   const rows = G.players.map(p => { const b = E.bilan(p); return { n: p.nom, ouv: E.ouverture(p.profil), ...b }; });
   const app = $("#app");
   app.innerHTML = `<div class="panel" style="grid-column:1/-1"><h3>Bilan des 12 mois – pas de gagnant, des écarts à expliquer</h3>
-  <table><tr><th>Famille</th><th>Ouverture</th><th>Patrimoine net</th><th>Niveau de vie</th><th>Mois équilibrés</th><th>Coût de l'argent</th><th>Score</th><th>Progression</th></tr>
-  ${rows.map(r => `<tr><td>${r.n}${r.dossier ? " ⚠" : ""}</td><td>${r.ouv}</td><td>${eur(r.patrimoine)}</td><td>${r.niveau}</td><td>${r.moisEq}</td><td>${eur(r.cout)}</td><td><b>${r.score}</b></td><td><b>${(r.score - r.ouv).toFixed(1)}</b></td></tr>`).join("")}</table>
+  <table><tr><th>Famille</th><th>Ouverture</th><th>Patrimoine net</th><th>dont placements</th><th>Niveau de vie</th><th>Mois équilibrés</th><th>Coût de l'argent</th><th>Score</th><th>Progression</th></tr>
+  ${rows.map(r => `<tr><td>${r.n}${r.dossier ? " ⚠" : ""}</td><td>${r.ouv}</td><td>${eur(r.patrimoine)}</td><td>${r.placements ? eur(r.placements) : "–"}</td><td>${r.niveau}</td><td>${r.moisEq}</td><td>${eur(r.cout)}</td><td><b>${r.score}</b></td><td><b>${(r.score - r.ouv).toFixed(1)}</b></td></tr>`).join("")}</table>
   <h3>Trajectoire (score à chaque passage par le Départ)</h3><table><tr><th>Famille</th><th>Ouverture</th><th>Tour 1 (4 mois)</th><th>Tour 2 (8 mois)</th><th>Arrivée (12 mois)</th></tr>${G.players.map(p => `<tr><td>${p.nom}</td><td>${E.ouverture(p.profil)}</td>${[0, 1, 2].map(k => `<td>${p.bilans[k] ? p.bilans[k].score : "–"}</td>`).join("")}</tr>`).join("")}</table>
   <p class="hint">Score = patrimoine ÷ 500 + niveau de vie + mois équilibrés (−5 si dossier de surendettement). ⚠ = dossier de surendettement.</p>
   <h3>Pour réfléchir</h3><ul><li>Quel aléa a coûté le plus cher, à qui, et pourquoi pas pareil ?</li><li>Quels achats étaient des choix, lesquels des obligations ?</li><li>Quel est le crédit le moins cher ? Le plus facile à quitter ?</li><li>Un score plus haut veut-il dire une vie meilleure ?</li></ul>

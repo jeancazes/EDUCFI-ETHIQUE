@@ -41,7 +41,7 @@ def footer(c, d):
 def build(path):
     doc = SimpleDocTemplate(path, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=18 * mm, title="Règles – Mêmes aléas, pas les mêmes vies", author="EDUCFI critique")
     S = []
-    S += [Paragraph("Mêmes aléas, pas les mêmes vies", H1), Paragraph("Jeu de plateau en circuit sur le budget et la dette · 4e · 3 à 6 joueurs · 45 min à 1 h", SM), Spacer(1, 6)]
+    S += [Paragraph("Mêmes aléas, pas les mêmes vies", H1), Paragraph("Jeu de plateau en circuit sur le budget, la dette et les placements · 4e · 3 à 6 joueurs · 45 min à 1 h", SM), Spacer(1, 6)]
     S += [Paragraph("Le principe", H2)] + bl([
         "Chaque joueur incarne <b>une famille différente</b> (revenus, charges, épargne, plafond de découvert).",
         "Le plateau a 4 côtés de 10 cases : <b>un côté = un mois</b>. Un tour de plateau = 4 mois ; la partie dure <b>3 tours = 12 mois</b>. Dans chaque côté : case 2 = loyer et crédits, case 6 = charges, case 8 = salaire et bilan du mois.",
@@ -51,7 +51,8 @@ def build(path):
     S += [Paragraph("Matériel", H2)] + bl([
         "1 plateau A3 (Plateau_A3.pdf), 1 dé, 1 pion par joueur (pion_famille.scad à imprimer en 3D, ou un pion de jeu).",
         "6 cartes de compte (une par profil) à imprimer, idéalement plastifiées ; crayon effaçable.",
-        "4 pioches : <b>Tentations</b> (24), <b>Aléas</b> (34), <b>Vie pro et famille</b> (17), <b>Banque</b> (8).",
+        "5 pioches : <b>Tentations</b> (27), <b>Aléas</b> (38), <b>Vie pro et famille</b> (21), <b>Banque</b> (8) et <b>Marché</b> (6). Certaines cartes portent la mention ★ : elles ne concernent que les familles aisées (voir plus loin).",
+        "8 <b>fiches de placement</b> recto-verso (faux contrat au recto, tableau de compte au verso) : photocopier en 3 exemplaires si 3 familles aisées jouent.",
         "Billets factices (5, 10, 20, 50, 100, 500 €) et <b>cubes</b> : rouges (découvert), noirs (impayés), oranges (revolving), bleus (compte à rebours), verts (mois équilibrés, niveau de vie)."])
     S += [Paragraph("Mise en place", H2)] + bl([
         "Chaque joueur tire (ou choisit) un profil et prend sa <b>carte de compte</b>, ses billets (<b>un demi-salaire</b>) et son <b>épargne de départ</b>, variable selon le profil (de 300 € à 18 000 €), rangée en billets de 500 € à côté.",
@@ -70,12 +71,12 @@ def build(path):
         ["Tentation (×6)", "Pioche une carte : tu peux l'acheter (comptant, crédit conso, revolving) ou passer, <b>sauf si ton niveau de vie est inférieur à 2</b> : tu ne peux plus résister, tu choisis seulement comment payer. Elle donne du niveau de vie, parfois un statut pro. Les abonnements te coûtent chaque mois (case Charges) jusqu'à ce que tu les rendes."],
         ["Aléa (×7)", "Pioche et applique. Certaines cartes ne concernent que ceux qui ont un véhicule, des enfants, un logement… Si tu es assuré, un aléa assurable ne te coûte que la franchise (50 €)."],
         ["Vie pro et famille (×4)", "Temps libre (RTT, mi-temps) = niveau de vie en plus ; heures supp' = argent en plus mais niveau en moins ; opportunités qui exigent un objet (téléphone, tenue, ordinateur, véhicule, diplôme)."],
-        ["Guichet banque (×2)", "Pioche une carte Banque : frais, offre de réserve d'argent, intérêts de l'épargne, regroupement de crédits…"],
+        ["Guichet banque (×2)", "Pioche une carte Banque : frais, offre de réserve d'argent, intérêts de l'épargne, regroupement de crédits… <b>Familles aisées</b> : le conseiller te présente à la place une <b>fiche de placement</b> (voir plus loin)."],
         ["Logement (×2)", "Tu peux changer de logement (voir plus loin)."],
         ["Assurance (×1)", "Souscris ou résilie l'assurance : 25 €/mois, franchise 50 €."],
-        ["Épargne (×2)", "Mets de côté autant de billets que tu veux (ils sortent de ton compte courant). L'épargne n'est jamais dépensée automatiquement : pour l'utiliser, tu choisis de la retirer."],
+        ["Épargne (×2)", "Mets de côté autant de billets que tu veux (ils sortent de ton compte courant). L'épargne n'est jamais dépensée automatiquement : pour l'utiliser, tu choisis de la retirer. <b>Familles aisées</b> : tu tires d'abord une <b>fiche de placement</b>."],
         ["Départ", "Début de partie : bilan d'ouverture. À chaque passage : 1/3 des impôts et taxes (30 € à 500 € selon le profil ; propriétaire : + taxe foncière) et mini-bilan. 3e passage : arrivée."],
-        ["Convocation à la banque", "Si tu as 4 cubes de dette ou plus (rouge, orange, noir) : entretien, paye 30 €."],
+        ["Convocation à la banque", "Si tu as 4 cubes de dette ou plus (rouge, orange, noir) : entretien, paye 30 €. <b>Tout le monde</b> tire ensuite une carte <b>Marché</b> : elle décale les dés des placements pendant 1 ou 2 mois (pour tous les joueurs)."],
         ["Congés", "Niveau de vie +1 à chaque fois, sauf si tu as au moins un cube noir (difficile de souffler avec des impayés)."],
         ["Soldes", "Pioche 2 Tentations : tu peux en acheter une avec −20 % (obligatoire si ton niveau de vie est inférieur à 2)."]]
     S += [tbl(cases, [38 * mm, 136 * mm])]
@@ -111,6 +112,21 @@ def build(path):
         ["Logement social", "450 €", "0", "Revenu ≤ 2 800 € et dé de 5 ou 6 (liste d'attente) ; déménagement 100 €"],
         ["Propriétaire (T2 à 100 000 €)", f"{DATA['immo']['mens']} € de prêt + 150 € de charges", "+1", "Apport 10 000 € + notaire 7 000 € ; prêt 90 000 € sur 20 ans à 3,8 % ; mensualités ≤ 35 % du revenu ; pas d'impayé"]], [38 * mm, 42 * mm, 24 * mm, 70 * mm], size=7.4)]
     S += [Paragraph(f"Le bien vaut 100 000 € à la fin du jeu. Capital restant dû au bilan : 90 000 € au départ, {eur(DATA['immo']['restant'][4])} après 4 mois, {eur(DATA['immo']['restant'][8])} après 8 mois, {eur(DATA['immo']['restant'][12])} après 12 mois. Les 17 000 € payés à l'achat (dont 7 000 € de frais de notaire) ne sont pas dans la valeur du bien : acheter n'est pas forcément gagnant sur un an. Sur 20 ans ?", SM)]
+    S += [Paragraph("Les placements (familles aisées : Durand, Nadia, Lefèvre)", H2)]
+    S += bl([
+        "<b>Autres soucis, pas moins de soucis</b> : avec de l'épargne, on choisit où la placer, on se fait solliciter (conseiller, arnaques), on subit la charge mentale et des charges fixes élevées.",
+        "Tu tires une fiche à la case Épargne ou Guichet banque. <b>Lis le recto jusqu'aux petites lignes</b>, puis décide : <b>souscrire</b> (tu prends la fiche, tu paies la mise et les frais d'entrée) ou <b>refuser</b> (la fiche retourne sous la pioche). Une seule fiche par produit et par joueur.",
+        "<b>Mise</b> : fixe pour les produits sûrs (plus c'est sûr, plus la somme bloquée est importante), libre par tranches de 500 € pour la crypto et les arnaques. Tu peux la payer avec tes billets, en retirant de l'épargne si tu le décides.",
+        "<b>Chaque case Salaire</b> : lance 1 dé par placement, lis la variation au verso, ajoute le décalage des cartes Marché (× la sensibilité du produit), note la nouvelle valeur dans le tableau. <b>Bloqué</b> : tu ne peux pas vendre pendant la durée indiquée ; ensuite, tu peux vendre quand tu veux (valeur en billets), y compris pour éviter un découvert.",
+        "À la fin, la valeur des placements compte dans le patrimoine. Une mise perdue est une perte réelle."])
+    pl = [["Produit", "Mise", "Argent bloqué", "Dé du mois", "Risque"]]
+    for pr in DATA["PLACEMENTS"]:
+        mise = eur(pr["mise"]) if pr.get("mise") else "libre, par " + eur(pr["libre"])
+        d = pr["des"]; de = ("−100 % ou +5 % affiché" if pr.get("arnaque") else (f"{min(d):+g} %" if min(d) == max(d) else f"{min(d):+g} % à {max(d):+g} %").replace("-", "−").replace(".", ","))
+        pl.append([pr["nom"], mise + (f" (+ {eur(pr['frais'])} de frais)" if pr.get("frais") else ""), "non" if pr["blocage"] == 0 else f"{pr['blocage']} mois", de, ["très faible", "faible", "moyen", "élevé", "extrême", "arnaque"][pr["risque"]]])
+    S += [Spacer(1, 3), tbl(pl, [52 * mm, 38 * mm, 22 * mm, 38 * mm, 24 * mm], size=7.2)]
+    S += [Paragraph("Les rendements, durées et frais sont fictifs : ils illustrent l'ordre de grandeur et les mécanismes (inflation, diversification, frais cachés, blocage, arnaques) sans valoir conseil en placement.", SM)]
+    S += [Paragraph("Cartes ★ réservées : <b>charge mentale</b> (burn-out, surcharge, licenciement) pour Durand, Nadia et Lefèvre ; <b>standing</b> (école privée, leasing, soirées, SUV, montre de luxe) pour Nadia et Lefèvre. Si tu n'es pas concerné, remets la carte sous la pioche et pioche-en une autre.", SM)]
     S += [PageBreak()]
     S += [Paragraph("Niveau de vie et statut pro", H2)] + bl([
         "<b>Niveau de vie</b> (0 à 12) : monte avec les achats (carte Tentation), le temps libre (RTT, mi-temps, congés), baisse avec les heures supp', la fatigue, la colocation ou l'hébergement. Il compte dans le score.",
@@ -134,7 +150,7 @@ def build(path):
         "<b>Version coopérative</b> : tous les joueurs partagent une même cagnotte de solidarité (10 % de chaque revenu) pour aider ceux qui passent en impayé.",
         "<b>Version règle commune</b> : après une première partie, la classe propose une règle (plafonner les agios, aide au logement…) et rejoue pour voir l'effet."])
     S += [Paragraph("Note pour l'enseignant : équilibrage", H2)]
-    S += [Paragraph("Simulation de 1 000 parties avec des joueurs automatiques (comportement « moyen » : achète les objets utiles, parfois à crédit) :", B), Spacer(1, 3), eq_table(),
+    S += [Paragraph("Simulation de 1 000 parties avec des joueurs automatiques (comportement « moyen » : achète les objets utiles, parfois à crédit ; les familles aisées placent une partie de leur épargne) :", B), Spacer(1, 3), eq_table(),
           Paragraph("Les parties réelles varient avec les dés. Rapport complet et outils : tools/jeu1 du dépôt (sim_test.js).", SM)]
     doc.build(S, onFirstPage=footer, onLaterPages=footer)
 

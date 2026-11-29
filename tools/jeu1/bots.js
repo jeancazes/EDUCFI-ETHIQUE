@@ -7,6 +7,12 @@
   const liquide = p => p.billets + p.epargne;
   const utile = (p, t) => (t.pro && !p.items.has(t.pro)) ? 2 : (t.niveau > 0 ? 1 : 0);
 
+  // placement : retourne la mise (0 = refuse). marge = liquidités à garder après le placement
+  const placer = (marge, accepte) => (p, G, prod) => {
+    const mise = prod.libre ? accepte(prod, G) : (accepte(prod, G) ? prod.mise : 0);
+    if (!mise) return 0;
+    return (liquide(p) - mise - (prod.frais || 0) >= marge) ? mise : 0;
+  };
   const prudent = {
     nom: "prudent", reserve: 400, usesSavings: true,
     tentation(p, G, t, prix) {
@@ -17,6 +23,7 @@
     },
     assurance: p => p.billets + p.epargne > 300,
     epargne: p => Math.max(0, Math.floor((p.billets - 300) / 100) * 100),
+    placement: placer(1500, (prod, G) => prod.libre ? 0 : prod.risque <= 1 && (!prod.frais || G.r() < 0.5)),
     logement: p => "stay", wantRevolving: () => 0, regroupe: p => true,
     finDeMois(p) { if (p.rouge + p.noir + p.orange > 0) p.mensuels = p.mensuels.filter(m => !m.abo); }
   };
@@ -31,6 +38,7 @@
       if (prix <= 400 && G.r() < 0.25) return "revolving";
       return "skip";
     },
+    placement: placer(800, (prod, G) => prod.arnaque ? (G.r() < 0.1 ? 500 : 0) : prod.libre ? (G.r() < 0.15 ? 500 : 0) : prod.risque <= 2 || (prod.risque === 3 && G.r() < 0.4) || (prod.frais && G.r() < 0.7)),
     assurance: p => p.billets + p.epargne > 150,
     epargne: p => Math.max(0, Math.floor((p.billets - 500) / 100) * 100),
     logement(p, G) { if (p.logement.type === "locataire" && p.profil.revenu <= 2800 && G.r() < 0.3) return "hlm"; if (p.profil.id === "lefevre" && p.logement.type !== "proprio" && G.r() < 0.5) return "proprio"; return "stay"; },
@@ -46,6 +54,7 @@
       if (prix <= 900) return "revolving";
       return "skip";
     },
+    placement: placer(300, prod => prod.libre ? 1000 : true),
     assurance: p => false, epargne: p => 0, logement: p => "stay",
     wantRevolving: (p, max) => max, regroupe: p => false
   };
