@@ -85,7 +85,7 @@ def verso(c, pr, col):
     c.setFont("FB", 9.5); c.drawString(M + 4 * mm, top - 9.6 * mm, pr["nom"][:46])
     y = top - 15 * mm
     # 3 gestes
-    steps = [("1", "Lance le dé" + (" ◆" if pr["sens"] else ""), "Chaque case Salaire, 1 dé." + (" ◆ Carte marché active : décale le dé (de 1 à 6)." if pr["sens"] else "")),
+    steps = [("1", "Lance le dé" + (" ◆" if pr["sens"] else ""), "Chaque fois que tu passes ou t'arrêtes sur une case Salaire, tire un dé." + (" ◆ Carte marché active : décale le dé (de 1 à 6)." if pr["sens"] else "")),
              ("2", "Trouve ta ligne", "La valeur du tableau la plus proche de la tienne (à égalité : la plus basse)."),
              ("3", "Lis ton gain", "Sous ton dé : le % et, dans ta ligne, le gain en euros (vert = gain, rouge = perte). Ajoute-le.")]
     cw3 = WW / 3
