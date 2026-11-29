@@ -27,13 +27,10 @@ def recto(c, pr, col):
     # accroche + gain affiché
     y = top - 36 * mm
     y = para(c, "« " + pr["accroche"] + " »", M + 4 * mm, y, WW - 8 * mm, "FBI", 11.5, 14, hx(col), "c") - 3 * mm
-    import math
     if pr.get("arnaque"):
-        gtxt = "+30 %"; sous = "garanti en 3 mois ! (500 € → 650 €)"
-    elif pr.get("libre"):
-        gtxt = "×2"; sous = "ta mise doublée en un mois, disent-ils"
+        gtxt = "+30 %"; sous = "garanti en 3 mois !"
     else:
-        mx = max(math.floor(pr["mise"] * v / 100 + 0.5) for v in pr["des"]); gtxt = f"jusqu'à +{mx} €"; sous = f"par mois, sur {eur(pr['mise'])} placés"
+        gtxt = "jusqu'à " + pcts(max(pr["des"])); sous = "par mois"
     c.setFillColor(hx(col)); c.setFont("FB", 25); c.drawCentredString(PW / 2, y - 9 * mm, gtxt)
     c.setFillColor(INK); c.setFont("F", 9); c.drawCentredString(PW / 2, y - 14.5 * mm, sous)
     y -= 20 * mm
@@ -75,19 +72,22 @@ def gain(pr, base, d):
     if pr.get("arnaque"): return None if d == 1 else math.floor(base * 0.05 + 0.5)
     return math.floor(base * pr["des"][d - 1] / 100 + 0.5)
 
+def pcts(x):
+    return (f"{x:+g}".replace("-", "−").replace(".", ",")) + " %"
+
 def signed(v):
     return ("+" if v > 0 else "−" if v < 0 else "") + f"{abs(v):,}".replace(",", " ")
 
 def verso(c, pr, col):
     top = PH - M
     c.setFillColor(hx(col)); c.roundRect(M, top - 12 * mm, WW, 12 * mm, 2.5 * mm, fill=1, stroke=0)
-    c.setFillColor(white); c.setFont("FB", 7.6); c.drawString(M + 4 * mm, top - 4.6 * mm, "TABLEAU DE COMPTE  ·  pas de pourcentage à calculer : tu lis")
+    c.setFillColor(white); c.setFont("FB", 7.6); c.drawString(M + 4 * mm, top - 4.6 * mm, "TABLEAU DE COMPTE  ·  le % du dé, et le gain en euros à lire")
     c.setFont("FB", 9.5); c.drawString(M + 4 * mm, top - 9.6 * mm, pr["nom"][:46])
     y = top - 15 * mm
     # 3 gestes
     steps = [("1", "Lance le dé" + (" ◆" if pr["sens"] else ""), "Chaque case Salaire, 1 dé." + (" ◆ Carte marché active : décale le dé (de 1 à 6)." if pr["sens"] else "")),
              ("2", "Trouve ta ligne", "La valeur du tableau la plus proche de la tienne (à égalité : la plus basse)."),
-             ("3", "Lis ton gain", "Sous ton dé : vert = tu gagnes, rouge = tu perds. Ajoute-le à ta valeur.")]
+             ("3", "Lis ton gain", "Sous ton dé : le % et, dans ta ligne, le gain en euros (vert = gain, rouge = perte). Ajoute-le.")]
     cw3 = WW / 3
     for k, (n, t, d) in enumerate(steps):
         x0 = M + k * cw3
@@ -99,19 +99,20 @@ def verso(c, pr, col):
     y -= 24 * mm
     # calculette
     c.setFillColor(INK); c.setFont("FB", 7.4)
-    c.drawString(M, y - 2.5 * mm, "Calculette : mon gain ou ma perte, en euros")
+    c.drawString(M, y - 2.5 * mm, "Calculette : le % sous ton dé, et ton gain en euros pour ta ligne")
     if pr["blocage"] == 0: txt = "aucun blocage"
     else: txt = f"bloqué {pr['blocage']} mois"
     c.setFont("F", 6.6); c.setFillColor(GREY); c.drawRightString(M + WW, y - 2.5 * mm, txt)
     y -= 4.5 * mm
-    lw = WW * 0.22; dw = (WW - lw) / 6; rh = 4.9 * mm
-    rrect(c, M, y - 5.4 * mm, lw, 5.4 * mm, 0.1 * mm, fill=hx("#495057"), stroke=white, lw=0.5)
-    c.setFillColor(white); c.setFont("FB", 6.4); c.drawCentredString(M + lw / 2, y - 3.8 * mm, "Ta valeur (€)")
+    lw = WW * 0.22; dw = (WW - lw) / 6; rh = 4.9 * mm; hh = 9.2 * mm
+    rrect(c, M, y - hh, lw, hh, 0.1 * mm, fill=hx("#495057"), stroke=white, lw=0.5)
+    c.setFillColor(white); c.setFont("FB", 6.4); c.drawCentredString(M + lw / 2, y - 4 * mm, "Ta valeur"); c.setFont("F", 5.6); c.drawCentredString(M + lw / 2, y - 7.4 * mm, "(€, ligne la + proche)")
     for i in range(6):
         x0 = M + lw + i * dw
-        rrect(c, x0, y - 5.4 * mm, dw, 5.4 * mm, 0.1 * mm, fill=hx(col), stroke=white, lw=0.5)
-        c.setFillColor(white); c.setFont("FB", 8.2); c.drawCentredString(x0 + dw / 2, y - 3.9 * mm, f"Dé {i + 1}")
-    y -= 5.4 * mm
+        rrect(c, x0, y - hh, dw, hh, 0.1 * mm, fill=hx(col), stroke=white, lw=0.5)
+        c.setFillColor(white); c.setFont("FB", 6.6); c.drawCentredString(x0 + dw / 2, y - 3.5 * mm, f"Dé {i + 1}")
+        c.setFont("FB", 8.2); c.drawCentredString(x0 + dw / 2, y - 7.6 * mm, ("−100 %" if i == 0 else "+5 %") if pr.get("arnaque") else pcts(pr["des"][i]))
+    y -= hh
     for r, base in enumerate(pr["lignes"]):
         c.setFillColor(hx("#E9ECEF") if r % 2 == 0 else white); c.setStrokeColor(hx("#CED4DA")); c.setLineWidth(0.4)
         c.rect(M, y - rh, lw, rh, fill=1, stroke=1)
@@ -123,10 +124,14 @@ def verso(c, pr, col):
             c.setFillColor(hx(bg)); c.rect(x0, y - rh, dw, rh, fill=1, stroke=1)
             c.setFillColor(hx(cc)); c.setFont("FB", 7.6); c.drawCentredString(x0 + dw / 2, y - rh / 2 - 2.3, t)
         y -= rh
-    y -= 1.6 * mm
+    y -= 1.2 * mm
+    rrect(c, M, y - 5.2 * mm, WW, 5.2 * mm, 1.2 * mm, fill=hx("#FFF9DB"), stroke=hx("#F59F00"), lw=0.5)
+    c.setFillColor(INK); c.setFont("FB", 5.9); c.drawString(M + 2 * mm, y - 3.5 * mm, "Repères pour 1 000 € :")
+    c.setFont("F", 5.9); c.drawString(M + 33 * mm, y - 3.5 * mm, "10 % → 100 €  ·  1 % → 10 €  ·  0,5 % → 5 €  ·  0,1 % → 1 €  ·  pour 500 € : ÷ 2")
+    y -= 7 * mm
     ex_base = pr["lignes"][min(len(pr["lignes"]) - 1, 1 if pr.get("libre") else pr["lignes"].index(pr["mise"]) if pr.get("mise") in pr["lignes"] else 0)]
     d_ex = 6 if not pr.get("arnaque") else 2; g_ex = gain(pr, ex_base, d_ex)
-    ex = f"Exemple : ta valeur est {ex_base + 40:,} € → ligne {ex_base:,} € ; dé {d_ex} → {signed(g_ex)} € → nouvelle valeur {ex_base + 40 + g_ex:,} €.".replace(",", " ")
+    ex = f"Exemple : ta valeur est {ex_base + 40:,} € → ligne {ex_base:,} € ; dé {d_ex} ({'+5 %' if pr.get('arnaque') else pcts(pr['des'][d_ex - 1])}) → {signed(g_ex)} € → nouvelle valeur {ex_base + 40 + g_ex:,} €.".replace(",", " ")
     ex = ex.replace("→ ligne", "→ ligne")
     tail = "Au-delà de la dernière ligne : utilise la dernière ligne."
     if pr.get("arnaque"): tail = "Dé 1 : la plateforme disparaît, tu perds tout. Les autres dés : gain « affiché », impossible à retirer. " + tail
@@ -134,7 +139,7 @@ def verso(c, pr, col):
     # suivi
     heads = ["Mois", "Dé", "Ma ligne", "Gain / perte", "Nouvelle valeur", "Argent"]
     cws = [0.10, 0.09, 0.17, 0.20, 0.26, 0.18]
-    rh2 = 5.6 * mm
+    rh2 = 5.2 * mm
     x0 = M
     for j, hd in enumerate(heads):
         w = WW * cws[j]
