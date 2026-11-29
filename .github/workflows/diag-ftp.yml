@@ -1,0 +1,19 @@
+name: Diagnostic FTP (temporaire)
+on: workflow_dispatch
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lister les dossiers FTP
+        env:
+          H: ${{ secrets.FTP_HOST }}
+          U: ${{ secrets.FTP_USER }}
+          P: ${{ secrets.FTP_PASSWORD }}
+          R: ${{ secrets.REMOTE_PATH }}
+        run: |
+          echo "REMOTE_PATH (lettres séparées) : $(printf %s "$R" | sed 's/./& /g')"
+          echo "HOST (lettres séparées) : $(printf %s "$H" | sed 's/./& /g')"
+          for d in "" "www/" "public_html/" "domains/" ; do
+            echo "=== /$d"; curl -sk --ssl-reqd -m 20 --user "$U:$P" "ftp://$H/$d" -l 2>&1 | head -40
+          done
+          echo "=== REMOTE_PATH"; curl -sk --ssl-reqd -m 20 --user "$U:$P" "ftp://$H/$R" -l 2>&1 | head -40
