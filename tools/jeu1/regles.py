@@ -117,15 +117,19 @@ def build(path):
         "<b>Autres soucis, pas moins de soucis</b> : avec de l'épargne, on choisit où la placer, on se fait solliciter (conseiller, arnaques), on subit la charge mentale et des charges fixes élevées.",
         "Tu tires une fiche à la case Épargne ou Guichet banque. <b>Lis le recto jusqu'aux petites lignes</b>, puis décide : <b>souscrire</b> (tu prends la fiche, tu paies la mise et les frais d'entrée) ou <b>refuser</b> (la fiche retourne sous la pioche). Une seule fiche par produit et par joueur.",
         "<b>Mise</b> : fixe pour les produits sûrs (plus c'est sûr, plus la somme bloquée est importante), libre par tranches de 500 € pour la crypto et les arnaques. Tu peux la payer avec tes billets, en retirant de l'épargne si tu le décides.",
-        "<b>Chaque case Salaire</b> : lance 1 dé par placement, lis la variation au verso, ajoute le décalage des cartes Marché (× la sensibilité du produit), note la nouvelle valeur dans le tableau. <b>Bloqué</b> : tu ne peux pas vendre pendant la durée indiquée ; ensuite, tu peux vendre quand tu veux (valeur en billets), y compris pour éviter un découvert.",
+        "<b>Chaque case Salaire</b> : lance 1 dé par placement. Au verso de la fiche, la <b>calculette</b> évite tout calcul de pourcentage : trouve la ligne de ta valeur (la plus proche), lis le gain ou la perte en euros sous ton dé, ajoute-le et note la nouvelle valeur. Une carte <b>Marché</b> active décale ton dé de −2 à +2 (entre 1 et 6) pour les produits ◆ sensibles (immobilier papier, ETF, actions, crypto). <b>Bloqué</b> : tu ne peux pas vendre pendant la durée indiquée ; ensuite, tu peux vendre quand tu veux (valeur en billets), y compris pour éviter un découvert.",
         "À la fin, la valeur des placements compte dans le patrimoine. Une mise perdue est une perte réelle."])
-    pl = [["Produit", "Mise", "Argent bloqué", "Dé du mois", "Risque"]]
+    pl = [["Produit", "Mise", "Argent bloqué", "Gain ou perte par mois", "Risque"]]
     for pr in DATA["PLACEMENTS"]:
         mise = eur(pr["mise"]) if pr.get("mise") else "libre, par " + eur(pr["libre"])
-        d = pr["des"]; de = ("−100 % ou +5 % affiché" if pr.get("arnaque") else (f"{min(d):+g} %" if min(d) == max(d) else f"{min(d):+g} % à {max(d):+g} %").replace("-", "−").replace(".", ","))
+        import math
+        b0 = pr["mise"] if pr.get("mise") else 1000
+        gs = [math.floor(b0 * v / 100 + 0.5) for v in pr["des"]]
+        sg = lambda v: ("+" if v > 0 else "−" if v < 0 else "") + f"{abs(v):,}".replace(",", " ")
+        de = ("tout perdre ou +" + str(math.floor(b0 * 0.05 + 0.5)) + " € affiché" if pr.get("arnaque") else (sg(min(gs)) + " € à " + sg(max(gs)) + " €" if min(gs) != max(gs) else sg(gs[0]) + " €")) + ("" if pr.get("mise") else " pour 1 000 € placés") + (" ◆" if pr["sens"] else "")
         pl.append([pr["nom"], mise + (f" (+ {eur(pr['frais'])} de frais)" if pr.get("frais") else ""), "non" if pr["blocage"] == 0 else f"{pr['blocage']} mois", de, ["très faible", "faible", "moyen", "élevé", "extrême", "arnaque"][pr["risque"]]])
     S += [Spacer(1, 3), tbl(pl, [52 * mm, 38 * mm, 22 * mm, 38 * mm, 24 * mm], size=7.2)]
-    S += [Paragraph("Les rendements, durées et frais sont fictifs : ils illustrent l'ordre de grandeur et les mécanismes (inflation, diversification, frais cachés, blocage, arnaques) sans valoir conseil en placement.", SM)]
+    S += [Paragraph("◆ = sensible aux cartes Marché. Les rendements, durées et frais sont fictifs : ils illustrent l'ordre de grandeur et les mécanismes (inflation, diversification, frais cachés, blocage, arnaques) sans valoir conseil en placement.", SM)]
     S += [Paragraph("Cartes ★ réservées : <b>charge mentale</b> (burn-out, surcharge, licenciement) pour Durand, Nadia et Lefèvre ; <b>standing</b> (école privée, leasing, soirées, SUV, montre de luxe) pour Nadia et Lefèvre. Si tu n'es pas concerné, remets la carte sous la pioche et pioche-en une autre.", SM)]
     S += [PageBreak()]
     S += [Paragraph("Niveau de vie et statut pro", H2)] + bl([

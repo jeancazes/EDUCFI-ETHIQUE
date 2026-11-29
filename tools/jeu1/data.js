@@ -173,41 +173,53 @@ const BANQUE = [
 // Placements (réservés aux familles aisées) : une fiche recto (faux contrat avec petites lignes) et verso (tableau de compte).
 // des = variation mensuelle en % selon le dé (1 à 6) ; sens = sensibilité aux cartes « marché » ; blocage en mois ; mise fixe ou libre (par tranches)
 const PLACEMENTS = [
-  { id:"p01", nom:"Livret réglementé (type LDDS)", emetteur:"Banque du Coin", risque:0, mise:2000, blocage:0, sens:0, des:[0.2,0.2,0.2,0.2,0.2,0.2],
+  { id:"p01", nom:"Livret réglementé (type LDDS)", emetteur:"Banque du Coin", risque:0, mise:2000, blocage:0, sens:0, lignes:[2000,2500], des:[0.2,0.2,0.2,0.2,0.2,0.2],
     accroche:"Sans risque, sans souci.", petites:["Capital garanti. Taux fixé par l'État, révisable.","Plafond de dépôt limité.","Le taux peut être inférieur à la hausse des prix : le pouvoir d'achat de ton épargne peut baisser."],
     risqueTxt:"Aucune perte de capital. Gain faible mais sûr." },
-  { id:"p02", nom:"Assurance-vie (fonds en euros)", emetteur:"AssurPlus", risque:1, mise:5000, blocage:6, sens:0, des:[0.1,0.2,0.2,0.3,0.3,0.4],
+  { id:"p02", nom:"Assurance-vie (fonds en euros)", emetteur:"AssurPlus", risque:1, mise:5000, blocage:6, sens:0, lignes:[5000,5500,6000], des:[0.1,0.2,0.2,0.3,0.3,0.4],
     accroche:"Le capital garanti pour les projets de demain.", petites:["Capital garanti par l'assureur, net de frais de gestion.","Rachat possible après un délai de traitement (6 mois dans le jeu).","Le rendement du fonds en euros varie chaque année."],
     risqueTxt:"Faible risque. Argent bloqué 6 mois." },
-  { id:"p03", nom:"Immobilier papier (SCPI)", emetteur:"PierreVie", risque:2, mise:8000, blocage:12, sens:0.5, des:[-3,-1,0.5,1,2,4],
+  { id:"p03", nom:"Immobilier papier (SCPI)", emetteur:"PierreVie", risque:2, mise:8000, blocage:12, sens:1, lignes:[6000,6500,7000,7500,8000,8500,9000,9500,10000], des:[-3,-1,0.5,1,2,4],
     accroche:"Des loyers sans les tracas du propriétaire.", petites:["Revenus non garantis : dépendent des loyers encaissés.","Valeur des parts variable. Frais de souscription inclus dans le prix.","Revente possible, sans garantie de trouver un acheteur rapidement."],
     risqueTxt:"Risque moyen. Argent bloqué 12 mois." },
-  { id:"p04", nom:"Fonds indiciel mondial (ETF)", emetteur:"Indice+ Monde", risque:2, mise:3000, blocage:6, sens:1, des:[-8,-3,0,3,4,8],
+  { id:"p04", nom:"Fonds indiciel mondial (ETF)", emetteur:"Indice+ Monde", risque:2, mise:3000, blocage:6, sens:1, lignes:[1500,2000,2500,3000,3500,4000,4500,5000], des:[-8,-3,0,3,4,8],
     accroche:"Toute l'économie mondiale en un seul produit.", petites:["Suit un indice : la valeur monte et descend avec les marchés.","Les performances passées ne préjugent pas des performances futures.","Il vaut mieux durer pour lisser les baisses."],
     risqueTxt:"Risque moyen. Argent bloqué 6 mois." },
-  { id:"p05", nom:"Actions « Pépite Tech »", emetteur:"Pépite Tech SA", risque:3, mise:1500, blocage:3, sens:1.5, des:[-25,-12,-3,5,10,30],
+  { id:"p05", nom:"Actions « Pépite Tech »", emetteur:"Pépite Tech SA", risque:3, mise:1500, blocage:3, sens:1, lignes:[500,1000,1500,2000,2500,3000,4000], des:[-25,-12,-3,5,10,30],
     accroche:"La prochaine licorne, c'est maintenant.", petites:["Une seule entreprise : aucune diversification.","En cas de faillite, tu peux perdre la totalité de ta mise.","Les cours peuvent varier fortement d'un mois à l'autre."],
     risqueTxt:"Risque élevé. Argent bloqué 3 mois." },
-  { id:"p06", nom:"Crypto à haut gain", emetteur:"CryptoMoon", risque:4, libre:500, blocage:0, sens:2, des:[-60,-30,-10,5,25,100],
+  { id:"p06", nom:"Crypto à haut gain", emetteur:"CryptoMoon", risque:4, libre:500, blocage:0, sens:1, lignes:[500,1000,1500,2000,3000,4000,5000,6000,8000,10000], des:[-60,-30,-10,5,25,100],
     accroche:"×10 en un an, disent-ils.", petites:["Crypto-actif : non garanti, non protégé en cas de piratage de la plateforme.","Volatilité extrême : −60 % ou +100 % en un mois est possible.","Tu choisis ta mise, par tranches de 500 €. Tu peux tout perdre."],
     risqueTxt:"Risque extrême. Mise libre par 500 €." },
-  { id:"p07", nom:"« +30 % garanti en 3 mois »", emetteur:"GainMax Invest", risque:5, libre:500, blocage:12, sens:0, arnaque:true, des:[-100,5,5,5,5,5],
+  { id:"p07", nom:"« +30 % garanti en 3 mois »", emetteur:"GainMax Invest", risque:5, libre:500, blocage:12, sens:0, lignes:[500,1000,1500,2000,3000,4000], arnaque:true, des:[-100,5,5,5,5,5],
     accroche:"Rendement garanti ! Places limitées !", petites:["Société située à l'étranger, agrément non vérifiable.","Gains « affichés » sur ton espace en ligne : retrait soumis à un « dépôt de déblocage ».","Aucun recours en cas de disparition de la plateforme."],
     risqueTxt:"Arnaque. 1 chance sur 6 par mois que tout disparaisse." },
-  { id:"p08", nom:"Contrat Horizon Patrimoine", emetteur:"Conseiller de ta banque", risque:1, mise:5000, frais:250, blocage:12, sens:0, des:[0,0,0.1,0.1,0.2,0.2],
+  { id:"p08", nom:"Contrat Horizon Patrimoine", emetteur:"Conseiller de ta banque", risque:1, mise:5000, frais:250, blocage:12, sens:0, lignes:[5000,5500], des:[0,0,0.1,0.1,0.2,0.2],
     accroche:"Sélectionné pour toi par ton conseiller.", petites:["Frais d'entrée de 5 % prélevés sur ta mise (250 €).","Frais de gestion annuels élevés, déjà déduits du rendement.","Rendement affiché « jusqu'à 4 % par an » : hors frais, avant inflation."],
     risqueTxt:"Faible risque, mais frais cachés. Argent bloqué 12 mois." }
 ];
 
 // Cartes « marché » (tirées à la case Convocation à la banque) : décalent les dés de tous les placements sensibles
 const MARCHE = [
-  { id:"m01", titre:"Krach boursier", texte:"Les marchés chutent. Pendant 2 mois, chaque dé de placement est décalé de −8 points × la sensibilité du produit.", pts:-8, mois:2 },
-  { id:"m02", titre:"Correction", texte:"Les marchés reculent. Pendant 1 mois, décalage −4 points.", pts:-4, mois:1 },
-  { id:"m03", titre:"Marchés calmes", texte:"Rien à signaler. Les journaux parlent d'autre chose.", pts:0, mois:1 },
-  { id:"m04", titre:"Marchés calmes", texte:"Rien à signaler. Les journaux parlent d'autre chose.", pts:0, mois:1 },
-  { id:"m05", titre:"Reprise", texte:"Les marchés rebondissent. Pendant 2 mois, décalage +3 points.", pts:3, mois:2 },
-  { id:"m06", titre:"Boom", texte:"Euphorie ! Pendant 2 mois, décalage +6 points. Attention aux bulles.", pts:6, mois:2 }
+  { id:"m01", titre:"Krach boursier", texte:"Pendant 2 mois, les placements ◆ sensibles (immobilier papier, ETF, actions, crypto) : décale ton dé de −2 (minimum 1).", shift:-2, mois:2 },
+  { id:"m02", titre:"Correction", texte:"Pendant 1 mois, placements ◆ sensibles : décale ton dé de −1 (minimum 1).", shift:-1, mois:1 },
+  { id:"m03", titre:"Marchés calmes", texte:"Rien à signaler. Les journaux parlent d'autre chose.", shift:0, mois:1 },
+  { id:"m04", titre:"Marchés calmes", texte:"Rien à signaler. Les journaux parlent d'autre chose.", shift:0, mois:1 },
+  { id:"m05", titre:"Reprise", texte:"Pendant 2 mois, placements ◆ sensibles : décale ton dé de +1 (maximum 6).", shift:1, mois:2 },
+  { id:"m06", titre:"Boom", texte:"Euphorie ! Pendant 2 mois, placements ◆ sensibles : décale ton dé de +2 (maximum 6). Attention aux bulles.", shift:2, mois:2 }
 ];
+
+// Calcul d'un placement SANS pourcentage pour l'élève : on lit sa ligne (la valeur la plus proche, à égalité la plus basse) et sa colonne (le dé)
+function lignePlacement(prod, valeur) {
+  let best = prod.lignes[0];
+  for (const l of prod.lignes) if (Math.abs(l - valeur) < Math.abs(best - valeur)) best = l;
+  return best;
+}
+const arrondi = x => Math.floor(x + 0.5);
+function gainPlacement(prod, base, d) {
+  if (prod.arnaque) return d === 1 ? -base : arrondi(base * 0.05);
+  return arrondi(base * prod.des[d - 1] / 100);
+}
 
 // Mensualité d'un crédit amortissable (par pas de 5 €), taux annuel du jeu
 function mensualite(P, n, taux) {
@@ -230,5 +242,5 @@ function capitalRestant(P, n, k, taux) { // approximation linéaire pour le cons
 const IMPOTS = { ines: 30, samia: 150, karim: 60, durand: 300, nadia: 600, lefevre: 1500 };
 PROFILS.forEach(p => { p.impots = IMPOTS[p.id]; });
 
-const DATA = { MOIS, CASES, moisDeCase, PARAM, PROFILS, TENTATIONS, ALEAS, VIEPRO, BANQUE, PLACEMENTS, MARCHE, mensualite, capitalRestant };
+const DATA = { MOIS, CASES, moisDeCase, PARAM, PROFILS, TENTATIONS, ALEAS, VIEPRO, BANQUE, PLACEMENTS, MARCHE, lignePlacement, gainPlacement, mensualite, capitalRestant };
 if (typeof module !== "undefined") module.exports = DATA;

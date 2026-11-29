@@ -245,13 +245,14 @@
     p.billets += pl.valeur; p.placements.splice(p.placements.indexOf(pl), 1); G.log(p, `vend ${pl.nom} (${Math.round(pl.valeur)} €).`); return true;
   }
   function tickPlacements(p, G) {
-    const mk = G.marche ? G.marche.pts : 0;
+    const shift = G.marche ? G.marche.shift : 0;
     p.placements.forEach(pl => {
-      const prod = D.PLACEMENTS.find(x => x.id === pl.id); const d = Math.floor(G.r() * 6) + 1;
-      let pct = prod.des[d - 1];
-      if (prod.arnaque) { if (d === 1) { pl.valeur = 0; pl.perdu = true; } else pl.valeur = Math.round(pl.valeur * 1.05); }
-      else { pct += mk * prod.sens; pl.valeur = Math.max(0, Math.round(pl.valeur * (1 + pct / 100))); }
-      pl.histo.push({ d, pct: prod.arnaque ? (d === 1 ? -100 : 5) : pct, valeur: pl.valeur });
+      const prod = D.PLACEMENTS.find(x => x.id === pl.id); const d0 = Math.floor(G.r() * 6) + 1;
+      const d = prod.sens ? Math.max(1, Math.min(6, d0 + shift)) : d0;
+      const base = D.lignePlacement(prod, pl.valeur);
+      const gain = (prod.arnaque && d === 1) ? -pl.valeur : D.gainPlacement(prod, base, d);
+      pl.valeur = Math.max(0, pl.valeur + gain); if (prod.arnaque && d === 1) pl.perdu = true;
+      pl.histo.push({ d: d0, dEff: d, base, gain, valeur: pl.valeur });
       if (pl.bloque > 0) pl.bloque--;
     });
     if (G.marche && --G.marche.left <= 0) G.marche = null;
@@ -286,7 +287,7 @@
         } else if (c2.siRouge) { if (p.rouge > 0) { pay(p, G, c2.cout, c2.titre); p.coutArgent += c2.cout; } }
         else applyEffet(p, G, c2);
         break; }
-      case "banquier": { if (p.rouge + p.orange + p.noir >= 4) { pay(p, G, 30, "Entretien à la banque"); p.coutArgent += 30; } const mc = G.decks.marche.draw(); G.marche = mc.pts ? { pts: mc.pts, left: mc.mois * G.players.length, titre: mc.titre } : null; G.log(p, `Marchés : ${mc.titre}.`); break; }
+      case "banquier": { if (p.rouge + p.orange + p.noir >= 4) { pay(p, G, 30, "Entretien à la banque"); p.coutArgent += 30; } const mc = G.decks.marche.draw(); G.marche = mc.shift ? { shift: mc.shift, left: mc.mois * G.players.length, titre: mc.titre } : null; G.log(p, `Marchés : ${mc.titre}.`); break; }
       case "conges": { if (p.noir === 0) p.niveau = Math.min(P.niveauMax, p.niveau + 1); break; }
       case "assurance": { p.assurance = p.bot.assurance(p); break; }
       case "epargne": { if (p.profil.aise) proposerPlacement(p, G); const v = p.bot.epargne(p); if (v > 0 && v <= p.billets) { p.billets -= v; p.epargne += v; } break; }

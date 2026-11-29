@@ -167,7 +167,7 @@ async function humanCase(p, c, idx) {
   } else {
     const h = p.histo[p.histo.length - 1];
     await modal(`<h3>${m} · Case 8 : salaire et bilan</h3><table><tr><td>Revenu</td><td class="ok">+${eur(f.revenu)}</td></tr><tr><td>Manques réglés</td><td>${neg(f.manque)}</td></tr><tr><td>Agios et pénalités</td><td class="warn">${neg(f.agios)}</td></tr></table>
-      ${p.placements.length ? `<table>${p.placements.map(pl => { const h = pl.histo[pl.histo.length - 1]; return `<tr><td>${pl.nom} : dé ${h.d}, ${h.pct > 0 ? "+" : "−"}${Math.abs(Math.round(h.pct * 10) / 10)} %</td><td class="${h.pct >= 0 ? "ok" : "warn"}">${eur(pl.valeur)}</td></tr>`; }).join("")}</table>` : ""}
+      ${p.placements.length ? `<table>${p.placements.map(pl => { const h = pl.histo[pl.histo.length - 1]; return `<tr><td>${pl.nom} : dé ${h.d}${h.dEff !== h.d ? " (marché → " + h.dEff + ")" : ""}, ligne ${h.base} € → ${h.gain > 0 ? "+" : h.gain < 0 ? "−" : ""}${Math.abs(h.gain)} €</td><td class="${h.gain >= 0 ? "ok" : "warn"}">${eur(pl.valeur)}</td></tr>`; }).join("")}</table>` : ""}
       <p>Billets ${eur(p.billets)} · épargne ${eur(p.epargne)} · cubes rouge ${p.rouge}, orange ${p.orange}, noir ${p.noir}.</p>
       <p class="${h.eq ? "ok" : "warn"}"><b>${h.eq ? "Mois équilibré ● (dette en baisse ou stable, pas de nouveau crédit)" : "Mois non équilibré ○ (dette en hausse, nouveau crédit ou impayé)"}</b></p><div class="btns"><button data-v="ok">OK</button></div>`);
     while (p.billets >= P.cube && (p.noir || p.rouge || p.orange)) {
@@ -209,10 +209,10 @@ async function humanPlacement(p) {
   const sens = ["Très faible", "Faible", "Moyen", "Élevé", "Extrême", "Arnaque ?"];
   const liquide = p.billets + p.epargne;
   const deja = p.placements.some(x => x.id === prod.id);
-  const gain = prod.arnaque ? "+30 % garanti en 3 mois" : "jusqu'à " + Math.max(...prod.des).toString().replace(".", ",") + " % par mois";
+  const gain = prod.arnaque ? "+30 % garanti en 3 mois" : prod.libre ? "×2 en un mois, disent-ils" : "jusqu'à +" + Math.max(...[1, 2, 3, 4, 5, 6].map(d => D.gainPlacement(prod, prod.mise, d))) + " € par mois";
   const html = `<h3>Fiche de placement</h3><div class="cardv" style="--c:#0B7285"><div class="h">${prod.emetteur.toUpperCase()}</div><div class="t">${prod.nom}</div><div class="note">« ${prod.accroche} »</div><div class="big">${gain}</div>
     <div>Mise : ${prod.mise ? eur(prod.mise) : "libre, par " + eur(prod.libre)}${prod.frais ? " + " + eur(prod.frais) + " de frais d'entrée" : ""} · ${prod.blocage ? "bloqué " + prod.blocage + " mois" : "aucun blocage"}</div>
-    <details><summary class="hint">Petites lignes (à lire !)</summary><ul class="hint">${prod.petites.map(x => `<li>${x}</li>`).join("")}</ul><p class="hint">Dé du mois : ${prod.arnaque ? "1 → −100 % ; 2 à 6 → +5 % affiché" : prod.des.map((v, i) => `${i + 1} → ${v > 0 ? "+" : "−"}${Math.abs(v)} %`.replace(".", ",")).join(" · ")}. Risque : ${sens[prod.risque]}.</p></details></div>`;
+    <details><summary class="hint">Petites lignes (à lire !)</summary><ul class="hint">${prod.petites.map(x => `<li>${x}</li>`).join("")}</ul><p class="hint">Dé du mois, pour ${eur(prod.mise || 1000)} : ${prod.arnaque ? "1 → tout perdu ; 2 à 6 → +" + D.gainPlacement(prod, prod.mise || 1000, 2) + " € affiché" : [1, 2, 3, 4, 5, 6].map(d => { const g = D.gainPlacement(prod, prod.mise || 1000, d); return `${d} → ${g > 0 ? "+" : g < 0 ? "−" : ""}${Math.abs(g)} €`; }).join(" · ")}. Risque : ${sens[prod.risque]}.${prod.sens ? " ◆ sensible aux cartes Marché." : ""}</p></details></div>`;
   let btns = `<div class="btns">`;
   if (deja) btns += `<p class="hint">Tu as déjà ce placement : sans effet.</p>`;
   else if (prod.libre) { const max = Math.min(Math.floor(liquide / prod.libre) * prod.libre, 4000); for (let m = prod.libre; m <= max; m += prod.libre) btns += `<button data-v="${m}">Placer ${eur(m)}</button>`; if (max < prod.libre) btns += `<p class="hint">Pas assez d'argent.</p>`; }

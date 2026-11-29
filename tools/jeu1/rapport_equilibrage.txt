@@ -11,20 +11,20 @@ Famille Lefèvre    46.5   77.0  30.5   28932       0  7.1   12.0     53     0  
 === Comportement « moyen » (1000 parties) ===
 profil             ouv  score  Δ    patr.   dette  niv  mois éq  coût€  %noir %doss %proprio
 Inès                3.5    9.7   6.2   -1809    2375  6.1    8.9    559    42    34      0
-Samia               5.7    9.1   3.4   -2294    2744  7.2    8.5    630    49    40      0
-Karim               3.9   10.6   6.7    -828    1381  5.3    9.0    573    48    40      0
-Famille Durand      7.4   13.4   6.0    -522    1317  5.9   10.2    453    37    32      0
-Nadia et Tom       12.9   18.8   5.9     214    1452  8.4   10.7    223    22    16      0
-Famille Lefèvre    46.5   69.0  22.5   23383   25371 10.5   11.7    422     0     0     29
+Samia               5.7    9.1   3.4   -2290    2740  7.2    8.5    628    48    40      0
+Karim               3.9   10.6   6.7    -829    1382  5.3    9.0    574    48    40      0
+Famille Durand      7.4   13.5   6.1    -500    1314  5.9   10.2    453    37    32      0
+Nadia et Tom       12.9   18.8   5.9     213    1453  8.4   10.7    223    22    16      0
+Famille Lefèvre    46.5   69.1  22.6   23452   25461 10.5   11.7    422     0     0     29
 
 === Comportement « impulsif » (1000 parties) ===
 profil             ouv  score  Δ    patr.   dette  niv  mois éq  coût€  %noir %doss %proprio
 Inès                3.5    5.9   2.4   -2883    3546  7.1    7.0    875    57    49      0
 Samia               5.7    3.6  -2.1   -3613    4455  8.1    5.8   1195    67    60      0
 Karim               3.9    2.0  -1.9   -3694    4267  6.9    5.8   1331    70    65      0
-Famille Durand      7.4   -4.3 -11.7   -4627    7530  5.6    3.9   3247    92    89      0
-Nadia et Tom       12.9  -12.4 -25.3  -10667   14455  8.7    4.5   3141    91    85      0
-Famille Lefèvre    46.5   46.8   0.3   13664   10467 11.0    8.9    665    15     9      0
+Famille Durand      7.4   -4.1 -11.5   -4505    7530  5.6    3.9   3247    92    89      0
+Nadia et Tom       12.9  -12.1 -25.0  -10504   14455  8.7    4.5   3141    91    85      0
+Famille Lefèvre    46.5   47.2   0.7   13859   10467 11.0    8.9    665    15     9      0
 
 --- Placements « prudent » (profils aisés, 1000 parties) ---
 Livret réglementé (type LDDS)      souscrit  22 %  gain moyen     26 €  perdants   0 %
@@ -39,19 +39,19 @@ Contrat Horizon Patrimoine         souscrit   7 %  gain moyen     32 €  perdan
 --- Placements « moyen » (profils aisés, 1000 parties) ---
 Livret réglementé (type LDDS)      souscrit  17 %  gain moyen     28 €  perdants   0 %
 Assurance-vie (fonds en euros)     souscrit  11 %  gain moyen     89 €  perdants   0 %
-Immobilier papier (SCPI)           souscrit  11 %  gain moyen    321 €  perdants  31 %
-Fonds indiciel mondial (ETF)       souscrit  15 %  gain moyen    130 €  perdants  46 %
-Actions « Pépite Tech »            souscrit   9 %  gain moyen    152 €  perdants  51 %
-Crypto à haut gain                 souscrit   3 %  gain moyen    104 €  perdants  62 %
-« +30 % garanti en 3 mois »        souscrit   3 %  gain moyen   -229 €  perdants  59 %
+Immobilier papier (SCPI)           souscrit  11 %  gain moyen    378 €  perdants  24 %
+Fonds indiciel mondial (ETF)       souscrit  15 %  gain moyen    155 €  perdants  39 %
+Actions « Pépite Tech »            souscrit   9 %  gain moyen    213 €  perdants  47 %
+Crypto à haut gain                 souscrit   4 %  gain moyen    478 €  perdants  50 %
+« +30 % garanti en 3 mois »        souscrit   3 %  gain moyen   -200 €  perdants  59 %
 Contrat Horizon Patrimoine         souscrit  11 %  gain moyen     35 €  perdants   0 %
 
 --- Placements « impulsif » (profils aisés, 1000 parties) ---
 Livret réglementé (type LDDS)      souscrit  30 %  gain moyen     29 €  perdants   0 %
 Assurance-vie (fonds en euros)     souscrit  13 %  gain moyen     85 €  perdants   0 %
-Immobilier papier (SCPI)           souscrit  13 %  gain moyen    333 €  perdants  28 %
-Fonds indiciel mondial (ETF)       souscrit  18 %  gain moyen    120 €  perdants  44 %
-Actions « Pépite Tech »            souscrit  32 %  gain moyen     93 €  perdants  53 %
-Crypto à haut gain                 souscrit  34 %  gain moyen    363 €  perdants  64 %
-« +30 % garanti en 3 mois »        souscrit  35 %  gain moyen   -553 €  perdants  65 %
+Immobilier papier (SCPI)           souscrit  13 %  gain moyen    383 €  perdants  21 %
+Fonds indiciel mondial (ETF)       souscrit  18 %  gain moyen    168 €  perdants  34 %
+Actions « Pépite Tech »            souscrit  32 %  gain moyen    167 €  perdants  50 %
+Crypto à haut gain                 souscrit  34 %  gain moyen    684 €  perdants  56 %
+« +30 % garanti en 3 mois »        souscrit  35 %  gain moyen   -522 €  perdants  65 %
 Contrat Horizon Patrimoine         souscrit  13 %  gain moyen     33 €  perdants   0 %
