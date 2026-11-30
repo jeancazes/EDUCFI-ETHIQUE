@@ -25,6 +25,7 @@
     epargne: p => Math.max(0, Math.floor((p.billets - 300) / 100) * 100),
     placement: placer(1500, (prod, G) => prod.libre ? 0 : prod.risque <= 1 && (!prod.frais || G.r() < 0.5)),
     logement: p => "stay", wantRevolving: () => 0, regroupe: p => true,
+    paiement: () => null,
     finDeMois(p) { if (p.rouge + p.noir + p.orange > 0) p.mensuels = p.mensuels.filter(m => !m.abo); }
   };
   const moyen = {
@@ -42,7 +43,8 @@
     assurance: p => p.billets + p.epargne > 150,
     epargne: p => Math.max(0, Math.floor((p.billets - 500) / 100) * 100),
     logement(p, G) { if (p.logement.type === "locataire" && p.profil.revenu <= 2800 && G.r() < 0.3) return "hlm"; if (p.profil.id === "lefevre" && p.logement.type !== "proprio" && G.r() < 0.5) return "proprio"; return "stay"; },
-    wantRevolving: (p, max) => (p.rouge >= p.plafond ? 2 : 0), regroupe: p => p.rouge + p.orange + p.noir >= 4
+    wantRevolving: (p, max) => (p.rouge >= p.plafond ? 2 : 0), regroupe: p => p.rouge + p.orange + p.noir >= 4,
+    paiement: (p, r) => (r >= 500 && E.consoPossible(p, r, 24)) ? "conso24" : null
   };
   const impulsif = {
     nom: "impulsif", reserve: 100, usesSavings: false, rembourse: true,
@@ -56,7 +58,8 @@
     },
     placement: placer(300, prod => prod.libre ? 1000 : true),
     assurance: p => false, epargne: p => 0, logement: p => "stay",
-    wantRevolving: (p, max) => max, regroupe: p => false
+    wantRevolving: (p, max) => max, regroupe: p => false,
+    paiement: (p, r) => (r <= 800 && p.orange < P.plafondRevolving) ? "revolving" : (E.consoPossible(p, r, 24) ? "conso24" : null)
   };
   const BOTS = { prudent, moyen, impulsif };
   if (typeof module !== "undefined") module.exports = BOTS; else root.JEU1_BOTS = BOTS;

@@ -25,7 +25,7 @@
     return { profil, nom: profil.nom, bot, pos: 0, billets: profil.solde, epargne: profil.epargne, rouge: 0, orange: 0, noir: 0, plafond: profil.plafond,
       niveau: profil.niveau, items: new Set(profil.items), mensuels: [], credits: clone(profil.credits), immo: null,
       logement: Object.assign({}, profil.logement), revenuBonus: [], durables: [], assurance: false, moisEq: 0, coutArgent: 0, dossier: false,
-      placementsFinis: [], newDebt: false, incidentMois: 0, fini: false, moisFaits: 0, achats: [], refus: 0, histo: [], bilans: [], forces: 0, cubesDebut: 0, agioBase: 0, moisRec: {}, manque: 0, placements: [], fraisPlacement: 0 };
+      placementsFinis: [], newDebt: false, incidentMois: 0, fini: false, moisFaits: 0, achats: [], refus: 0, histo: [], bilans: [], forces: 0, cubesDebut: 0, agioBase: 0, moisRec: {}, manque: 0, placements: [], fraisPlacement: 0, agiosTotal: 0, fraisIncidentTotal: 0 };
   }
 
   function G_new(profils, bots, seed) {
@@ -48,6 +48,25 @@
   const dispo = p => p.billets + (p.bot.usesSavings !== false ? p.epargne : 0);
   function retirer(p, m) { m = Math.max(0, Math.min(m, p.epargne)); p.epargne -= m; p.billets += m; return m; }
 
+  // solution choisie quand les billets ne suffisent pas : « epargne », « conso12/24/36 » (crédit amortissable), « revolving » ; sinon découvert (cubes rouges), puis impayé
+  function resoudre(p, G, r, mode, label) {
+    if (!mode || r <= 0) return r;
+    if (mode === "epargne") { const t = Math.min(p.epargne, r); if (t > 0) { p.epargne -= t; G.log(p, `${label || "Paiement"} : ${t} € retirés de l'épargne.`); } return r - t; }
+    if (mode.startsWith("conso")) {
+      const n = +mode.slice(5); if (!consoPossible(p, r, n)) return r;
+      const Pp = ceil100(r), mens = D.mensualite(Pp, n);
+      p.credits.push({ nom: label || "Crédit", P: Pp, mens, n, k: 0 }); p.billets += Pp - r; p.newDebt = true;
+      G.log(p, `${label || "Paiement"} payé à crédit : ${mens} €/mois pendant ${n} mois.`); return 0;
+    }
+    if (mode === "revolving") {
+      const k = Math.min(Math.ceil(r / P.cube), P.plafondRevolving - p.orange); if (k <= 0 || p.dossier) return r;
+      p.orange += k; p.newDebt = true; const couvert = k * P.cube;
+      G.log(p, `${label || "Paiement"} : ${k} cube(s) orange (revolving).`);
+      if (couvert >= r) { p.billets += couvert - r; return 0; } return r - couvert;
+    }
+    return r;
+  }
+
   // règle : on paie avec les billets, puis l'épargne, puis le découvert par tranches de 100 € (on reçoit la monnaie), puis impayé (cube noir)
   function pay(p, G, amount, label, noFees) {
     if (amount <= 0) return;
@@ -60,6 +79,7 @@
         if (pl.bloque <= 0 && pl.valeur > 0) { const t = Math.min(pl.valeur, r); r -= t; p.billets += pl.valeur - t; p.placements.splice(p.placements.indexOf(pl), 1); G.log(p, `${pl.nom} vendu (${Math.round(pl.valeur)} €).`); }
       }
     }
+    if (r > 0 && p.bot.paiement) r = resoudre(p, G, r, p.bot.paiement(p, r, label), label);
     if (r > 0) {
       const n = Math.ceil(r / P.cube);
       const room = Math.max(0, p.plafond - p.rouge);
@@ -69,7 +89,7 @@
       G.log(p, `${label || "Paiement"} : ${rouge ? rouge + " cube(s) rouge " : ""}${noir ? noir + " cube(s) NOIR (impayé) " : ""}`.trim());
       if (noir && !noFees) {
         const f = Math.min(P.plafondIncident - p.incidentMois, P.fraisIncident * noir);
-        if (f > 0) { p.incidentMois += f; p.coutArgent += f; pay(p, G, f, "Frais d'incident", true); }
+        if (f > 0) { p.incidentMois += f; p.coutArgent += f; p.fraisIncidentTotal += f; pay(p, G, f, "Frais d'incident", true); }
       }
     }
   }
@@ -84,10 +104,11 @@
     p.incidentMois = 0;
     p.cubesDebut = p.rouge + p.orange + p.noir;
     p.agioBase = p.rouge * P.agioRouge + p.orange * P.interetOrange + p.noir * P.penaliteNoir;
+    const cubesAgios = { rouge: p.rouge, orange: p.orange, noir: p.noir };
     const lg = chargesLogement(p), cr = p.credits.reduce((s, c) => s + c.mens, 0);
     p.credits.forEach(c => { p.coutArgent += Math.max(0, (c.mens * c.n - c.P) / c.n); });
     if (p.immo) p.coutArgent += Math.max(0, (D.mensualite(P.immo.pret, P.immo.mois, P.immo.taux) * P.immo.mois - P.immo.pret) / P.immo.mois);
-    p.moisRec = { mois: D.MOIS[m], logement: lg, credits: cr };
+    p.moisRec = { mois: D.MOIS[m], logement: lg, credits: cr, cubesAgios };
     devoir(p, lg + cr);
   }
   // avant le salaire : on paie avec les billets ; ce qui manque est noté « à régler au salaire »
@@ -99,10 +120,11 @@
   }
   function phaseSalaire(p, G, m) {
     const R = revenu(p, G); p.billets += R;
-    const agios = p.agioBase; p.coutArgent += agios;
-    Object.assign(p.moisRec, { revenu: R, agios, manque: p.manque });
+    const agios = p.agioBase; p.coutArgent += agios; p.agiosTotal += agios;
+    Object.assign(p.moisRec, { revenu: R, agios, manque: p.manque, cubesAgios: p.moisRec.cubesAgios });
     const du = p.manque + agios; p.manque = 0;
     pay(p, G, du, "Dépenses du mois et agios", false);
+    p.moisRec.incident = p.incidentMois;
     p.bot.finDeMois && p.bot.finDeMois(p, G);
     tickPlacements(p, G);
     const reserve = p.bot.reserve ?? 200;
@@ -339,7 +361,7 @@
     const cubes = (p.rouge + p.orange + p.noir) * P.cube;
     const patrimoine = p.billets + p.epargne + valeurPlacements(p) + immoValeur - immoDette - dettesCredits - cubes;
     const score = patrimoine / P.scoreDiv + p.niveau + p.moisEq - (p.dossier ? P.malusDossier : 0);
-    return { patrimoine, placements: valeurPlacements(p), niveau: p.niveau, moisEq: p.moisEq, cout: Math.round(p.coutArgent), dette: cubes + dettesCredits + immoDette, score: Math.round(score * 10) / 10, dossier: p.dossier };
+    return { patrimoine, placements: valeurPlacements(p), niveau: p.niveau, moisEq: p.moisEq, cout: Math.round(p.coutArgent), agios: Math.round(p.agiosTotal + p.fraisIncidentTotal), dette: cubes + dettesCredits + immoDette, score: Math.round(score * 10) / 10, dossier: p.dossier };
   }
   function ouverture(profil) {
     const dette = profil.credits.reduce((s, c) => s + D.capitalRestant(c.P, c.n, c.k), 0);
